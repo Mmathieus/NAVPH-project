@@ -1,0 +1,29 @@
+% !TEX encoding = UTF-8
+% !TEX program = latexmk
+
+% SETTINGS - DOCUMENT
+\newcommand{\gddTitle}[0] {Meine Mine}
+\newcommand{\gddVersion}[0] {0.1}
+\newcommand{\gddDate}[0] {13. 10. 2026}
+\newcommand{\gddAuthors}[0] {Matúš Totcimak, Tomáš Ján Černega}
+
+\documentclass[10pt,a4paper]{article}
+\input{preamble}
+
+% Page budgets next to chapter headings, switched off for the final document
+\skeletontrue
+
+\begin{document}
+
+\input{content/00_title}
+\input{content/01_overview}
+\input{content/02_game_loop}
+\input{content/03_core_gameplay}
+\input{content/04_hazards}
+\input{content/05_meta_game}
+\input{content/06_world}
+\input{content/07_interface}
+\input{content/08_art_audio}
+\input{content/09_prototype_scope}
+
+\end{document}
