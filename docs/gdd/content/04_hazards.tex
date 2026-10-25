@@ -17,7 +17,7 @@
     \end{tcolorbox}
     %
     \begin{tcolorbox}[blank,raster multicolumn=3]
-      \field{Príčina}\quad Strop drží stena alebo výstuž. Úsek stropu medzi dvoma oporami, ktorý je dlhší ako stabilita jeho najslabšieho bloku (kapitola~6), je nestabilný. Uvoľní sa, keď hráč vykope blok, ktorý taký úsek vytvorí. Podlaha nad dutinou je jej strop, takže sa môže prepadnúť aj pod baníkom.\par
+      \field{Príčina}\quad Strop drží stena alebo výstuž. Úsek stropu medzi dvoma oporami, ktorý je dlhší ako stabilita jeho najslabšieho bloku (kapitola~6), je nestabilný. Uvoľní sa, keď hráč vykope blok, ktorý taký úsek vytvorí. Podlaha nad dutinou je jej strop, takže sa môže prepadnúť aj pod baníkom. Kus horniny, ktorý vykopaný blok odreže od zvyšku horniny a~nestojí na výstuži, praská a~po najkratšom varovaní spadne ako sutina.\par
       \field{Varovanie}\quad Nestabilný strop praská a~sype sa z~neho prach, praskanie počuť aj v~tme. Počas najkratšieho varovania nespadne nikdy, potom každú sekundu povolí so šancou, ktorá rastie s~každým blokom nad stabilitu.\par
       \field{Následok}\quad Strop sa zrúti do klenby, ktorá sa smerom hore zužuje o~blok z~každej strany, kým jej vrch nie je dlhý najviac ako stabilita. Hornina z~klenby padne ako sutina do priestoru pod ňou. Zával zraní baníka, na ktorého spadne, a~ak baník stál na prepadnutej podlahe, padá so sutinou. Sutina sa kope rýchlo, ale v~náklade je to hlušina.\par
       \field{Obrana}\quad Výstuž sa kupuje na povrchu a~zaberá miesto v~náklade. Pravým tlačidlom myši ju baník postaví na voľný blok v~dosahu ako stĺp od podlahy po strop. Prejde cez ňu, rozdelí úsek na dva kratšie a~späť sa zobrať nedá. Dovoz výstuže môže prevziať pomoc (kapitola~5).\par
@@ -40,11 +40,61 @@
   \end{tcbraster}
 \end{card}
 
-\hazardcard{Hrozba 2}
+\begin{card}{Tma}
+  \begin{tcbraster}[cols=5,raster before skip=0mm,raster after skip=0mm]
+    \begin{tcolorbox}[blank,raster multicolumn=3]
+      \field{Príčina}\quad Denné svetlo siaha iba pár blokov pod povrch. Hlbšie svieti lampa baníka a~svetlá, ktoré hráč postaví. Každé osvetlí kruh okolo seba a~hornina ho nezastaví. Kam nedosvieti žiadne svetlo, je tma.\par
+      \field{Varovanie}\quad Tma neprichádza náhle, okraj svetla je vždy vidno. Fakľa pred zhasnutím bliká. V~tme ostáva iba zvuk, napríklad praskanie stropu.\par
+      \field{Následok}\quad Tma zdravie neuberá, ale skryje varovania ostatných hrozieb aj suroviny. Hráč nevie, ktorým smerom kopať za surovinou, ako hlboko pod ním je dno šachty, ani či nepraská strop kúsok za okrajom svetla.\par
+      \field{Obrana}\quad Lepšia lampa zväčší kruh okolo baníka. Svetlá sa kupujú na povrchu a~zaberajú miesto v~náklade. Klávesou F ich baník postaví na voľný blok v~dosahu. Prejde cez ne a~späť ich zobrať nedá. Fakľa po čase zhasne a~zmizne. Elektrické svetlo svieti natrvalo, predáva sa však až po zavedení elektriny (kapitola~5). Zával svetlo zničí. Dovoz svetiel môže prevziať pomoc (kapitola~5).\par
+    \end{tcolorbox}
+    %
+    \begin{tcolorbox}[blank,raster multicolumn=2]
+      {\small
+      \begin{tabularx}{\linewidth}{@{}X r@{}}
+        \toprule
+        \colhead{Parameter} & \colhead{Hodnota} \\
+        \midrule
+        Hĺbka plného denného svetla    & 3~bloky \\
+        Hĺbka, kde denné svetlo zhasne & 5~blokov \\
+        Polomer začiatočnej lampy      & 5~blokov \\
+        Polomer svetla fakle           & 4~bloky \\
+        Čas horenia fakle              & 5~min \\
+        Blikanie pred zhasnutím        & 10~s \\
+        Polomer elektrického svetla    & 6~blokov \\
+        Cena fakle                     & 3 \\
+        Cena elektrického svetla       & 20 \\
+        Miesto svetla v~náklade        & 1~kus \\
+        \bottomrule
+      \end{tabularx}}
+    \end{tcolorbox}
+  \end{tcbraster}
+\end{card}
 
-\hazardcard{Hrozba 3}
-
-\hazardcard[\outofscope]{Hrozba 4}
+\begin{card}{Pád z~výšky}
+  \begin{tcbraster}[cols=5,raster before skip=0mm,raster after skip=0mm]
+    \begin{tcolorbox}[blank,raster multicolumn=2,valign=center,halign=center]
+      \input{figures/fall_from_height}
+    \end{tcolorbox}
+    %
+    \begin{tcolorbox}[blank,raster multicolumn=3]
+      \field{Príčina}\quad Baník padá, keď pod ním nie je blok: zíde z~okraja, zoskočí alebo sa pod ním prepadne podlaha (Padajúci strop). Zraní ho pád vyšší ako bezpečná výška. Z~jamy hlbšej ako stupeň, na ktorý vyjde chôdzou, sa bez schodov nedostane (kapitola~3).\par
+      \field{Varovanie}\quad Okraj šachty a~jej dno vidno iba vo svetle. So začiatočnou lampou je dno nebezpečne hlbokej šachty už v~tme. Prepadnutú podlahu ohlási praskanie ako pri strope.\par
+      \field{Následok}\quad Pád uberie zdravie za každý blok nad bezpečnou výškou. Výška sa ráta od miesta, kde baník začal padať, po miesto dopadu, aj keď padá so sutinou. Z~jamy sa baník dostane, iba keď si vykope schody hore. Stojí to čas a~miesto v~náklade. S~plným nákladom kopať nemôže, ostáva mu iba záchrana (kapitola~5).\par
+      \field{Obrana}\quad Schody namiesto zvislej šachty. Zíde sa po nich dolu aj vyjde hore, ale vyžadujú dvakrát viac kopania a~miesta v~náklade než šachta. Svetlo postavené v~šachte ukáže jej dno.\par
+      \vspace{1mm}
+      {\small
+      \begin{tabularx}{\linewidth}{@{}X r@{}}
+        \toprule
+        \colhead{Parameter} & \colhead{Hodnota} \\
+        \midrule
+        Bezpečná výška pádu                         & 4~bloky \\
+        Zranenie za každý blok nad bezpečnou výškou & 10~bodov \\
+        \bottomrule
+      \end{tabularx}}
+    \end{tcolorbox}
+  \end{tcbraster}
+\end{card}
 
 \begin{slot}{56mm}
   \slottable{prehľad: ktorá obrana platí na ktorú hrozbu}

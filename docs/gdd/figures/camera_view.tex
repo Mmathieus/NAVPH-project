@@ -14,6 +14,12 @@
     \fill[miner] (15.1,8) rectangle (15.9,10);
     \draw[reach] (15.5,9) circle (3);
     \draw[cursor] (17,9) rectangle (18,10);
+    % Daylight fades below the surface, deeper only the lamp lights
+    \begin{scope}[even odd rule]
+      \clip (0,0) rectangle (32,18) (15.5,9) circle (5);
+      \fill[dusk] (0,13) rectangle (32,15);
+      \fill[darkness] (0,0) rectangle (32,13);
+    \end{scope}
   \end{scope}
   \draw[viewframe] (0,0) rectangle (32,18);
 \end{tikzpicture}

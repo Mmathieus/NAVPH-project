@@ -117,35 +117,6 @@
 \newcommand{\slottext}[2]{\slotlabel{TEXT · #2}#1}
 \newcommand{\note}[1]{{\small\color{muted}#1}}
 
-% Skeleton card for one hazard, sketch on the left, rules and numbers on the right
-\newcommand{\hazardcard}[2][]{%
-  \begin{card}[height=90mm]{#2 #1}
-    \begin{tcbraster}[cols=5,raster before skip=0mm,raster after skip=0mm]
-      \begin{slot}[raster multicolumn=2]{76mm}
-        \slotfigure{náčrt hrozby: stav pred, varovanie, následok}
-      \end{slot}
-      %
-      \begin{tcolorbox}[blank,raster multicolumn=3]
-        \field{Príčina}\quad\note{Presné pravidlo, kedy hrozba vzniká.}\par
-        \field{Varovanie}\quad\note{Čo hráč vopred uvidí a začuje a koľko má času.}\par
-        \field{Následok}\quad\note{Čo sa stane s baňou, výbavou a hráčom.}\par
-        \field{Obrana}\quad\note{Čím sa tomu dá predísť a čo to stojí.}\par
-        \vspace{1mm}
-        {\small
-        \begin{tabularx}{\linewidth}{@{}X r@{}}
-          \toprule
-          \colhead{Parameter} & \colhead{Počiatočná hodnota} \\
-          \midrule
-          … & … \\
-          … & … \\
-          … & … \\
-          … & … \\
-          \bottomrule
-        \end{tabularx}}
-      \end{tcolorbox}
-    \end{tcbraster}
-  \end{card}}
-
 % Skeleton card for one upgrade, levels with price and effect
 \newcommand{\upgradecard}[1]{%
   \begin{card}[height=60mm]{#1}
