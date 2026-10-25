@@ -3,13 +3,32 @@
 \subsection{Postava a kamera}
 
 \begin{tcbraster}[cols=2]
-  \begin{slot}{54mm}
-    \slottext{Čo postava vie a nevie, rozmery voči blokom, čo kamera ukazuje a ako sa hýbe.}{90 slov}
-  \end{slot}
+  \begin{tcolorbox}[blank]
+    Hráč ovláda jedného baníka. Baník chodí, skáče a~myšou kope bloky v~dosahu okolo seba. Kope iba blok, ktorý susedí s~voľným priestorom. Na nízky stupeň vyjde chôdzou, vyššiu stenu nezdolá ani skokom, takže zo zvislej šachty sa bez schodov nedostane. Nebojuje, nešplhá a~bloky späť neukladá.
+
+    \vspace{1mm}
+    Kamera plynulo sleduje baníka s~pevným priblížením a~nikdy neukáže priestor za okrajom sveta. V~bani vidno iba to, kam dosvieti svetlo (kapitola~4).
+
+    \vspace{1mm}
+    {\small
+    \begin{tabularx}{\linewidth}{@{}X r@{}}
+      \toprule
+      \colhead{Parameter} & \colhead{Hodnota} \\
+      \midrule
+      Rozmery postavy                & 1~×~2~bloky \\
+      Rýchlosť chôdze                & 5~blokov/s \\
+      Stupeň, na ktorý vyjde chôdzou & 1~blok \\
+      Výška skoku                    & 1,5~bloku \\
+      Dosah kopania                  & 3~bloky \\
+      Záber kamery                   & 32~×~18~blokov \\
+      \bottomrule
+    \end{tabularx}}
+  \end{tcolorbox}
   %
-  \begin{slot}{54mm}
-    \slotfigure{náčrt záberu: postava, okolité bloky, dosah kopania, dosvit svetla}
-  \end{slot}
+  \begin{tcolorbox}[blank,valign=center,halign=center]
+    \input{figures/camera_view}
+    \figurecaption{Záber kamery v~mierke. Zvýraznené bloky sa dajú kopať: sú v~kruhu dosahu a~susedia s~voľným priestorom. Orámovaný blok je pod kurzorom.}
+  \end{tcolorbox}
 \end{tcbraster}
 
 \subsection{Ovládanie}
@@ -19,56 +38,45 @@
   \toprule
   \colhead{Akcia} & \colhead{Klávesnica a myš} & \colhead{Poznámka} \\
   \midrule
-  … & … & … \\
-  … & … & … \\
-  … & … & … \\
-  … & … & … \\
-  … & … & … \\
-  … & … & … \\
+  Pohyb      & A, D                        & Na stupeň 1~blok vyjde sám \\
+  Skok       & Medzerník                   & \\
+  Kopanie    & Ľavé tlačidlo myši, podržať & Kope blok pod kurzorom, pri podržaní aj ďalší, na ktorý kurzor prejde \\
+  Interakcia & E                           & Pri sklade vyloží náklad, pri inej budove na povrchu otvorí jej obrazovku \\
+  Schopnosti & 1, 2                        & Pracovník alebo stroj, keď je odomknutý \\
+  Pauza      & Esc                         & \\
   \bottomrule
 \end{tabularx}}
 
 \subsection{Mechaniky}
 
 \begin{tcbraster}[cols=2]
-  \begin{card}[height=58mm]{Mechanika 1}
-    \field{Pravidlo}\quad\note{Čo hráč urobí a čo sa stane.}\par
-    \field{Spätná väzba}\quad\note{Ako to hráč uvidí a začuje.}\par
+  \begin{card}{Kopanie}
+    \field{Pravidlo}\quad Podržaním ľavého tlačidla baník kope blok pod kurzorom. Čas kopania je tvrdosť bloku (kapitola~6) krát čas na bod tvrdosti, lepší krompáč ho skráti. Po pustení tlačidla alebo presune kurzora na iný blok sa začína odznova. Vykopaný blok ide do nákladu, pri plnom náklade sa kopať nedá.\par
+    \field{Spätná väzba}\quad Blok postupne praská a~pri každom údere odletia úlomky so zvukom podľa materiálu. Vykopaný blok zmizne v~oblaku prachu a~v~HUD pribudne kus nákladu. Pri plnom náklade kurzor orámuje blok červenou a~krompáč od neho odskočí s~tupým zvukom.\par
+    \vfill
+    {\small
+    \begin{tabularx}{\linewidth}{@{}X r@{}}
+      \toprule
+      \colhead{Parameter} & \colhead{Začiatočný krompáč} \\
+      \midrule
+      Čas na bod tvrdosti & 0,25~s \\
+      \bottomrule
+    \end{tabularx}}
+  \end{card}
+  %
+  \begin{card}{Náklad}
+    \field{Pravidlo}\quad Všetko vykopané, hlušina aj suroviny, ide do nákladu, ktorý baník nesie so sebou. Miesto v~ňom zaberajú aj zásoby kúpené na povrchu, napríklad výstuž (kapitola~4). Plný náklad zastaví kopanie. Vykladá sa klávesou E pri sklade na povrchu: suroviny idú do skladu na zákazky, hlušina na haldu bez zisku. Odvoz nákladu a~dovoz zásob môže prevziať pomoc (kapitola~5). Pri nehode sa celý náklad stratí.\par
+    \field{Spätná väzba}\quad HUD ukazuje náklad ako pruh s~počtom kusov, ktorý sa pri zaplnení sfarbí načerveno. Pri vyložení zaznie zvuk, pruh sa vyprázdni a~halda pri sklade viditeľne narastie.\par
     \vfill
     {\small
     \begin{tabularx}{\linewidth}{@{}X r@{}}
       \toprule
       \colhead{Parameter} & \colhead{Hodnota} \\
       \midrule
-      … & … \\
-      … & … \\
+      Kapacita nákladu & 20~kusov \\
       \bottomrule
     \end{tabularx}}
   \end{card}
-  %
-  \begin{card}[height=58mm]{Mechanika 2}
-    \note{…}
-  \end{card}
-  %
-  \begin{card}[height=58mm]{Mechanika 3}
-    \note{…}
-  \end{card}
-  %
-  \begin{card}[height=58mm]{Mechanika 4}
-    \note{…}
-  \end{card}
-  %
-  \begin{card}[height=58mm]{Mechanika 5}
-    \note{…}
-  \end{card}
-  %
-  \begin{card}[height=58mm]{Mechanika 6 \outofscope}
-    \note{Takto vyzerá prvok, ktorý v prototype nebude: jedna veta, bez čísel.}
-  \end{card}
 \end{tcbraster}
-
-\begin{slot}{58mm}
-  \slotfigure{ukážková situácia: ako mechaniky fungujú spolu počas jednej výpravy do bane}
-\end{slot}
 
 \clearpage

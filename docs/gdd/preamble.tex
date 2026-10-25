@@ -12,6 +12,7 @@
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 \usepackage{lastpage}
+\usepackage{tikz}
 \usepackage[most]{tcolorbox}
 \usepackage[hidelinks,bookmarksnumbered,bookmarksopen]{hyperref}
 
@@ -77,6 +78,20 @@
 
 % Table header cell
 \newcommand{\colhead}[1]{\textbf{#1}}
+
+% Short figure caption without a number
+\newcommand{\figurecaption}[1]{\par\vspace{1mm}{\centering\footnotesize\color{muted}#1\par}}
+
+% Mine schemes, one grid cell is one block
+\tikzset{
+  rock/.style={fill=accent!22},
+  dug/.style={fill=white},
+  diggable/.style={fill=accent!60},
+  blockgrid/.style={draw=accent!45,line width=0.2pt,step=1},
+  miner/.style={fill=ink,rounded corners=0.3mm},
+  reach/.style={draw=ink,dashed,line width=0.5pt},
+  cursor/.style={draw=ink,line width=0.9pt},
+  viewframe/.style={draw=ink,line width=0.6pt}}
 
 % Skeleton placeholders, removed as the content arrives
 \tcbset{slotstyle/.style={enhanced,colback=slotbg,boxrule=0pt,frame hidden,

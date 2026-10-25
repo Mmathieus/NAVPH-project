@@ -1,0 +1,19 @@
+% Whole camera view to scale, the miner came down the stairs and digs a tunnel to the right
+\begin{tikzpicture}[x=2.6mm,y=2.6mm]
+  \begin{scope}
+    \clip (0,0) rectangle (32,18);
+    \fill[rock] (0,0) rectangle (32,18);
+    % Stairs from the surface, each step one block lower
+    \foreach \column in {1,...,9} {\fill[dug] (\column,18-\column) rectangle +(1,2);}
+    \fill[dug] (10,8) rectangle (17,10);
+    % Diggable blocks are in reach and next to free space
+    \fill[diggable] (13,7) rectangle (17,8);
+    \fill[diggable] (13,10) rectangle (17,11);
+    \fill[diggable] (17,8) rectangle (18,10);
+    \draw[blockgrid] (0,0) grid (32,18);
+    \fill[miner] (15.1,8) rectangle (15.9,10);
+    \draw[reach] (15.5,9) circle (3);
+    \draw[cursor] (17,9) rectangle (18,10);
+  \end{scope}
+  \draw[viewframe] (0,0) rectangle (32,18);
+\end{tikzpicture}
