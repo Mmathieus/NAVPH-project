@@ -1,0 +1,29 @@
+% Mine section with every hazard and what triggers it, the miner lights a long tunnel with a shaft in its floor
+\begin{tikzpicture}[x=2.35mm,y=2.35mm]
+  \begin{scope}
+    \clip (0,0) rectangle (36,20);
+    \fill[rock] (0,0) rectangle (36,20);
+    % Stairs from the surface, each step one block lower
+    \foreach \column in {1,...,12} {\fill[dug] (\column,20-\column) rectangle +(1,2);}
+    \fill[dug] (13,8) rectangle (33,10);
+    \fill[dug] (27,1) rectangle (29,8);
+    \foreach \cell in {{4,4},{5,4},{5,5},{17,5},{18,5},{31,1},{32,1}} {\pic at (\cell) {ore};}
+    \draw[blockgrid] (0,0) grid (36,20);
+    % One support frame, two posts under a beam
+    \foreach \post in {15.5,18.5} {\fill[support] (\post,8) rectangle +(0.3,1.8);}
+    \fill[support] (15.3,9.7) rectangle (19,10);
+    \foreach \x in {22,24,26} {\draw[crack] (\x+0.2,10) -- (\x+0.5,10.35) -- (\x+0.35,10.6) -- (\x+0.7,11);}
+    \fill[miner] (20.1,8) rectangle (20.9,10);
+    % Daylight fades below the surface, deeper only the lamp lights
+    \fill[dusk] (0,15) rectangle (36,17);
+    \fill[darkness,even odd rule] (0,0) rectangle (36,15) (20.5,9.5) circle (5.5);
+  \end{scope}
+  \draw[viewframe] (0,0) rectangle (36,20);
+  \draw[measure] (28,1) -- (28,8);
+  \node[schemelabel] at (20,17.8) {denné svetlo};
+  \node[schemelabel] at (17,11.6) {výstuž};
+  \node[schemelabel] at (26,11.6) {široký strop bez výstuže};
+  \node[schemelabel] at (22.6,5) {svetlo lampy};
+  \node[schemelabel,anchor=west] at (29.3,4.5) {výška pádu};
+  \node[schemelabel] at (5.5,2.6) {skrytá ruda};
+\end{tikzpicture}

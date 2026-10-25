@@ -1,16 +1,44 @@
 \gddchapter{Baňa ako protivník}{2 strany}
 
-\begin{tcbraster}[cols=5]
-  \begin{slot}[raster multicolumn=2]{50mm}
-    \slottext{Spoločné pravidlá hrozieb: čo ich spúšťa, ako varujú a čo majú spoločné.}{90 slov}
-  \end{slot}
+\begin{tcbraster}[cols=2]
+  \begin{tcolorbox}[blank]
+    Každú hrozbu spustí to, ako a~kde hráč kope: strop sa zrúti nad príliš širokou dutinou, tma začína tam, kam nedosvieti svetlo, a~pád zraní, keď baník spadne z~veľkej výšky. Náhoda hrozbu bez príčiny nespustí, rozhodne iba o~tom, kedy udrie. Každá hrozba vopred varuje, ale varovanie treba vidieť. V~tme preto nevidno praskliny v~strope, dno šachty ani suroviny v~stene. S~hĺbkou je hornina menej stabilná a~denné svetlo zostáva pri povrchu. Hrozby uberajú zdravie, pri nule nasleduje nehoda (kapitola~5). Každá obrana stojí peniaze, miesto v~náklade alebo čas.
+  \end{tcolorbox}
   %
-  \begin{slot}[raster multicolumn=3]{50mm}
-    \slotfigure{rez baňou so všetkými hrozbami naraz a s tým, čo ich spúšťa}
-  \end{slot}
+  \begin{tcolorbox}[blank,valign=center,halign=center]
+    \input{figures/hazard_overview}
+  \end{tcolorbox}
 \end{tcbraster}
 
-\hazardcard{Hrozba 1}
+\begin{card}{Padajúci strop}
+  \begin{tcbraster}[cols=5,raster before skip=0mm,raster after skip=0mm]
+    \begin{tcolorbox}[blank,raster multicolumn=2,valign=center,halign=center]
+      \input{figures/ceiling_collapse}
+    \end{tcolorbox}
+    %
+    \begin{tcolorbox}[blank,raster multicolumn=3]
+      \field{Príčina}\quad Strop drží stena alebo výstuž. Úsek stropu medzi dvoma oporami, ktorý je dlhší ako stabilita jeho najslabšieho bloku (kapitola~6), je nestabilný. Uvoľní sa, keď hráč vykope blok, ktorý taký úsek vytvorí. Podlaha nad dutinou je jej strop, takže sa môže prepadnúť aj pod baníkom.\par
+      \field{Varovanie}\quad Nestabilný strop praská a~sype sa z~neho prach, praskanie počuť aj v~tme. Počas najkratšieho varovania nespadne nikdy, potom každú sekundu povolí so šancou, ktorá rastie s~každým blokom nad stabilitu.\par
+      \field{Následok}\quad Strop sa zrúti do klenby, ktorá sa smerom hore zužuje o~blok z~každej strany, kým jej vrch nie je dlhý najviac ako stabilita. Hornina z~klenby padne ako sutina do priestoru pod ňou. Zával zraní baníka, na ktorého spadne, a~ak baník stál na prepadnutej podlahe, padá so sutinou. Sutina sa kope rýchlo, ale v~náklade je to hlušina.\par
+      \field{Obrana}\quad Výstuž sa kupuje na povrchu a~zaberá miesto v~náklade. Pravým tlačidlom myši ju baník postaví na voľný blok v~dosahu ako stĺp od podlahy po strop. Prejde cez ňu, rozdelí úsek na dva kratšie a~späť sa zobrať nedá. Dovoz výstuže môže prevziať pomoc (kapitola~5).\par
+      \vspace{1mm}
+      {\small
+      \begin{tabularx}{\linewidth}{@{}X r@{}}
+        \toprule
+        \colhead{Parameter} & \colhead{Hodnota} \\
+        \midrule
+        Najkratšie varovanie                            & 3~s \\
+        Šanca povoliť za sekundu, na blok nad stabilitu & 10~\% \\
+        Zranenie závalom                                & 40~bodov \\
+        Tvrdosť sutiny                                  & 1~bod \\
+        Cena výstuže                                    & 10 \\
+        Miesto výstuže v~náklade                        & 1~kus \\
+        Najväčšia výška výstuže                         & 3~bloky \\
+        \bottomrule
+      \end{tabularx}}
+    \end{tcolorbox}
+  \end{tcbraster}
+\end{card}
 
 \hazardcard{Hrozba 2}
 
