@@ -2,15 +2,11 @@
 
 \subsection{Obrazovky}
 
-\begin{tcbraster}[cols=2]
-  \begin{slot}{104mm}
-    \slotfigure{prechody medzi obrazovkami (flow chart): menu, hra, zákazky, obchod, pauza, nastavenia}
-  \end{slot}
-  %
-  \begin{slot}{104mm}
-    \slotfigure{HUD počas hry s popismi prvkov}
-  \end{slot}
-\end{tcbraster}
+\begin{tcolorbox}[blank,halign=center]
+  \input{figures/screen_flow}
+\end{tcolorbox}
+
+Kým je otvorená iná obrazovka než hra, čas v~hre stojí. Esc každú obrazovku zavrie a~vráti sa o~krok späť. Tabuľa zákaziek ukazuje pri každej položke, koľko kusov je v~sklade. Obchod ukazuje od začiatku všetky vylepšenia a~zásoby, zamknuté sivo s~podmienkou (kapitola~5). Pauza ukazuje cenu záchrany, počet bezplatných (kapitola~5) a~ovládanie (kapitola~3). Nastavenia menia hlasitosť hudby a~zvukov a~prepínajú celú obrazovku a~okno. Záverečná obrazovka ukazuje čas hry, najväčšiu hĺbku, vykopané bloky, splnené zákazky, zarobené peniaze a~počet nehôd. Pokračovať v~menu sa dá iba s~ukladaním (kapitola~5).
 
 \begin{tcbraster}[cols=3]
   \begin{slot}{70mm}
@@ -26,8 +22,32 @@
   \end{slot}
 \end{tcbraster}
 
-\subsection{Spätná väzba a učenie hráča}
+\subsection{HUD}
 
-\begin{slot}{40mm}
-  \slottext{Ako hra hráčovi ukáže pravidlá bane a varovania pred hrozbami bez dlhého návodu.}{70 slov}
-\end{slot}
+\begin{tcbraster}[cols=2]
+  \begin{tcolorbox}[blank]
+    {\small
+    \begin{tabularx}{\linewidth}{@{}l X@{}}
+      \toprule
+      \colhead{Prvok} & \colhead{Čo ukazuje} \\
+      \midrule
+      Zdravie     & pruh s~bodmi \\
+      Peniaze     & suma s~ikonou mince \\
+      Hĺbka       & hĺbka baníka v~blokoch \\
+      Vozík       & pruh s~počtom kusov, plný načerveno (kapitola~3) \\
+      Zásoby      & výstuže, fakle a~elektrické svetlá v~inventári a~nastavené množstvo \\
+      Dopravcovia & počet voľných, pri ostatných šípka smeru a~odpočet (kapitola~5) \\
+      Zákazky     & ponuky z~tabule so stavom skladu, splniteľná sa zvýrazní \\
+      Oznámenia   & výkup prebytku (kapitola~5) a~tipy \\
+      \bottomrule
+    \end{tabularx}}
+  \end{tcolorbox}
+  %
+  \begin{slotauto}
+    \slotfigure{HUD počas hry s popismi prvkov}
+  \end{slotauto}
+\end{tcbraster}
+
+\subsection{Spätná väzba a~učenie hráča}
+
+Spätnú väzbu každej mechaniky a~varovania hrozieb opisujú kapitoly~3 a~4. Pravidlá bane učí najmä svet: uhlie leží blízko pod skladom a~prvá zákazka chce uhlie, takže hráč si pri nej vyskúša kopanie, vozík, sklad aj tabuľu. Keď sa niečo stane prvý raz, napríklad praskne strop, zotmie sa alebo sa naplní vozík, HUD ukáže krátky tip s~obranou a~klávesou. Každý tip sa ukáže iba raz, dlhý návod hra nemá.

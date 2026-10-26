@@ -1,0 +1,26 @@
+% Core loop in the mine nested in the meta loop on the surface, the game ends from the order board
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[flowframe] (0,0) rectangle (130,64);
+  \node[framelabel] at (2,62.5) {\textbf{Meta loop} · na povrchu · minúty};
+  \filldraw[flowframe,rock] (4,4) rectangle (100,34);
+  \node[framelabel] at (6,32.5) {\textbf{Core loop} · v~bani · desiatky sekúnd};
+  \node[flownode] (defense) at (19,16) {\flowname{Obrana}výstuž, svetlo, schody};
+  \node[flownode] (dig) at (52,16) {\flowname{Kopanie}bloky myšou do vozíka};
+  \node[flownode] (haul) at (85,16) {\flowname{Odvoz}dopravca vymení vozík, inak ho baník vynesie};
+  \node[flownode] (store) at (114,16) {\flowname{Sklad}suroviny na zákazky};
+  \node[flownode,text width=25mm] (board) at (114,50) {\flowname{Tabuľa zákaziek}odovzdaná zákazka zaplatí};
+  \node[flownode] (shop) at (19,50) {\flowname{Obchod}vylepšenia, dopravcovia, zásoby, ošetrenie};
+  \node[flownode,fill=cardbg] (end) at (160,50) {\flowname{Koniec hry}záverečná obrazovka so štatistikami};
+  % Digging is the hub of the core loop, each side loop leaves above it and returns below it
+  \draw[flowarrow] (dig.150) to[bend right=45] node[flowlabel,above] {varovanie} (defense.30);
+  \draw[flowarrow] (defense.330) to[bend right=45] (dig.210);
+  \draw[flowarrow] (dig.30) to[bend left=45] node[flowlabel,above] {plný vozík} (haul.150);
+  \draw[flowarrow] (haul.210) to[bend left=45] (dig.330);
+  \draw[flowarrow] (haul) -- (store);
+  \draw[flowarrow] (store) -- node[flowlabel,right] {suroviny} (board);
+  \draw[flowarrow] (board) -- node[flowlabel,above] {peniaze} (shop);
+  \draw[flowarrow] (shop.south -| 12,0) -- node[flowlabel,right] {výbava, hlbšie} (12,34);
+  \draw[flowarrow,dashed] (34,34) -- node[flowlabel,right] {nehoda} (shop.south -| 34,0);
+  % The label covers the frame where the arrow leaves the meta loop
+  \draw[flowarrow] (board) -- node[flowlabel,above,align=center,fill=white] {záverečná\\zákazka} (end);
+\end{tikzpicture}

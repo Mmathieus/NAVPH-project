@@ -113,6 +113,21 @@
   ore/.pic={\fill[rock] (0,0) rectangle (1,1);
     \fill[ink!70] (0.3,0.3) circle (0.13) (0.68,0.42) circle (0.13) (0.42,0.72) circle (0.13);}}
 
+% Flow diagrams of loops and screens, a node per step or screen and arrows for what passes between them
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  flowframe/.style={draw=ink!25,line width=0.5pt,rounded corners=1.2mm},
+  framelabel/.style={anchor=north west,font=\scriptsize,text=ink,inner sep=0.5mm},
+  % Flush center never hyphenates the short texts in a node
+  flownode/.style={draw=ink!30,fill=white,rounded corners=1mm,line width=0.4pt,text width=21mm,align=flush center,
+    font=\scriptsize\color{muted},inner sep=1.2mm,minimum height=11mm},
+  flowarrow/.style={draw=accent,line width=0.8pt,-{Stealth[length=1.8mm]}},
+  flowtwoway/.style={flowarrow,{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}},
+  flowlabel/.style={font=\scriptsize,text=ink,inner sep=0.8mm}}
+
+% Name on top of a flow node, its description follows
+\newcommand{\flowname}[1]{{\footnotesize\bfseries\color{ink}#1}\par}
+
 % Skeleton placeholders, removed as the content arrives
 \tcbset{slotstyle/.style={enhanced,colback=slotbg,boxrule=0pt,frame hidden,
   borderline={0.5pt}{0pt}{muted!70,dashed},arc=1.2mm,
