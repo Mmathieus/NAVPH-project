@@ -38,14 +38,16 @@
   \toprule
   \colhead{Akcia} & \colhead{Klávesnica a myš} & \colhead{Poznámka} \\
   \midrule
-  Pohyb      & A, D                        & Na stupeň 1~blok vyjde sám \\
-  Skok       & Medzerník                   & \\
-  Kopanie    & Ľavé tlačidlo myši, podržať & Kope blok pod kurzorom, pri podržaní aj ďalší, na ktorý kurzor prejde \\
-  Výstuž     & Pravé tlačidlo myši         & Postaví výstuž z~nákladu na voľný blok pod kurzorom (kapitola~4) \\
-  Svetlo     & F                           & Postaví svetlo z~nákladu na voľný blok pod kurzorom (kapitola~4) \\
-  Interakcia & E                           & Pri sklade vyloží náklad, pri inej budove na povrchu otvorí jej obrazovku \\
-  Schopnosti & 1, 2                        & Pracovník alebo stroj, keď je odomknutý \\
-  Pauza      & Esc                         & \\
+  Pohyb             & A, D                        & Na stupeň 1~blok vyjde sám \\
+  Skok              & Medzerník                   & \\
+  Kopanie           & Ľavé tlačidlo myši, podržať & Kope blok pod kurzorom, pri podržaní aj ďalší, na ktorý kurzor prejde \\
+  Výstuž            & Pravé tlačidlo myši         & Postaví výstuž z~inventára na voľný blok pod kurzorom (kapitola~4) \\
+  Fakľa             & F                           & Postaví fakľu z~inventára na voľný blok alebo slabnúcu fakľu pod kurzorom (kapitola~4) \\
+  Elektrické svetlo & G                           & Postaví elektrické svetlo z~inventára na voľný blok alebo slabnúcu fakľu pod kurzorom (kapitola~4) \\
+  Interakcia        & E                           & Pri sklade vyloží vozík, pri inej budove na povrchu otvorí jej obrazovku \\
+  Odvoz             & 1                           & Voľný dopravca odvezie vozík hneď, aj neplný (kapitola~5) \\
+  Zásoby            & Tab                         & Otvorí panel zásob, na ňom hráč nastaví, koľko ktorej chce mať pri sebe \\
+  Pauza             & Esc                         & \\
   \bottomrule
 \end{tabularx}}
 
@@ -53,8 +55,8 @@
 
 \begin{tcbraster}[cols=2]
   \begin{card}{Kopanie}
-    \field{Pravidlo}\quad Podržaním ľavého tlačidla baník kope blok pod kurzorom. Čas kopania je tvrdosť bloku (kapitola~6) krát čas na bod tvrdosti, lepší krompáč ho skráti. Po pustení tlačidla alebo presune kurzora na iný blok sa začína odznova. Vykopaný blok ide do nákladu, pri plnom náklade sa kopať nedá.\par
-    \field{Spätná väzba}\quad Blok postupne praská a~pri každom údere odletia úlomky so zvukom podľa materiálu. Vykopaný blok zmizne v~oblaku prachu a~v~HUD pribudne kus nákladu. Pri plnom náklade kurzor orámuje blok červenou a~krompáč od neho odskočí s~tupým zvukom.\par
+    \field{Pravidlo}\quad Podržaním ľavého tlačidla baník kope blok pod kurzorom. Čas kopania je tvrdosť bloku (kapitola~6) krát čas na bod tvrdosti, lepší krompáč ho skráti. Po pustení tlačidla alebo presune kurzora na iný blok sa začína odznova. Vykopaný blok ide do vozíka, pri plnom vozíku sa kopať nedá.\par
+    \field{Spätná väzba}\quad Blok postupne praská a~pri každom údere odletia úlomky so zvukom podľa materiálu. Vykopaný blok zmizne v~oblaku prachu a~v~HUD pribudne kus vo vozíku. Pri plnom vozíku kurzor orámuje blok červenou a~krompáč od neho odskočí s~tupým zvukom.\par
     \vfill
     {\small
     \begin{tabularx}{\linewidth}{@{}X r@{}}
@@ -66,16 +68,17 @@
     \end{tabularx}}
   \end{card}
   %
-  \begin{card}{Náklad}
-    \field{Pravidlo}\quad Všetko vykopané, hlušina aj suroviny, ide do nákladu, ktorý baník nesie so sebou. Miesto v~ňom zaberajú aj zásoby kúpené na povrchu, napríklad výstuž (kapitola~4). Plný náklad zastaví kopanie. Vykladá sa klávesou E pri sklade na povrchu: suroviny idú do skladu na zákazky, hlušina na haldu bez zisku. Odvoz nákladu a~dovoz zásob môže prevziať pomoc (kapitola~5). Pri nehode sa celý náklad stratí.\par
-    \field{Spätná väzba}\quad HUD ukazuje náklad ako pruh s~počtom kusov, ktorý sa pri zaplnení sfarbí načerveno. Pri vyložení zaznie zvuk, pruh sa vyprázdni a~halda pri sklade viditeľne narastie.\par
+  \begin{card}{Vozík}
+    \field{Pravidlo}\quad Všetko vykopané, hlušina aj suroviny, ide do vozíka pri baníkovi. Plný vozík zastaví kopanie, kým ho voľný dopravca nevymení za prázdny (kapitola~5). Bez voľného dopravcu ho baník vynesie sám a~pri sklade vyloží klávesou E. Suroviny idú do skladu na zákazky, hlušina na haldu bez zisku a~prebytok nad kapacitu skladu sa vykúpi (kapitola~5). Pri nehode sa stratí vozík pri baníkovi.\par
+    \field{Zásoby}\quad Výstuž a~svetlá nie sú vo vozíku, ale v~inventári, každá zásoba s~limitom (kapitola~4). Koľko ktorej chce mať pri sebe, nastaví hráč v~obchode alebo na paneli zásob a~dovezie ich dopravca (kapitola~5).\par
+    \field{Spätná väzba}\quad HUD ukazuje vozík ako pruh s~počtom kusov, ktorý sa pri zaplnení sfarbí načerveno. Pri výmene alebo vyložení zaznie zvuk, pruh sa vyprázdni a~halda pri sklade viditeľne narastie.\par
     \vfill
     {\small
     \begin{tabularx}{\linewidth}{@{}X r@{}}
       \toprule
-      \colhead{Parameter} & \colhead{Hodnota} \\
+      \colhead{Parameter} & \colhead{Začiatočný vozík} \\
       \midrule
-      Kapacita nákladu & 20~kusov \\
+      Kapacita        & 20~kusov \\
       \bottomrule
     \end{tabularx}}
   \end{card}
