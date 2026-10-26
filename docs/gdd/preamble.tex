@@ -100,6 +100,15 @@
   darkness/.style={fill=ink,fill opacity=0.6},
   measure/.style={draw=ink,line width=0.4pt,<->},
   schemelabel/.style={fill=white,rounded corners=0.4mm,inner sep=0.5mm,font=\scriptsize,text=ink},
+  % World layers from the surface down, a building with its foundation and the depth range of an ore
+  soil/.style={fill=accent!45},
+  sandstone/.style={fill=accent!22},
+  limestone/.style={fill=muted!22},
+  granite/.style={fill=muted!55},
+  % Buildings touch each other, the white outline keeps them apart
+  building/.style={fill=ink!75,draw=white,line width=0.3pt},
+  foundation/.style={fill=ink!40},
+  orerange/.style={fill=ink!70},
   % Ore block, dots on rock
   ore/.pic={\fill[rock] (0,0) rectangle (1,1);
     \fill[ink!70] (0.3,0.3) circle (0.13) (0.68,0.42) circle (0.13) (0.42,0.72) circle (0.13);}}

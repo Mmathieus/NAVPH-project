@@ -1,0 +1,36 @@
+% Whole world to scale, buildings on their foundations, layers with their depths and the depth range of every ore
+\begin{tikzpicture}[x=0.5mm,y=0.5mm]
+  \fill[soil] (0,-8) rectangle (128,0);
+  \fill[sandstone] (0,-35) rectangle (128,-8);
+  \fill[limestone] (0,-65) rectangle (128,-35);
+  \fill[granite] (0,-100) rectangle (128,-65);
+  % Buildings and foundations as in the camera view above, which the dashed frame marks
+  \fill[foundation] (52,-3) rectangle (60,0);
+  \fill[foundation] (60,-5) rectangle (71,0);
+  \fill[foundation] (71,-2) rectangle (76,0);
+  \draw[viewframe] (0,-100) rectangle (128,0);
+  \fill[building] (54,0) rectangle +(6,4);
+  \fill[building] (60,0) rectangle +(8,5);
+  \fill[rubble] (68,0) -- (69.5,1.5) -- (71,0) -- cycle;
+  \foreach \post in {71.5,73} {\fill[building] (\post,0) rectangle +(0.5,2);}
+  \fill[building] (71,2) rectangle (74,4);
+  \draw[viewframe,dashed] (48,-9) rectangle (80,9);
+  \node[schemelabel,anchor=south] at (64,9) {záber kamery};
+  % Depth axis at the layer boundaries
+  \foreach \depth in {0,8,35,65,100} {
+    \draw[ink,line width=0.4pt] (-1.5,-\depth) -- (0,-\depth);
+    \node[font=\scriptsize,text=ink,anchor=east] at (-1.8,-\depth) {\depth};
+  }
+  \node[schemelabel,anchor=west] at (2,-4) {hlina};
+  \node[schemelabel,anchor=west] at (2,-21.5) {pieskovec};
+  \node[schemelabel,anchor=west] at (2,-50) {vápenec};
+  \node[schemelabel,anchor=west] at (2,-82.5) {žula};
+  % Ore ranges right of the world, every label reads upwards from the bottom of its bar
+  \foreach \column/\shallow/\deep/\ore in {
+    0/8/35/uhlie,1/20/50/medená ruda,2/35/65/železná ruda,3/50/80/strieborná ruda,4/65/95/zlatá ruda,5/95/100/diamant} {
+    \fill[orerange] (131+7*\column,-\shallow) rectangle +(2,\shallow-\deep);
+    \node[font=\scriptsize,text=ink,rotate=90,anchor=north west,inner sep=0.4mm] at (133+7*\column,-\deep) {\ore};
+  }
+  \draw[measure] (0,-104) -- (128,-104);
+  \node[schemelabel] at (64,-104) {128 blokov};
+\end{tikzpicture}

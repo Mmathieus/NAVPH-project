@@ -3,37 +3,61 @@
 \subsection{Rez svetom}
 
 \begin{tcbraster}[cols=5]
-  \begin{slot}[raster multicolumn=3]{108mm}
-    \slotfigure{rez svetom: povrch s budovami, vrstvy s hĺbkami v blokoch, rozmery sveta}
-  \end{slot}
+  \begin{tcolorbox}[blank,raster multicolumn=3,valign=center,halign=center]
+    \input{figures/surface_view}
+
+    \vspace{2mm}
+    \input{figures/world_section}
+    \figurecaption{Hore záber kamery pri budovách, dole celý svet v~mierke, hĺbky v~blokoch. Pruhy vpravo ukazujú, v~akej hĺbke sa vyskytuje ktorá ruda.}
+  \end{tcolorbox}
   %
-  \begin{slot}[raster multicolumn=2]{108mm}
-    \slottext{Čo je na povrchu, ako sa vrstvy líšia a aký veľký svet je.}{80 slov}
-  \end{slot}
+  \begin{tcolorbox}[blank,raster multicolumn=2]
+    V~strede povrchu stoja tesne vedľa seba obchod, sklad s~haldou a~tabuľa zákaziek. V~obchode sa kupujú vylepšenia a~zásoby a~platí sa ošetrenie. Budovy stoja na spoločnom základe, ktorý sa nedá vykopať a~nikdy sa nezrúti, takže nespadnú. Pod ťažšou budovou siaha hlbšie, pri budove udáva tabuľka hĺbku jej základu.
+
+    \vspace{1mm}
+    Pod povrchom ležia vrstvy hliny, pieskovca, vápenca a~žuly. Každá hlbšia vrstva je tvrdšia, menej stabilná a~má cennejšie rudy. Okrem základu sa dá každý blok vykopať aj začiatočným krompáčom, tvrdosť iba predĺži kopanie. V~hĺbke je však bez lepšieho krompáča kopanie veľmi pomalé. Na dne leží diamant na záverečnú zákazku. Za okraj sveta sa nedá kopať ani prejsť.
+
+    \vspace{1mm}
+    {\small
+    \begin{tabularx}{\linewidth}{@{}X r r@{}}
+      \toprule
+      \colhead{Rozmer} & \colhead{Šírka} & \colhead{Hĺbka} \\
+      \midrule
+      Svet             & 128~blokov      & 100~blokov \\
+      Obchod           & 6~blokov        & 3~bloky \\
+      Sklad s~haldou   & 8~+~3~bloky     & 5~blokov \\
+      Tabuľa zákaziek  & 3~bloky         & 2~bloky \\
+      Presah základu   & 2~bloky         & \\
+      \bottomrule
+    \end{tabularx}}
+  \end{tcolorbox}
 \end{tcbraster}
 
 \subsection{Bloky a suroviny}
 
+Hlušina je iba hlina navrchu a~sutina zo závalu (kapitola~4), nemá hodnotu a~ide na haldu. Každý iný blok okrem základu je surovina, ktorú môže chcieť zákazka. Tvrdosť v~bodoch určuje čas kopania (kapitola~3). Stabilita je najdlhší úsek stropu v~blokoch, ktorý blok udrží (kapitola~4). Hodnota je odmena zákazky za kus (kapitola~5). Hĺbka sa ráta v~blokoch od povrchu.
+
 {\small
-\begin{tabularx}{\linewidth}{@{}l X r r r l@{}}
+\begin{tabularx}{\linewidth}{@{}l X r r r r@{}}
   \toprule
-  \colhead{Blok} & \colhead{Opis} & \colhead{Tvrdosť} & \colhead{Stabilita} & \colhead{Hodnota} & \colhead{Výskyt} \\
+  \colhead{Blok}  & \colhead{Opis}                  & \colhead{Tvrdosť} & \colhead{Stabilita} & \colhead{Hodnota}  & \colhead{Hĺbka} \\
   \midrule
-  … & … & … & … & … & … \\
-  … & … & … & … & … & … \\
-  … & … & … & … & … & … \\
-  … & … & … & … & … & … \\
-  … & … & … & … & … & … \\
-  … & … & … & … & … & … \\
-  … & … & … & … & … & … \\
-  … & … & … & … & … & … \\
+  Hlina           & hnedá, drobí sa                 & 1                 & 8                   & 0                  & 0~až~8 \\
+  Pieskovec       & žltkastý, vrstvený              & 3                 & 6                   & 1                  & 8~až~35 \\
+  Vápenec         & svetlosivý                      & 8                 & 4                   & 2                  & 35~až~65 \\
+  Žula            & tmavá, zrnitá                   & 20                & 3                   & 4                  & 65~až~100 \\
+  Uhlie           & čierne zrná v~hornine           & 2                 & 6                   & 3                  & 8~až~35 \\
+  Medená ruda     & zelenkavé zrná v~hornine        & 4                 & 6                   & 5                  & 20~až~50 \\
+  Železná ruda    & hrdzavé zrná v~hornine          & 10                & 4                   & 8                  & 35~až~65 \\
+  Strieborná ruda & sivobiele lesklé zrná v~hornine & 12                & 4                   & 15                 & 50~až~80 \\
+  Zlatá ruda      & žlté lesklé zrná v~hornine      & 24                & 3                   & 30                 & 65~až~95 \\
+  Diamant         & priehľadné kryštály v~žule      & 40                & 3                   & záverečná zákazka  & 95~až~100 \\
+  Základ          & kamenné múry pod budovami       & nedá sa kopať     & nezrúti sa          &                    & 0~až~5 \\
   \bottomrule
 \end{tabularx}}
 
-\note{Stĺpce sú len ukážka šablóny, upravia sa podľa obsahu.}
-
 \subsection{Generovanie sveta}
 
-\begin{slot}{40mm}
+\begin{slot}{32mm}
   \slottext{Čo je v každej hre rovnaké a čo sa mení. Pravidlá z pohľadu hráča, nie postup programu.}{70 slov}
 \end{slot}
