@@ -8,7 +8,7 @@
 
     \vspace{2mm}
     \input{figures/world_section}
-    \figurecaption{Hore záber kamery pri budovách, dole celý svet v~mierke, hĺbky v~blokoch. Pruhy vpravo ukazujú, v~akej hĺbke sa vyskytuje ktorá ruda.}
+    \figurecaption{Hore záber kamery pri budovách, dole celý svet v~mierke, hĺbky v~blokoch. Pruhy vpravo ukazujú, v~akej hĺbke sa vyskytuje ktorá ruda. Hranice vrstiev sú v~každej hre inde.}
   \end{tcolorbox}
   %
   \begin{tcolorbox}[blank,raster multicolumn=2]
@@ -58,6 +58,23 @@ Hlušina je iba hlina navrchu a~sutina zo závalu (kapitola~4), nemá hodnotu a~
 
 \subsection{Generovanie sveta}
 
-\begin{slot}{32mm}
-  \slottext{Čo je v každej hre rovnaké a čo sa mení. Pravidlá z pohľadu hráča, nie postup programu.}{70 slov}
-\end{slot}
+\begin{tcbraster}[cols=5]
+  \begin{tcolorbox}[blank,raster multicolumn=3]
+    Svet je v~každej hre nový. Rozmery, rovný povrch, budovy v~strede a~poradie vrstiev ostávajú, hranice vrstiev sa však vlnia. Rudy ležia v~žilách na náhodných miestach svojho rozsahu hĺbky, nikdy nie v~hline. Jaskyne pod hlinou samy nespadnú, lebo ich strop je dlhý presne ako stabilita jeho najslabšieho bloku. Predĺženie stropu o~jediný blok už spustí padajúci strop (kapitola~4). Svet vždy zaručí uhlie blízko pod skladom a~dosť diamantov na záverečnú zákazku.
+  \end{tcolorbox}
+  %
+  \begin{tcolorbox}[blank,raster multicolumn=2,valign=center]
+    {\small
+    \begin{tabularx}{\linewidth}{@{}X r@{}}
+      \toprule
+      \colhead{Parameter}        & \colhead{Hodnota} \\
+      \midrule
+      Zvlnenie hraníc vrstiev    & ±3~bloky \\
+      Dĺžka žily rudy            & 3~až~8~blokov \\
+      Počet jaskýň               & 6~až~10 \\
+      Zaručené uhlie pod skladom & do 12~blokov \\
+      Diamanty oproti zákazke    & 2~× \\
+      \bottomrule
+    \end{tabularx}}
+  \end{tcolorbox}
+\end{tcbraster}

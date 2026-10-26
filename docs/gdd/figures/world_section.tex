@@ -1,9 +1,12 @@
-% Whole world to scale, buildings on their foundations, layers with their depths and the depth range of every ore
+% Whole world to scale, buildings on their foundations, wavy layers with their depths and the depth range of every ore
 \begin{tikzpicture}[x=0.5mm,y=0.5mm]
-  \fill[soil] (0,-8) rectangle (128,0);
-  \fill[sandstone] (0,-35) rectangle (128,-8);
-  \fill[limestone] (0,-65) rectangle (128,-35);
-  \fill[granite] (0,-100) rectangle (128,-65);
+  % Every layer covers the one above from its wavy upper boundary down.
+  % The waves are 3 blocks at most and vanish at the left edge, so the depth axis stays exact.
+  % Under the camera frame the soil ends close to 8 blocks deep as in the camera view.
+  \fill[soil] (0,-100) rectangle (128,0);
+  \fill[sandstone] plot[domain=0:128,samples=129] (\x,{-8-2*sin(7*\x)-sin(10*\x)}) -- (128,-100) -- (0,-100) -- cycle;
+  \fill[limestone] plot[domain=0:128,samples=129] (\x,{-35-2*sin(5*\x)+sin(13*\x)}) -- (128,-100) -- (0,-100) -- cycle;
+  \fill[granite] plot[domain=0:128,samples=129] (\x,{-65+2*sin(6*\x)-sin(11*\x)}) -- (128,-100) -- (0,-100) -- cycle;
   % Buildings and foundations as in the camera view above, which the dashed frame marks
   \fill[foundation] (52,-3) rectangle (60,0);
   \fill[foundation] (60,-5) rectangle (71,0);
