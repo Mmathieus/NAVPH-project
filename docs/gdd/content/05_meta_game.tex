@@ -4,21 +4,7 @@
 
 \begin{tcbraster}[cols=5]
   \begin{tcolorbox}[blank,raster multicolumn=2]
-    Zákazky visia na tabuli pri sklade v~pevnom poradí podľa hĺbky surovín. Tabuľa ukazuje tri najbližšie nesplnené a~od začiatku aj záverečnú, aby hráč videl cieľ. Zákazka chce jednu až tri suroviny, prvá jej dáva meno. Odmena je súčet kusov krát hodnota suroviny (kapitola~6), lehotu zákazka nemá. Hráč si sám vyberie, ktorú splní, a~odovzdá ju pri tabuli zo skladu.
-
-    \vspace{1mm}
-    Prebytok nad kapacitu sklad pri vyložení hneď vykúpi a~HUD to oznámi, takže kopanie sa nikdy nezablokuje. Výkup je jediný príjem okrem zákaziek.
-
-    \vspace{1mm}
-    {\small
-    \begin{tabularx}{\linewidth}{@{}X r@{}}
-      \toprule
-      \colhead{Parameter} & \colhead{Hodnota} \\
-      \midrule
-      Kapacita skladu na surovinu & 100~kusov \\
-      Výkup prebytku              & ¼~hodnoty \\
-      \bottomrule
-    \end{tabularx}}
+    Zákazky visia na tabuli pri sklade v~pevnom poradí podľa hĺbky surovín. Tabuľa ukazuje tri najbližšie nesplnené a~od začiatku aj záverečnú, aby hráč videl cieľ. Zákazka chce jednu až tri suroviny, prvá jej dáva meno. Odmena je súčet kusov krát hodnota suroviny (kapitola~6), lehotu zákazka nemá. Hráč si sám vyberie, ktorú splní, a~odovzdá ju pri tabuli zo skladu. Sklad nemá limit, zákazky sú jediný príjem.
   \end{tcolorbox}
   %
   \begin{tcolorbox}[blank,raster multicolumn=3]
@@ -101,7 +87,7 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
     \begin{tcolorbox}[blank,raster multicolumn=3]
       \field{Nákup}\quad Človek aj stroj sa kupujú po kusoch bez horného počtu, každý ďalší rovnakého druhu za dvojnásobok. Za cestu sa neplatí.\par
       \field{Cesta}\quad Dopravca po bani nechodí a~nepotrebuje cestu. Plný vozík pri baníkovi vymení za prázdny (kapitola~3), odvezie ho na povrch a~vráti sa. Cesta trvá 2~× (rozbeh + hĺbka × čas na blok) + zastávka podľa hĺbky baníka pri odchode a~v~polovici sa nikdy neotočí. Ide voľný dopravca, ktorý sa vráti najskôr, voľný čaká pri baníkovi.\par
-      \field{Zásoby}\quad Hráč nastaví, koľko ktorej zásoby chce mať pri sebe, aj v~bani. Dopravca pri odchode z~povrchu doplní zásoby na toto množstvo, najviac jeden vozík. Platí sa pri dovoze, a~keď hráč nemá dosť peňazí, prinesie iba toľko, na koľko má. Objednávku prinesie prvý dostupný: dopravca ešte na povrchu, voľný pri baníkovi spolu s~vozíkom, inak ten, čo ide hore ako ďalší.\par
+      \field{Navyše}\quad Ak ostane čas, dopravca prinesie aj zásoby objednané z~bane.\par
     \end{tcolorbox}
     %
     \begin{tcolorbox}[blank,raster multicolumn=2,valign=center]
