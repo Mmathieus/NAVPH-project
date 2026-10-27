@@ -9,9 +9,11 @@
     \fill[dug] (27,1) rectangle (29,8);
     \foreach \cell in {{4,4},{5,4},{5,5},{17,5},{18,5},{31,1},{32,1}} {\pic at (\cell) {ore};}
     \draw[blockgrid] (0,0) grid (36,20);
-    % One support frame, two posts under a beam
-    \foreach \post in {15.5,18.5} {\fill[support] (\post,8) rectangle +(0.3,1.8);}
-    \fill[support] (15.3,9.7) rectangle (19,10);
+    % Supports are posts on one block, one on the stairs and one in the tunnel keep both spans short
+    \foreach \column/\floor in {9/11,16/8} {
+      \fill[support] (\column+0.35,\floor) rectangle +(0.3,1.8);
+      \fill[support] (\column,\floor+1.8) rectangle +(1,0.2);
+    }
     \foreach \x in {22,24,26} {\draw[crack] (\x+0.2,10) -- (\x+0.5,10.35) -- (\x+0.35,10.6) -- (\x+0.7,11);}
     \fill[miner] (20.1,8) rectangle (20.9,10);
     % Daylight fades below the surface, deeper only the lamp lights
@@ -21,7 +23,7 @@
   \draw[viewframe] (0,0) rectangle (36,20);
   \draw[measure] (28,1) -- (28,8);
   \node[schemelabel] at (20,17.8) {denné svetlo};
-  \node[schemelabel] at (17,11.6) {výstuž};
+  \node[schemelabel] at (16.5,11.6) {výstuž};
   \node[schemelabel] at (26,11.6) {široký strop bez výstuže};
   \node[schemelabel] at (22.6,5) {svetlo lampy};
   \node[schemelabel,anchor=west] at (29.3,4.5) {výška pádu};

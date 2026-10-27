@@ -4,7 +4,7 @@
 
 \begin{tcbraster}[cols=2]
   \begin{tcolorbox}[blank]
-    Hráč ovláda jedného baníka. Baník chodí, skáče a~myšou kope bloky v~dosahu okolo seba. Kope iba blok, ktorý susedí s~voľným priestorom. Na nízky stupeň vyjde chôdzou, vyššiu stenu nezdolá ani skokom, takže zo zvislej šachty sa bez schodov nedostane. Nebojuje, nešplhá a~bloky späť neukladá.
+    Hráč ovláda jedného baníka, ktorý začína hru pred skladom na povrchu a~tam sa preberie aj po nehode (kapitola~5). Baník chodí a~myšou kope bloky v~dosahu okolo seba. Kope iba odkrytý blok na svojej strane, cez stenu nedosiahne. Na nízky stupeň vyjde chôdzou, vyššiu stenu nezdolá, takže zo zvislej šachty sa bez schodov nedostane. Neskáče, nebojuje, nešplhá a~bloky späť neukladá.
 
     \vspace{1mm}
     Kamera plynulo sleduje baníka s~pevným priblížením a~nikdy neukáže priestor za okrajom sveta. V~bani vidno iba to, kam dosvieti svetlo (kapitola~4).
@@ -18,7 +18,6 @@
       Rozmery postavy                & 1~×~2~bloky \\
       Rýchlosť chôdze                & 5~blokov/s \\
       Stupeň, na ktorý vyjde chôdzou & 1~blok \\
-      Výška skoku                    & 1,5~bloku \\
       Dosah kopania                  & 3~bloky \\
       Záber kamery                   & 32~×~18~blokov \\
       \bottomrule
@@ -27,7 +26,7 @@
   %
   \begin{tcolorbox}[blank,valign=center,halign=center]
     \input{figures/camera_view}
-    \figurecaption{Záber kamery v~mierke. Zvýraznené bloky sa dajú kopať: sú v~kruhu dosahu a~susedia s~voľným priestorom. Orámovaný blok je pod kurzorom. Mimo denného svetla a~kruhu lampy je tma.}
+    \figurecaption{Záber kamery v~mierke. Zvýraznené bloky sa dajú kopať: sú v~kruhu dosahu a~odkryté na strane baníka. Orámovaný blok je pod kurzorom. Mimo denného svetla a~kruhu lampy je tma.}
   \end{tcolorbox}
 \end{tcbraster}
 
@@ -39,7 +38,6 @@
   \colhead{Akcia} & \colhead{Klávesnica a myš} & \colhead{Poznámka} \\
   \midrule
   Pohyb             & A, D                        & Na stupeň 1~blok vyjde sám \\
-  Skok              & Medzerník                   & \\
   Kopanie           & Ľavé tlačidlo myši, podržať & Kope blok pod kurzorom, pri podržaní aj ďalší, na ktorý kurzor prejde \\
   Výstuž            & Pravé tlačidlo myši         & Postaví výstuž z~inventára na voľný blok pod kurzorom (kapitola~4) \\
   Fakľa             & F                           & Postaví fakľu z~inventára na voľný blok alebo slabnúcu fakľu pod kurzorom (kapitola~4) \\
@@ -51,11 +49,14 @@
   \bottomrule
 \end{tabularx}}
 
+\vspace{1mm}
+Akciu, ktorá sa nedá vykonať, napríklad kopanie mimo dosahu alebo lekárničku pri plnom zdraví, hra odmietne vždy rovnako: rámček kurzora alebo príslušný prvok HUD sa krátko sfarbí načerveno a~zaznie tupý zvuk.
+
 \subsection{Mechaniky}
 
 \begin{tcbraster}[cols=2]
   \begin{card}{Kopanie}
-    \field{Pravidlo}\quad Podržaním ľavého tlačidla baník kope blok pod kurzorom. Čas kopania je tvrdosť bloku (kapitola~6) krát čas na bod tvrdosti, lepší krompáč ho skráti. Po pustení tlačidla alebo presune kurzora na iný blok sa začína odznova. Vykopaný blok ide do vozíka, pri plnom vozíku sa kopať nedá.\par
+    \field{Pravidlo}\quad Podržaním ľavého tlačidla baník kope blok pod kurzorom. Čas kopania je tvrdosť bloku (kapitola~6) krát čas na bod tvrdosti, lepší krompáč ho skráti. Počas kopania baník môže chodiť, kopanie však začne odznova, keď hráč pustí tlačidlo, presunie kurzor na iný blok alebo keď blok vyjde z~dosahu či ho zakryje sutina. Vykopaný blok ide do vozíka, pri plnom vozíku sa kopať nedá.\par
     \field{Spätná väzba}\quad Blok postupne praská a~pri každom údere odletia úlomky so zvukom podľa materiálu. Vykopaný blok zmizne v~oblaku prachu a~v~HUD pribudne kus vo vozíku. Pri plnom vozíku kurzor orámuje blok červenou a~krompáč od neho odskočí s~tupým zvukom.\par
     \vfill
     {\small
@@ -71,7 +72,7 @@
   \begin{card}{Vozík}
     \field{Pravidlo}\quad Všetko vykopané, hlušina aj suroviny, ide do vozíka pri baníkovi. Plný vozík zastaví kopanie, kým ho voľný dopravca nevymení za prázdny (kapitola~5). Bez voľného dopravcu ho baník vynesie sám a~pri sklade vyloží klávesou E. Suroviny idú do skladu na zákazky, hlušina na haldu bez zisku. Pri nehode sa stratí vozík pri baníkovi.\par
     \field{Zásoby}\quad Výstuž, svetlá a~lekárnička nie sú vo vozíku, ale v~inventári, každá zásoba s~limitom (kapitoly~4 a~5). Kupujú sa iba v~obchode.\par
-    \field{Spätná väzba}\quad HUD ukazuje vozík ako pruh s~počtom kusov, ktorý sa pri zaplnení sfarbí načerveno. Pri výmene alebo vyložení zaznie zvuk, pruh sa vyprázdni a~halda pri sklade viditeľne narastie.\par
+    \field{Spätná väzba}\quad Vozík ani dopravcov v~bani nevidno. HUD ukazuje vozík ako pruh s~počtom kusov, ktorý sa pri zaplnení sfarbí načerveno. Pri výmene alebo vyložení zaznie zvuk, pruh sa vyprázdni a~halda pri sklade viditeľne narastie.\par
     \vfill
     {\small
     \begin{tabularx}{\linewidth}{@{}X r@{}}
