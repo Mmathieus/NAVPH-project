@@ -21,6 +21,7 @@
       \field{Varovanie}\quad Blok, ktorý nedrží, praská a~sype sa z~neho prach, praskanie počuť aj v~tme. Mäkká hornina sa sype dlho, tvrdá praskne náhle. Počas najkratšieho varovania nespadne nikdy, potom každú sekundu povolí so šancou, ktorá rastie s~každým praskajúcim blokom. Praskajúce bloky, ktoré sa dotýkajú, padnú naraz.\par
       \field{Následok}\quad Praskajúci blok sa rozdrví na sutinu, ktorá vyplní jeho miesto aj voľno pod ním, aj šachtu. Hornina nad ním sa o~sutinu oprie, padne teda vždy iba jeden riadok a~strop sa zdvihne o~blok. Ruda v~ňom sa stratí. Sutina, ktorá dopadne na baníka, ho zraní a~obsype, von sa vykope. Je sypká, keď sa pod ňou vykope, padne nižšie. Kope sa rýchlo, vo vozíku je to však hlušina a~vykopaná otvorí pod zdvihnutým stropom znova voľno.\par
       \field{Obrana}\quad Výstuž sa kupuje v~obchode a~baník ju nosí v~inventári. Pravým tlačidlom myši ju postaví na voľný blok v~dosahu ako stĺp od podlahy po strop, ak strop nie je vyššie ako najväčšia výška výstuže. Strop sa od nej ráta odznova ako od steny, rovnako od piliera horniny, ktorý hráč nechá stáť. Prejde cez ňu a~späť sa zobrať nedá. Blok pod ňou a~nad ňou sa nedá kopať. Postavená počas varovania zastaví praskanie blokov, ktoré tým začnú držať.\par
+      \field{Navyše}\quad Ak ostane čas, pribudne ostenie zo striekaného betónu pre strop vyšší ako výstuž: blok horniny nastriekaný pravým tlačidlom myši drží vždy, kope sa však dlhšie.\par
       \vspace{1mm}
       {\small
       \begin{tabularx}{\linewidth}{@{}X r@{}}
@@ -42,10 +43,10 @@
 \begin{card}{Tma}
   \begin{tcbraster}[cols=5,raster before skip=0mm,raster after skip=0mm]
     \begin{tcolorbox}[blank,raster multicolumn=3]
-      \field{Príčina}\quad Denné svetlo siaha všade rovnako, iba pár blokov pod povrch. Hlbšie svieti lampa baníka a~svetlá, ktoré hráč postaví. Každé osvetlí kruh okolo seba a~hornina ho nezastaví. Kam nedosvieti žiadne svetlo, je úplná tma, aj v~chodbách, ktoré hráč už prešiel.\par
+      \field{Príčina}\quad Denné svetlo siaha všade rovnako, iba pár blokov pod povrch. Hlbšie svieti lampa baníka a~fakle, ktoré hráč postaví. Každé osvetlí kruh okolo seba a~hornina ho nezastaví. Kam nedosvieti žiadne svetlo, je úplná tma, aj v~chodbách, ktoré hráč už prešiel.\par
       \field{Varovanie}\quad Tma neprichádza náhle, okraj svetla je vždy vidno. Fakľe sa pred zhasnutím kruh svetla postupne zmenšuje. V~tme ostáva iba zvuk, napríklad praskanie stropu.\par
       \field{Následok}\quad Tma zdravie neuberá, ale skryje varovania ostatných hrozieb aj suroviny. Hráč nevie, ktorým smerom kopať za surovinou, ako hlboko pod ním je dno šachty, ani či nepraská strop kúsok za okrajom svetla.\par
-      \field{Obrana}\quad Lepšia lampa zväčší kruh okolo baníka. Svetlá sa kupujú v~obchode a~baník ich nosí v~inventári. Fakľu postaví klávesou F, elektrické svetlo klávesou G, vždy na voľný blok v~dosahu. Prejde cez ne a~späť ich zobrať nedá. Svetlo nepotrebuje oporu, svieti aj v~šachte a~s~výstužou smie stáť na tom istom bloku. Fakľa po čase zhasne a~zmizne, slabnúcu nahradí nová fakľa alebo elektrické svetlo postavené na jej blok. Elektrické svetlo svieti natrvalo, predáva sa však až po zavedení elektriny (kapitola~5). Svetlo zničí sutina, ktorá ho zasype.\par
+      \field{Obrana}\quad Lepšia lampa zväčší kruh okolo baníka. Fakle sa kupujú v~obchode a~baník ich nosí v~inventári. Fakľu postaví klávesou F na voľný blok v~dosahu, prejde cez ňu a~späť ju zobrať nedá. Fakľa nepotrebuje oporu, svieti aj v~šachte a~s~výstužou smie stáť na tom istom bloku. Po čase zhasne a~zmizne, slabnúcu nahradí nová fakľa postavená na jej blok. Fakľu zničí sutina, ktorá ju zasype.\par
       \field{Navyše}\quad Ak ostane čas, pribudne cyklus dňa a~noci iba pre efekt: v~noci povrch stmavne a~denné svetlo pod povrch nesiaha.\par
     \end{tcolorbox}
     %
@@ -62,11 +63,8 @@
         Polomer svetla fakle           & 4~bloky \\
         Čas horenia fakle              & 5~min \\
         Slabnutie pred zhasnutím       & 60~s \\
-        Polomer elektrického svetla    & 6~blokov \\
         Cena fakle                     & 2 \\
-        Cena elektrického svetla       & 10 \\
         Limit fakieľ v~inventári       & 10~kusov \\
-        Limit elektrických svetiel     & 5~kusov \\
         \bottomrule
       \end{tabularx}}
     \end{tcolorbox}
@@ -101,12 +99,12 @@
 {\small
 \begin{tabularx}{\linewidth}{@{}l *{3}{>{\raggedright\arraybackslash}X} l@{}}
   \toprule
-  \colhead{Obrana}         & \colhead{Padajúci strop}     & \colhead{Tma}           & \colhead{Pád z~výšky}   & \colhead{Stojí} \\
+  \colhead{Obrana} & \colhead{Padajúci strop}     & \colhead{Tma}           & \colhead{Pád z~výšky}   & \colhead{Stojí} \\
   \midrule
-  Výstuž                   & strop od nej drží znova      &                         &                         & peniaze, miesto v~inventári \\
-  Lepšia lampa             & praskliny vidno ďalej        & väčší kruh okolo baníka & dno šachty vidno hlbšie & peniaze \\
-  Fakľa, elektrické svetlo & praskliny vidno aj za lampou & osvetlí kruh na mieste  & ukáže dno šachty        & peniaze, miesto v~inventári \\
-  Schody                   &                              &                         & zíde aj vyjde bez pádu  & čas, miesto vo vozíku \\
+  Výstuž           & strop od nej drží znova      &                         &                         & peniaze, miesto v~inventári \\
+  Lepšia lampa     & praskliny vidno ďalej        & väčší kruh okolo baníka & dno šachty vidno hlbšie & peniaze \\
+  Fakľa            & praskliny vidno aj za lampou & osvetlí kruh na mieste  & ukáže dno šachty        & peniaze, miesto v~inventári \\
+  Schody           &                              &                         & zíde aj vyjde bez pádu  & čas, miesto vo vozíku \\
   \bottomrule
 \end{tabularx}}
 

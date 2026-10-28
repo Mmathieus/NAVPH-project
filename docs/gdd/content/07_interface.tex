@@ -6,7 +6,7 @@
   \input{figures/screen_flow}
 \end{tcolorbox}
 
-Kým je otvorená iná obrazovka než hra, čas v~hre stojí. Esc každú obrazovku zavrie a~vráti sa o~krok späť, zo záverečnej obrazovky do menu. V~hlavnom menu Esc nerobí nič. Tabuľa zákaziek ukazuje pri každej položke, koľko kusov je v~sklade. Obchod ukazuje od začiatku všetky vylepšenia, dopravcov a~zásoby, zamknuté sivo s~podmienkou (kapitola~5). Pauza ukazuje, čo privolanie záchrany spôsobí (cenu, bezplatnú záchranu alebo prehru), počet bezplatných (kapitola~5) a~ovládanie (kapitola~3). Bez ukladania odchod do menu hru ukončí, preto sa pauza najprv opýta v~okne ako pri tipe, Esc v~otázke znamená Nie. Nastavenia menia hlasitosť hudby a~zvukov a~prepínajú celú obrazovku a~okno. Záverečná obrazovka ukazuje čas hry, najväčšiu hĺbku, vykopané bloky, splnené zákazky, zarobené peniaze a~počet nehôd. Pokračovať v~menu sa dá iba s~ukladaním (kapitola~5).
+Kým je otvorená iná obrazovka než hra, čas v~hre stojí. Esc každú obrazovku zavrie a~vráti sa o~krok späť, zo záverečnej obrazovky do menu. V~hlavnom menu Esc nerobí nič. Tabuľa zákaziek ukazuje pri každej položke, koľko kusov je v~sklade. Obchod ukazuje od začiatku všetky vylepšenia, dopravcov a~zásoby, zamknuté sivo s~podmienkou (kapitola~5). Pauza ukazuje, čo privolanie záchrany spôsobí (cenu, bezplatnú záchranu alebo prehru), počet bezplatných (kapitola~5) a~ovládanie (kapitola~3). Odchod do menu hru ukončí, preto sa pauza najprv opýta v~okne ako pri tipe, Esc v~otázke znamená Nie. Nastavenia menia hlasitosť hudby a~zvukov a~prepínajú celú obrazovku a~okno. Záverečná obrazovka ukazuje čas hry, najväčšiu hĺbku, vykopané bloky, splnené zákazky, zarobené peniaze a~počet nehôd.
 
 \begin{tcbraster}[cols=3]
   \begin{slot}{70mm}
@@ -35,7 +35,7 @@ Kým je otvorená iná obrazovka než hra, čas v~hre stojí. Esc každú obrazo
       Peniaze     & suma s~ikonou mince \\
       Hĺbka       & hĺbka baníka v~blokoch \\
       Vozík       & pruh s~počtom kusov, plný načerveno (kapitola~3) \\
-      Zásoby      & výstuže, fakle, elektrické svetlá a~lekárnička v~inventári \\
+      Zásoby      & výstuže, fakle a~lekárnička v~inventári \\
       Dopravcovia & počet voľných, pri ostatných šípka smeru a~odpočet, bez cesty k~baníkovi odrezaní (kapitola~5) \\
       Zákazky     & ponuky z~tabule, pri položke ikona suroviny a~kusy v~sklade z~potrebných, splniteľná sa zvýrazní \\
       \bottomrule
@@ -56,7 +56,7 @@ Spätnú väzbu kopania a~vozíka opisuje kapitola~3, varovania hrozieb kapitola
   \toprule
   \colhead{Udalosť}                   & \colhead{Spätná väzba} \\
   \midrule
-  Postavená výstuž alebo svetlo       & zvuk podľa druhu: úder dreva, zapálenie, cvaknutie \\
+  Postavená výstuž alebo fakľa        & zvuk podľa druhu: úder dreva, zapálenie \\
   Odovzdaná zákazka, nákup, ošetrenie & cinknutie mincí, suma peňazí v~HUD sa krátko zväčší \\
   Ošetrenie, lekárnička               & pruh zdravia sa plynulo doplní \\
   Nízke zdravie                       & pruh zdravia je červený, kým by ďalší zával spôsobil nehodu \\
@@ -79,6 +79,5 @@ Pravidlá bane učí najmä svet: uhlie leží blízko pod skladom a~prvá záka
   Prvý praskajúci strop                & Praskajúci strop spadne. Podopri ho výstužou (pravé tlačidlo), nabudúce skôr. \\
   Prvé zranenie                        & Zdravie sa samo nedoplní. Ošetrenie je v~obchode, lekárnička na klávese Q. \\
   Prvý kúpený dopravca                 & Dopravca vymení plný vozík sám. Klávesa~1 ho pošle hneď. \\
-  Prvé kúpené elektrické svetlo        & Elektrické svetlo postavíš klávesou G, svieti natrvalo. \\
   \bottomrule
 \end{tabularx}}
