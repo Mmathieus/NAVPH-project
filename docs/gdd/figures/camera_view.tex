@@ -9,15 +9,17 @@
       % Stairs from the surface, each step one block lower
       \foreach \column in {5,...,13} {\fill[dug] (\column,24-\column) rectangle +(1,2);}
       \fill[dug] (14,10) rectangle (21,12);
-      % Diggable blocks are in reach and open towards the miner
-      \fill[diggable] (17,9) rectangle (21,10);
-      \fill[diggable] (17,12) rectangle (21,13);
+      % Diggable blocks are in reach and open towards the miner, the blocks under and above a support are not
+      \fill[diggable] (18,9) rectangle (20,10);
+      \fill[diggable] (18,12) rectangle (20,13);
       \fill[diggable] (21,10) rectangle (22,12);
       \draw[blockgrid] (0,-1) grid (40,20);
     \end{scope}
-    % The support splits the span of the stairs and the tunnel in two
-    \fill[support] (14.35,10) rectangle (14.65,11.8);
-    \fill[support] (14,11.8) rectangle (15,12);
+    % Soil holds 1 column from a support, so the stairs and the tunnel have a support every third column
+    \foreach \column/\floor in {8/16,11/13,14/10,17/10,20/10} {
+      \fill[support] (\column+0.35,\floor) rectangle +(0.3,1.8);
+      \fill[support] (\column,\floor+1.8) rectangle +(1,0.2);
+    }
     \fill[miner] (19.1,10) rectangle (19.9,12);
     \draw[reach] (19.5,11) circle (3);
     \draw[cursor] (21,11) rectangle (22,12);

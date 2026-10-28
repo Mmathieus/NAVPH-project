@@ -9,12 +9,13 @@
     \fill[dug] (27,1) rectangle (29,8);
     \foreach \cell in {{4,4},{5,4},{5,5},{17,5},{18,5},{31,1},{32,1}} {\pic at (\cell) {ore};}
     \draw[blockgrid] (0,0) grid (36,20);
-    % Supports are posts on one block, one on the stairs and one in the tunnel keep both spans short
-    \foreach \column/\floor in {9/11,16/8} {
+    % Supports every third column hold soil and sandstone, past the last one only the 2 blocks next to it and the face hold
+    \foreach \column/\floor in {4/16,7/13,10/10,13/8,16/8} {
       \fill[support] (\column+0.35,\floor) rectangle +(0.3,1.8);
       \fill[support] (\column,\floor+1.8) rectangle +(1,0.2);
     }
-    \foreach \x in {22,24,26} {\draw[crack] (\x+0.2,10) -- (\x+0.5,10.35) -- (\x+0.35,10.6) -- (\x+0.7,11);}
+    % The ceiling cracks up to column 30, the darkness hides the cracks outside the lamp light
+    \foreach \x in {19,...,25} {\draw[crack] (\x+0.2,10) -- (\x+0.5,10.35) -- (\x+0.35,10.6) -- (\x+0.7,11);}
     \fill[miner] (20.1,8) rectangle (20.9,10);
     % Daylight fades below the surface, deeper only the lamp lights
     \fill[dusk] (0,15) rectangle (36,17);

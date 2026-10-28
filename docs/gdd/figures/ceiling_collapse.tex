@@ -1,20 +1,21 @@
-% Ceiling collapse in three steps, the span runs from the support on the left to the wall on the right
+% Ceiling collapse in three steps, rock with stability 3 hangs between the support on the left and the face on the right
 \begin{tikzpicture}[x=3.1mm,y=3.1mm]
-  % Before - the span is as long as the rock holds, the block under the cursor makes it one block longer
+  % Before - every ceiling block is at most 3 columns from a support, the block under the cursor widens the tunnel
   \begin{scope}
     \fill[rock] (0,0) rectangle (20,7);
     \fill[dug] (0,1) rectangle (10,3);
     \draw[blockgrid] (0,0) grid (20,7);
     \fill[support] (3.35,1) rectangle (3.65,2.8);
     \fill[support] (3,2.8) rectangle (4,3);
+    % Distance of every ceiling block from the support or the face
+    \foreach \x/\distance in {4/1,5/2,6/3,7/3,8/2,9/1} {\node[font=\tiny,text=ink] at (\x+0.5,3.5) {\distance};}
     \fill[miner] (9.1,1) rectangle (9.9,3);
     \draw[cursor] (10,2) rectangle (11,3);
-    \draw[measure] (4,3.5) -- (10,3.5);
     \draw[viewframe] (0,0) rectangle (20,7);
-    \node[schemelabel] at (7,5.1) {úsek 6, stabilita 6};
+    \node[schemelabel] at (7,5.3) {stabilita 3};
     \node[schemelabel,anchor=north west] at (0.3,6.7) {pred};
   \end{scope}
-  % Warning - the span is one block too long, its ceiling cracks and sheds dust, the miner walks away
+  % Warning - the middle block is 4 columns from both sides, it cracks and sheds dust
   \begin{scope}[shift={(0,-7.75)}]
     \fill[rock] (0,0) rectangle (20,7);
     \fill[dug] (0,1) rectangle (10,3);
@@ -22,24 +23,25 @@
     \draw[blockgrid] (0,0) grid (20,7);
     \fill[support] (3.35,1) rectangle (3.65,2.8);
     \fill[support] (3,2.8) rectangle (4,3);
-    \foreach \x in {5,7,9} {\draw[crack] (\x+0.2,3) -- (\x+0.5,3.35) -- (\x+0.35,3.6) -- (\x+0.7,4);}
-    \foreach \x in {6.5,8.5} {\fill[dust] (\x,2.6) circle (0.08) (\x+0.25,2.2) circle (0.08) (\x-0.1,1.8) circle (0.08);}
-    \fill[miner] (5.1,1) rectangle (5.9,3);
+    \draw[crack] (7.2,3) -- (7.5,3.35) -- (7.35,3.6) -- (7.7,4);
+    \fill[dust] (7.5,2.6) circle (0.08) (7.75,2.2) circle (0.08) (7.4,1.8) circle (0.08);
+    \fill[miner] (9.1,1) rectangle (9.9,3);
     \draw[viewframe] (0,0) rectangle (20,7);
-    \node[schemelabel] at (7.5,5.1) {úsek 7, praská};
+    \node[schemelabel] at (7.5,5.3) {stred 4 od opory, praská};
     \node[schemelabel,anchor=north west] at (0.3,6.7) {varovanie};
   \end{scope}
-  % Consequence - rubble fills the whole span, the ceiling stays where it was
+  % Consequence - the cracked block turns to rubble down to the floor, the rock above rests on it and the miner is cut off
   \begin{scope}[shift={(0,-15.5)}]
     \fill[rock] (0,0) rectangle (20,7);
-    \fill[dug] (0,1) rectangle (4,3);
-    \fill[rubble] (4,1) rectangle (10,3);
-    \fill[rubble] (10,2) rectangle (11,3);
+    \fill[dug] (0,1) rectangle (10,3);
+    \fill[dug] (10,2) rectangle (11,3);
+    \fill[rubble] (7,1) rectangle (8,4);
     \draw[blockgrid] (0,0) grid (20,7);
     \fill[support] (3.35,1) rectangle (3.65,2.8);
     \fill[support] (3,2.8) rectangle (4,3);
-    \fill[miner] (1.1,1) rectangle (1.9,3);
+    \fill[miner] (9.1,1) rectangle (9.9,3);
     \draw[viewframe] (0,0) rectangle (20,7);
+    \node[schemelabel] at (7.5,5.3) {strop o~blok vyššie};
     \node[schemelabel,anchor=north west] at (0.3,6.7) {následok};
   \end{scope}
 \end{tikzpicture}
