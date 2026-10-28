@@ -1,12 +1,12 @@
 % Screens and the keys or events that switch between them, the game is in the middle
 \begin{tikzpicture}[x=1mm,y=1mm,flownode/.append style={text width=29mm}]
   \node[flownode] (settings) at (17,52) {\flowname{Nastavenia}hlasitosť, celá obrazovka};
-  \node[flownode] (menu) at (17,28) {\flowname{Hlavné menu}nová hra, pokračovať, nastavenia, koniec};
+  \node[flownode] (menu) at (17,28) {\flowname{Hlavné menu}nová hra, nastavenia, koniec};
   \node[flownode] (pause) at (86,52) {\flowname{Pauza}záchrana, ovládanie, nastavenia, do menu};
   \node[flownode,fill=cardbg] (game) at (86,28) {\flowname{Hra}svet a~HUD};
   \node[flownode] (final) at (86,4) {\flowname{Záverečná obrazovka}výhra alebo prehra, štatistiky};
   \node[flownode] (shop) at (155,52) {\flowname{Obchod}vylepšenia, dopravcovia, zásoby, ošetrenie};
-  \node[flownode] (board) at (155,4) {\flowname{Tabuľa zákaziek}ponuky, záverečná zákazka, stav skladu};
+  \node[flownode] (board) at (155,4) {\flowname{Tabuľa zákaziek}ponuky so stavom skladu};
   \draw[flowtwoway] (menu) -- (settings);
   \draw[flowtwoway] (pause) -- (settings);
   \draw[flowarrow] (pause) -- node[flowlabel,above,sloped] {do menu} (menu);

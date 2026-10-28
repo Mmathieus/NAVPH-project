@@ -1,28 +1,32 @@
 % Whole camera view to scale, the miner came down the stairs and digs a tunnel to the right
-\begin{tikzpicture}[x=2.6mm,y=2.6mm]
+% The view is 22.5 blocks high and centred on the miner, a quarter of a block shows at the top and bottom
+\begin{tikzpicture}[x=2.08mm,y=2.08mm]
   \begin{scope}
-    \clip (0,0) rectangle (32,18);
-    \fill[rock] (0,0) rectangle (32,18);
-    % Stairs from the surface, each step one block lower
-    \foreach \column in {1,...,9} {\fill[dug] (\column,18-\column) rectangle +(1,2);}
-    \fill[dug] (10,8) rectangle (17,10);
-    % Diggable blocks are in reach and open towards the miner
-    \fill[diggable] (13,7) rectangle (17,8);
-    \fill[diggable] (13,10) rectangle (17,11);
-    \fill[diggable] (17,8) rectangle (18,10);
-    \draw[blockgrid] (0,0) grid (32,18);
+    \clip (0,-0.25) rectangle (40,22.25);
+    \begin{scope}
+      \clip (0,-0.25) rectangle (40,20);
+      \fill[rock] (0,-0.25) rectangle (40,20);
+      % Stairs from the surface, each step one block lower
+      \foreach \column in {5,...,13} {\fill[dug] (\column,24-\column) rectangle +(1,2);}
+      \fill[dug] (14,10) rectangle (21,12);
+      % Diggable blocks are in reach and open towards the miner
+      \fill[diggable] (17,9) rectangle (21,10);
+      \fill[diggable] (17,12) rectangle (21,13);
+      \fill[diggable] (21,10) rectangle (22,12);
+      \draw[blockgrid] (0,-1) grid (40,20);
+    \end{scope}
     % The support splits the span of the stairs and the tunnel in two
-    \fill[support] (10.35,8) rectangle (10.65,9.8);
-    \fill[support] (10,9.8) rectangle (11,10);
-    \fill[miner] (15.1,8) rectangle (15.9,10);
-    \draw[reach] (15.5,9) circle (3);
-    \draw[cursor] (17,9) rectangle (18,10);
+    \fill[support] (14.35,10) rectangle (14.65,11.8);
+    \fill[support] (14,11.8) rectangle (15,12);
+    \fill[miner] (19.1,10) rectangle (19.9,12);
+    \draw[reach] (19.5,11) circle (3);
+    \draw[cursor] (21,11) rectangle (22,12);
     % Daylight fades below the surface, deeper only the lamp lights
     \begin{scope}[even odd rule]
-      \clip (0,0) rectangle (32,18) (15.5,9) circle (5);
-      \fill[dusk] (0,13) rectangle (32,15);
-      \fill[darkness] (0,0) rectangle (32,13);
+      \clip (0,-0.25) rectangle (40,22.25) (19.5,11) circle (5);
+      \fill[dusk] (0,15) rectangle (40,17);
+      \fill[darkness] (0,-0.25) rectangle (40,15);
     \end{scope}
   \end{scope}
-  \draw[viewframe] (0,0) rectangle (32,18);
+  \draw[viewframe] (0,-0.25) rectangle (40,22.25);
 \end{tikzpicture}

@@ -1,25 +1,26 @@
 % Camera view at the buildings, they stand side by side on one foundation
+% The view is 22.5 blocks high, a quarter of a block shows at the top and bottom
 \begin{tikzpicture}[x=1.4mm,y=1.4mm]
   \begin{scope}
-    \clip (0,0) rectangle (32,18);
-    \fill[sandstone] (0,0) rectangle (32,1);
-    \fill[soil] (0,1) rectangle (32,9);
+    \clip (0,-0.25) rectangle (40,22.25);
+    \fill[sandstone] (0,-0.25) rectangle (40,3);
+    \fill[soil] (0,3) rectangle (40,11);
     % Spoil heap, warehouse, order board and shop, the foundation reaches 2 blocks past both ends
-    \fill[foundation] (4,6) rectangle (28,9);
+    \fill[foundation] (8,8) rectangle (32,11);
     % Soil has the grid colour, a darker grid keeps its blocks visible
-    \draw[blockgrid,draw=accent!70] (0,0) grid (32,9);
-    \fill[rubble] (6,9) -- (7.5,10.5) -- (9,9) -- cycle;
-    \fill[building] (9,9) rectangle +(8,5);
-    \foreach \post in {17.5,19} {\fill[building] (\post,9) rectangle +(0.5,2);}
-    \fill[building] (17,11) rectangle (20,13);
-    \fill[building] (20,9) rectangle +(6,4);
+    \draw[blockgrid,draw=accent!70] (0,-1) grid (40,11);
+    \fill[rubble] (10,11) -- (11.5,12.5) -- (13,11) -- cycle;
+    \fill[building] (13,11) rectangle +(8,5);
+    \foreach \post in {21.5,23} {\fill[building] (\post,11) rectangle +(0.5,2);}
+    \fill[building] (21,13) rectangle (24,15);
+    \fill[building] (24,11) rectangle +(6,4);
   \end{scope}
-  \draw[viewframe] (0,0) rectangle (32,18);
+  \draw[viewframe] (0,-0.25) rectangle (40,22.25);
   % The buildings stand too close for labels above all of them, the warehouse and shop carry theirs inside
-  \node[schemelabel,anchor=south] at (6.6,10.8) {halda};
-  \node[schemelabel] at (13,11.5) {sklad};
-  \node[schemelabel,anchor=south] at (18.5,14.3) {zákazky};
-  \node[schemelabel] at (23,11) {obchod};
-  \node[schemelabel] at (16,7.5) {základ};
-  \node[schemelabel] at (16,2.5) {hlina};
+  \node[schemelabel,anchor=south] at (10.6,12.8) {halda};
+  \node[schemelabel] at (17,13.5) {sklad};
+  \node[schemelabel,anchor=south] at (22.5,16.3) {zákazky};
+  \node[schemelabel] at (27,13) {obchod};
+  \node[schemelabel] at (20,9.5) {základ};
+  \node[schemelabel] at (20,5.5) {hlina};
 \end{tikzpicture}
