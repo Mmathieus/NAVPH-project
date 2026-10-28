@@ -7,16 +7,14 @@
   \fill[sandstone] plot[domain=0:128,samples=129] (\x,{-8-2*sin(7*\x)-sin(10*\x)}) -- (128,-100) -- (0,-100) -- cycle;
   \fill[limestone] plot[domain=0:128,samples=129] (\x,{-35-2*sin(5*\x)+sin(13*\x)}) -- (128,-100) -- (0,-100) -- cycle;
   \fill[granite] plot[domain=0:128,samples=129] (\x,{-65+2*sin(6*\x)-sin(11*\x)}) -- (128,-100) -- (0,-100) -- cycle;
-  % Buildings and foundations as in the camera view above, which the dashed frame marks
-  \fill[foundation] (52,-3) rectangle (60,0);
-  \fill[foundation] (60,-5) rectangle (71,0);
-  \fill[foundation] (71,-2) rectangle (76,0);
+  % Spoil heap, buildings and their foundation as in the camera view above, which the dashed frame marks
+  \fill[foundation] (52,-3) rectangle (76,0);
   \draw[viewframe] (0,-100) rectangle (128,0);
-  \fill[building] (54,0) rectangle +(6,4);
-  \fill[building] (60,0) rectangle +(8,5);
-  \fill[rubble] (68,0) -- (69.5,1.5) -- (71,0) -- cycle;
-  \foreach \post in {71.5,73} {\fill[building] (\post,0) rectangle +(0.5,2);}
-  \fill[building] (71,2) rectangle (74,4);
+  \fill[rubble] (54,0) -- (55.5,1.5) -- (57,0) -- cycle;
+  \fill[building] (57,0) rectangle +(8,5);
+  \foreach \post in {65.5,67} {\fill[building] (\post,0) rectangle +(0.5,2);}
+  \fill[building] (65,2) rectangle (68,4);
+  \fill[building] (68,0) rectangle +(6,4);
   \draw[viewframe,dashed] (48,-9) rectangle (80,9);
   \node[schemelabel,anchor=south] at (64,9) {záber kamery};
   % Depth axis at the layer boundaries

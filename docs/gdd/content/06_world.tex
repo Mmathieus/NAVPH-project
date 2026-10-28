@@ -12,10 +12,10 @@
   \end{tcolorbox}
   %
   \begin{tcolorbox}[blank,raster multicolumn=2]
-    V~strede povrchu stoja tesne vedľa seba obchod, sklad s~haldou a~tabuľa zákaziek. V~obchode sa kupujú vylepšenia a~zásoby a~platí sa ošetrenie. Budovy stoja na spoločnom základe, ktorý sa nedá vykopať a~nikdy sa nezrúti, takže nespadnú. Pod ťažšou budovou siaha hlbšie, pri budove udáva tabuľka hĺbku jej základu.
+    V~strede povrchu stoja tesne vedľa seba sklad, tabuľa zákaziek a~obchod. Vedľa skladu leží halda, ktorá s~vyloženou hlušinou postupne rastie. V~obchode sa kupujú vylepšenia a~zásoby a~platí sa ošetrenie. Budovy aj halda stoja na spoločnom základe, ktorý sa nedá vykopať a~nikdy sa nezrúti, takže nespadnú.
 
     \vspace{1mm}
-    Pod povrchom ležia vrstvy hliny, pieskovca, vápenca a~žuly. Každá hlbšia vrstva je tvrdšia, menej stabilná a~má cennejšie rudy. Okrem základu sa dá každý blok vykopať aj začiatočným krompáčom, tvrdosť iba predĺži kopanie. V~hĺbke je však bez lepšieho krompáča kopanie veľmi pomalé. Na dne leží diamant na záverečnú zákazku. Za okraj sveta sa nedá kopať ani prejsť.
+    Pod povrchom ležia vrstvy hliny, pieskovca, vápenca a~žuly. Každá hlbšia vrstva je tvrdšia, menej stabilná a~má cennejšie rudy. Okrem základu sa dá každý blok vykopať aj začiatočným krompáčom, tvrdosť iba predĺži kopanie. V~hĺbke je však bez lepšieho krompáča kopanie veľmi pomalé. Na dne leží diamant na záverečnú zákazku. Za okraj sveta sa nedá kopať ani prejsť. Krajné bloky sa vykopať dajú, okraj sveta potom drží baníka ako pevné dno a~stena.
 
     \vspace{1mm}
     {\small
@@ -24,10 +24,11 @@
       \colhead{Rozmer} & \colhead{Šírka} & \colhead{Hĺbka} \\
       \midrule
       Svet             & 128~blokov      & 100~blokov \\
-      Obchod           & 6~blokov        & 3~bloky \\
-      Sklad s~haldou   & 8~+~3~bloky     & 5~blokov \\
-      Tabuľa zákaziek  & 3~bloky         & 2~bloky \\
-      Presah základu   & 2~bloky         & \\
+      Halda            & 3~bloky         & \\
+      Sklad            & 8~blokov        & \\
+      Tabuľa zákaziek  & 3~bloky         & \\
+      Obchod           & 6~blokov        & \\
+      Základ           & 24~blokov       & 3~bloky \\
       \bottomrule
     \end{tabularx}}
   \end{tcolorbox}
@@ -52,7 +53,8 @@ Hlušina je iba hlina navrchu a~sutina zo závalu (kapitola~4), nemá hodnotu a~
   Strieborná ruda & sivobiele lesklé zrná v~hornine & 12                & 4                   & 15                 & 50~až~80 \\
   Zlatá ruda      & žlté lesklé zrná v~hornine      & 24                & 3                   & 30                 & 65~až~95 \\
   Diamant         & priehľadné kryštály v~žule      & 40                & 3                   & záverečná zákazka  & 95~až~100 \\
-  Základ          & kamenné múry pod budovami       & nedá sa kopať     & nezrúti sa          &                    & 0~až~5 \\
+  Sutina          & sivé ostré úlomky               & 1                 & sype sa             & 0                  & po závale \\
+  Základ          & kamenné múry pod budovami       & nedá sa kopať     & nezrúti sa          &                    & 0~až~3 \\
   \bottomrule
 \end{tabularx}}
 
@@ -60,7 +62,7 @@ Hlušina je iba hlina navrchu a~sutina zo závalu (kapitola~4), nemá hodnotu a~
 
 \begin{tcbraster}[cols=5]
   \begin{tcolorbox}[blank,raster multicolumn=3]
-    Svet je v~každej hre nový. Rozmery, rovný povrch, budovy v~strede a~poradie vrstiev ostávajú, hranice vrstiev sa však vlnia. Rudy ležia v~žilách na náhodných miestach svojho rozsahu hĺbky, nikdy nie v~hline. Jaskyne pod hlinou samy nespadnú, lebo ich strop je dlhý presne ako stabilita jeho najslabšieho bloku. Predĺženie stropu o~jediný blok už spustí padajúci strop (kapitola~4). Svet vždy zaručí uhlie blízko pod skladom a~dosť diamantov na záverečnú zákazku.
+    Svet je v~každej hre nový. Rozmery, rovný povrch, budovy v~strede a~poradie vrstiev ostávajú, hranice vrstiev sa však vlnia. Rudy ležia v~žilách na náhodných miestach svojho rozsahu hĺbky, nikdy nie v~hline. Jaskyne pod hlinou sú nepravidelné dutiny, ich strop aj dno stúpajú a~klesajú vždy najviac o~blok. Samy nespadnú, lebo ich strop je dlhý presne ako stabilita jeho najslabšieho bloku, hlbšie jaskyne sú preto užšie. Predĺženie stropu o~jediný blok už spustí padajúci strop (kapitola~4). Svet vždy zaručí uhlie blízko pod skladom. Diamanty nemajú podiel ako rudy, ich počet je násobok záverečnej zákazky.
   \end{tcolorbox}
   %
   \begin{tcolorbox}[blank,raster multicolumn=2,valign=center]
@@ -73,8 +75,10 @@ Hlušina je iba hlina navrchu a~sutina zo závalu (kapitola~4), nemá hodnotu a~
       Dĺžka žily rudy            & 3~až~8~blokov \\
       Podiel rudy v~jej rozsahu  & 7~\% \\
       Počet jaskýň               & 6~až~10 \\
+      Výška jaskyne              & 3~až~5~blokov \\
+      Rozostup jaskýň            & aspoň 5~blokov \\
       Zaručené uhlie pod skladom & do 12~blokov \\
-      Diamanty oproti zákazke    & 2~× \\
+      Diamanty oproti zákazke    & 3~× (15~kusov) \\
       \bottomrule
     \end{tabularx}}
   \end{tcolorbox}
