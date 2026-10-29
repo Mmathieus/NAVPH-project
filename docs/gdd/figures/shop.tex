@@ -1,0 +1,42 @@
+% Shop at the same game moment as the HUD, every purchase is a button with the price of the next piece or tier
+% Full dots are the bought tiers of an upgrade, a grey price is out of reach or at its limit
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[screenframe] (0,0) rectangle (55.5,31.2);
+  \node[wirename,anchor=north west] at (1.4,30.8) {Obchod};
+  \node[wirevalue,anchor=north east] at (54.1,30.8) {peniaze 260};
+  \draw[wirebox] (1.6,2) rectangle +(15.9,24.4);
+  \node[wirename,anchor=north west] at (1.9,26.2) {Vylepšenia};
+  \foreach \row/\name/\tiers/\bought/\price/\shade in {0/Krompáč/4/3/300/ink!40,1/Lampa/3/2/200/ink,2/Kôš/3/2/120/ink} {
+    \node[wirevalue,text=ink,anchor=west] at (1.9,21.6-5*\row) {\name};
+    \fill[wirebutton] (12,20.3-5*\row) rectangle +(5.2,2.6);
+    \node[wirevalue,text=\shade] at (14.6,21.6-5*\row) {\price};
+    \foreach \tier in {1,...,\tiers} {
+      \draw[muted,line width=0.3pt] (2.7+1.3*\tier-1.3,19.5-5*\row) circle (0.45);
+    }
+    \foreach \tier in {1,...,\bought} {
+      \fill[accent] (2.7+1.3*\tier-1.3,19.5-5*\row) circle (0.45);
+    }
+  }
+  \draw[wirebox] (19.8,15.2) rectangle +(15.9,11.2);
+  \node[wirename,anchor=north west] at (20.1,26.2) {Dopravcovia};
+  \node[wirevalue,anchor=west] at (20.1,21.6) {máš 3};
+  \node[wirevalue,text=ink,anchor=west] at (20.1,18.4) {ďalší};
+  \fill[wirebutton] (30.2,17.1) rectangle +(5.2,2.6);
+  \node[wirevalue,text=ink] at (32.8,18.4) {160};
+  \draw[wirebox] (19.8,2) rectangle +(15.9,11.2);
+  \node[wirename,anchor=north west] at (20.1,13) {Ošetrenie};
+  \node[wirevalue,anchor=west] at (20.1,8.4) {zdravie 80/100};
+  \node[wirevalue,text=ink,anchor=west] at (20.1,5.2) {doplniť};
+  \fill[wirebutton] (30.2,3.9) rectangle +(5.2,2.6);
+  \node[wirevalue,text=ink] at (32.8,5.2) {20};
+  % Pieces in the inventory and the limit under each supply, in the same order as in the HUD
+  \draw[wirebox] (38,2) rectangle +(15.9,24.4);
+  \node[wirename,anchor=north west] at (38.3,26.2) {Zásoby};
+  \foreach \row/\name/\count/\limit/\price/\shade in
+    {0/Fakľa/5/10/2/ink,1/Výstuž/8/10/5/ink,2/Rebrík/14/20/1/ink,3/Lekárnička/1/1/75/ink!40} {
+    \node[wirevalue,text=ink,anchor=west] at (38.3,21.6-4.7*\row) {\name};
+    \node[wirevalue,anchor=west] at (38.3,19.6-4.7*\row) {\count/\limit};
+    \fill[wirebutton] (48.4,19.3-4.7*\row) rectangle +(5.2,2.6);
+    \node[wirevalue,text=\shade] at (51,20.6-4.7*\row) {\price};
+  }
+\end{tikzpicture}

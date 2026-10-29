@@ -1,0 +1,18 @@
+% Base colours of the game in four groups, a sprite adds darker and lighter shades of its colour
+% The hex code under each swatch comes from the colour itself, so it cannot drift from it
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \left/\group in {0/Horniny,40.5/Rudy a~diamant,100.4/Svetlo,131.2/Ostatné} {
+    \node[swatchgroup] at (\left,8.6) {\group};
+  }
+  \foreach \left/\colour/\name in
+    {0/Soil/Hlina,9.7/Sandstone/Pieskovec,19.4/Limestone/Vápenec,29.1/Granite/Žula,
+    40.5/Coal/Uhlie,50.2/Copper/Meď,59.9/Iron/Železo,69.6/Silver/Striebro,79.3/Gold/Zlato,89/Diamond/Diamant,
+    100.4/Torch/Fakľa,110.1/Lamp/Lampa,119.8/ElectricLamp/Lampa~3,
+    131.2/Rubble/Sutina,140.9/Sky/Obloha,150.6/Darkness/Tma,160.3/Warning/Varovanie} {
+    \extractcolorspecs{palette\colour}{\model}{\spec}
+    \convertcolorspec{\model}{\spec}{HTML}{\hex}
+    \fill[palette\colour,swatch] (\left,0) rectangle +(8.8,7.4);
+    \node[swatchname] at (\left+4.4,-0.3) {\name};
+    \node[swatchcode] at (\left+4.4,-2.8) {\#\hex};
+  }
+\end{tikzpicture}
