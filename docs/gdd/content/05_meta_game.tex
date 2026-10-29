@@ -66,8 +66,8 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
     \end{tabularx}}
   \end{card}
   %
-  \begin{card}{Vozík}
-    Vozík je pre baníka aj dopravcov rovnaký, vylepšenie zväčší všetky naraz.\par
+  \begin{card}{Kôš}
+    Kôš je pre baníka aj všetkých dopravcov rovnaký, vylepšenie zväčší všetky naraz.\par
     \vfill
     {\small
     \begin{tabularx}{\linewidth}{@{}l r >{\raggedleft\arraybackslash}X@{}}
@@ -85,40 +85,49 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
 \begin{card}{Dopravcovia}
   \begin{tcbraster}[cols=5,raster before skip=0mm,raster after skip=0mm]
     \begin{tcolorbox}[blank,raster multicolumn=3]
-      \field{Nákup}\quad Človek aj stroj sa kupujú po kusoch bez horného počtu, každý ďalší rovnakého druhu za dvojnásobok. Za cestu sa neplatí.\par
-      \field{Cesta}\quad Dopravca po bani nechodí, príde však iba vtedy, keď z~povrchu k~baníkovi vedie cesta bez stupňa vyššieho ako blok. Plný vozík pri baníkovi vymení za prázdny (kapitola~3), odvezie ho na povrch a~vráti sa. Cesta trvá 2~× (rozbeh + hĺbka × čas na blok) + zastávka podľa hĺbky baníka pri odchode a~v~polovici sa nikdy neotočí. Ide voľný dopravca, ktorý sa vráti najskôr, voľný čaká pri baníkovi.\par
+      \field{Nákup}\quad Dopravcovia sú ľudia s~košom na chrbte. Kupujú sa po kusoch bez horného počtu, každý ďalší za dvojnásobok. Za cestu sa neplatí.\par
+      \field{Cesta}\quad Dopravca po bani nechodí, príde však iba vtedy, keď zo skladu k~baníkovi vedie cesta, ktorou by baník vedel prejsť tam aj späť: chôdzou, po schodoch aj po rebríkoch. Plný kôš pri baníkovi vymení za prázdny (kapitola~3), odnesie ho do skladu a~vráti sa. Cesta trvá 2~× čas po najkratšej trase k~baníkovi pri odchode + zastávka, ráta sa každý krok aj blok rebríka. Dopravca sa v~polovici nikdy neotočí a~dôjde, aj keď mu cestu medzitým presekne zával. Ide voľný dopravca, ktorý sa vráti najskôr, voľný čaká pri baníkovi.\par
     \end{tcolorbox}
     %
     \begin{tcolorbox}[blank,raster multicolumn=2,valign=center]
       {\small
-      \begin{tabularx}{\linewidth}{@{}X r r@{}}
+      \begin{tabularx}{\linewidth}{@{}X r@{}}
         \toprule
-        \colhead{Parameter} & \colhead{Človek} & \colhead{Stroj} \\
+        \colhead{Parameter} & \colhead{Hodnota} \\
         \midrule
-        Cena prvého           & 20    & 100 \\
-        Rozbeh v~každom smere & 0~s   & 15~s \\
-        Čas na blok hĺbky     & 0,8~s & 0,3~s \\
-        Zastávka na povrchu   & 5~s   & 5~s \\
-        Cesta z~hĺbky 10      & 21~s  & 41~s \\
-        Cesta z~hĺbky 30      & 53~s  & 53~s \\
-        Cesta z~hĺbky 100     & 165~s & 95~s \\
+        Cena prvého                  & 20 \\
+        Čas na blok cesty            & 0,8~s \\
+        Čas na blok rebríka          & 1,6~s \\
+        Zastávka v~sklade            & 5~s \\
+        Cesta 30~blokov po schodoch  & 53~s \\
+        Cesta 30~blokov po rebríku   & 101~s \\
         \bottomrule
       \end{tabularx}}
     \end{tcolorbox}
   \end{tcbraster}
 \end{card}
 
-\subsection{Achievementy}
+\begin{tcbraster}[cols=2]
+  \begin{card}{Kladka\outofscope}
+    Kladka nad šachtou s~rebríkom by koše vyťahovala na lane rýchlejšie, ako po rebríku lezie dopravca.
+  \end{card}
+  %
+  \begin{card}{Koľajnice\outofscope}
+    Vozík na koľajniciach by koše vozil rýchlejšie ako dopravca, ale iba po rovnej chodbe, ktorú by preň hráč vykopal.
+  \end{card}
+\end{tcbraster}
 
-\begin{card}{Achievementy\outofscope}
-  Hra by odmeňovala prahy počítadiel, napríklad vykopaných blokov, vzácnych surovín alebo zarobených peňazí, a~pamätala si ich medzi hrami.
+\subsection{Achievementy a~rekordy}
+
+\begin{card}{Achievementy a~rekordy\outofscope}
+  Hra by odmeňovala prahy počítadiel, napríklad vykopaných blokov, vzácnych surovín alebo zarobených peňazí, a~medzi hrami by si ich pamätala spolu s~rekordmi, napríklad najrýchlejším prejdením.
 \end{card}
 
 \subsection{Postup hrou}
 
 \begin{tcbraster}[cols=2]
   \begin{tcolorbox}[blank]
-    Kopať sa dá hneď do akejkoľvek hĺbky, hlbšie však kopanie trvá dlhšie, strop praskne náhlejšie, je tma a~cesty na povrch sú dlhšie. Zákazky idú podľa hĺbky, takže hráča postupne vedú hlbšie a~zaplatia výbavu, ktorú tam potrebuje. Hra končí odovzdaním záverečnej zákazky a~obrazovkou so štatistikami.
+    Kopať sa dá hneď do akejkoľvek hĺbky. Zákazky idú podľa hĺbky a~vedú hráča dolu cez vrstvy (pilier Cesta na dno, kapitola~1). Hra končí odovzdaním záverečnej zákazky a~obrazovkou so štatistikami.
 
     \vspace{1mm}
     {\small
@@ -128,7 +137,7 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
       \midrule
       Peniaze a~dopravcovia na začiatku & 0 \\
       Zásoby na začiatku                & 10~výstuží, 5~fakieľ \\
-      Prvé prejdenie                    & 25~až~40~min \\
+      Prvé prejdenie                    & 25~až~45~min \\
       \bottomrule
     \end{tabularx}}
   \end{tcolorbox}
@@ -139,11 +148,11 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
   \end{tcolorbox}
 \end{tcbraster}
 
-\subsection{Prehra}
+\subsection{Zdravie a~prehra}
 
 \begin{tcbraster}[cols=5]
   \begin{tcolorbox}[blank,raster multicolumn=3]
-    Pri nule zdravia nastane nehoda: baník sa preberie na povrchu a~stratí obsah vozíka pri sebe, vozíky na ceste dôjdu do skladu. Záchrana stojí podľa hĺbky. Kto na ňu nemá, zaplatí všetko, čo má, a~zvyšok pokryje bezplatná záchrana, takých je však za hru iba pár. Keď nemá na záchranu a~neostala mu bezplatná, baník zomrie a~hru ukončí obrazovka s~nadpisom o~prehre. Prehrou skončí aj nehoda alebo zával, po ktorom už svet a~sklad spolu nemajú dosť diamantov na záverečnú zákazku. Obrazovka prehry uvedie dôvod. Vylepšenia ani dopravcovia sa nestrácajú. Záchranu možno privolať aj z~pauzy, napríklad z~jamy alebo spoza závalu s~plným vozíkom, s~rovnakými následkami ako nehoda. Zdravie sa samo nedopĺňa. Ošetrenie sa platí v~obchode, bez dosť peňazí doplní iba toľko, na koľko hráč má. Lekárnička z~inventára doplní zdravie aj v~bani, za bod je však drahšia a~pri plnom zdraví sa nedá použiť.
+    Pri nule zdravia nastane nehoda: baník sa preberie na povrchu a~stratí obsah koša pri sebe, koše na ceste dôjdu do skladu. Záchrana stojí podľa hĺbky. Kto na ňu nemá, zaplatí všetko, čo má, a~zvyšok pokryje bezplatná záchrana, takých je však za hru iba pár. Keď nemá na záchranu a~neostala mu bezplatná, baník zomrie a~hru ukončí obrazovka s~nadpisom o~prehre. Prehrou skončí aj nehoda alebo zával, po ktorom už svet, sklad a~všetky koše spolu nemajú dosť diamantov na záverečnú zákazku. Obrazovka prehry uvedie dôvod. Vylepšenia ani dopravcovia sa nestrácajú. Záchranu možno privolať aj z~pauzy, napríklad z~jamy alebo spoza závalu s~plným košom, s~rovnakými následkami ako nehoda. Zdravie sa samo nedopĺňa. Ošetrenie sa platí v~obchode, bez dosť peňazí doplní iba toľko, na koľko hráč má. Lekárnička z~inventára doplní zdravie aj v~bani, za bod je však drahšia a~pri plnom zdraví sa nedá použiť.
   \end{tcolorbox}
   %
   \begin{tcolorbox}[blank,raster multicolumn=2,valign=center]
@@ -152,6 +161,7 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
       \toprule
       \colhead{Parameter} & \colhead{Hodnota} \\
       \midrule
+      Plné zdravie        & 100~bodov \\
       Cena záchrany       & 50 + 2~za blok hĺbky \\
       Bezplatné záchrany  & 3 \\
       Zdravie po záchrane & aspoň 50~bodov \\
