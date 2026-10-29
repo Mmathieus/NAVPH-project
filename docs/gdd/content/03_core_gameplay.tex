@@ -4,10 +4,10 @@
 
 \begin{tcbraster}[cols=2]
   \begin{tcolorbox}[blank]
-    Hráč ovláda jedného baníka, ktorý začína hru pred skladom na povrchu a~tam sa preberie aj po nehode (kapitola~5). Baník chodí a~myšou kope bloky v~dosahu okolo seba. Kope iba odkrytý blok na svojej strane, cez stenu nedosiahne. Na nízky stupeň vyjde chôdzou, iba keď má nad hlavou voľno, schody preto musia byť o~blok vyššie ako on. Vyššie sa dostane iba po rebríku. Neskáče, nebojuje a~bloky späť neukladá.
+    Hráč ovláda jedného baníka, ktorý začína hru na povrchu. Baník chodí do strán a~myšou kope bloky v~dosahu okolo seba, nie však cez stenu. Na schod vyjde chôdzou, na vyššiu stenu iba po rebríku. Pri výstupe na schod potrebuje nad hlavou voľno, preto musia byť schody o~blok vyššie ako on. Neskáče, nebojuje a~bloky späť neukladá.
 
     \vspace{1mm}
-    Kamera plynulo sleduje baníka s~pevným priblížením a~nikdy neukáže priestor za okrajom sveta. V~bani vidno iba to, kam dosvieti svetlo (kapitola~4).
+    Kamera plynulo sleduje baníka s~pevným priblížením. Na okraji sveta sa zastaví, takže za okraj nikdy nevidno. V~bani vidno iba to, kam dosvieti svetlo.
 
     \vspace{1mm}
     {\small
@@ -15,19 +15,19 @@
       \toprule
       \colhead{Parameter} & \colhead{Hodnota} \\
       \midrule
-      Rozmery postavy                & 1~×~2~bloky \\
-      Rýchlosť chôdze                & 5~blokov/s \\
-      Stupeň, na ktorý vyjde chôdzou & 1~blok \\
-      Výška schodov                  & 3~bloky \\
-      Dosah kopania                 & 3~bloky \\
-      Záber kamery                   & 40~×~22,5~bloku \\
+      Rozmery postavy         & 1~×~2~bloky \\
+      Rýchlosť chôdze         & 5~blokov/s \\
+      Výška schodu            & 1~blok \\
+      Výška chodby so schodmi & 3~bloky \\
+      Dosah kopania           & 3~bloky \\
+      Záber kamery            & 40~×~22,5~bloku \\
       \bottomrule
     \end{tabularx}}
   \end{tcolorbox}
   %
   \begin{tcolorbox}[blank,valign=center,halign=center]
     \input{figures/camera_view}
-    \figurecaption{Záber kamery v~mierke. Zvýraznené bloky sa dajú kopať: sú v~kruhu dosahu, odkryté na strane baníka a~nie pod výstužou ani nad ňou. V~hline stojí výstuž každý tretí stĺpec. Orámovaný blok je pod kurzorom. Mimo denného svetla a~kruhu lampy je tma.}
+    \figurecaption{Záber kamery v~mierke. Baník môže kopať zvýraznené bloky: sú v~čiarkovanom kruhu, v~dosahu a~nie sú za stenou. Blok nad a~pod výstužou kopať nejde. Hlina je slabá, preto v~nej výstuž stojí každý tretí stĺpec. Kurzor je na orámovanom bloku.}
   \end{tcolorbox}
 \end{tcbraster}
 
@@ -38,28 +38,28 @@
   \toprule
   \colhead{Akcia} & \colhead{Klávesnica a myš} & \colhead{Poznámka} \\
   \midrule
-  Pohyb             & A, D                        & Na stupeň 1~blok vyjde sám \\
-  Lezenie           & W, S                        & Po rebríku hore a~dolu, S zlezie aj do šachty s~rebríkom \\
-  Kopanie           & Ľavé tlačidlo myši, podržať & Kope blok pod kurzorom, pri podržaní aj ďalší, na ktorý kurzor prejde \\
-  Výstuž            & Pravé tlačidlo myši         & Postaví výstuž z~inventára pod kurzor (kapitola~4) \\
-  Fakľa             & F                           & Postaví fakľu z~inventára pod kurzor (kapitola~4) \\
-  Rebrík            & R, podržať                  & Postaví rebrík z~inventára pod kurzor, pri podržaní aj ďalší \\
-  Lekárnička        & Q                           & Použije lekárničku z~inventára a~doplní zdravie (kapitola~5) \\
-  Interakcia        & E                           & Pred skladom vyloží kôš, pred inou budovou na povrchu otvorí jej obrazovku \\
-  Odvoz             & 1                           & Voľný dopravca odnesie kôš hneď, aj neplný (kapitola~5) \\
-  Pauza             & Esc                         & \\
+  Pohyb             & A, D                   & Do strán, vyjde aj na schod \\
+  Lezenie           & W, S                   & Po rebríku hore a~dolu \\
+  Kopanie           & Ľavé tlačidlo, podržať & Kope blok pod kurzorom, ťahaním aj ďalšie \\
+  Výstuž            & Pravé tlačidlo         & Postaví výstuž pod kurzor \\
+  Fakľa             & F                      & Postaví fakľu pod kurzor \\
+  Rebrík            & R, podržať             & Postaví rebrík pod kurzor, ťahaním aj ďalšie \\
+  Lekárnička        & Q                      & Doplní zdravie \\
+  Interakcia        & E                      & Pri sklade vyloží kôš, pri inej budove otvorí jej obrazovku \\
+  Odvoz             & 1                      & Voľný dopravca odnesie kôš hneď, aj nenaplnený \\
+  Pauza             & Esc                    & \\
   \bottomrule
 \end{tabularx}}
 
 \vspace{1mm}
-Akciu, ktorá sa nedá vykonať, napríklad kopanie mimo dosahu alebo lekárničku pri plnom zdraví, hra odmietne vždy rovnako: rámček kurzora alebo príslušný prvok HUD sa krátko sfarbí načerveno a~zaznie tupý zvuk.
+Keď sa akcia nedá vykonať, napríklad kopanie mimo dosahu alebo lekárnička pri plnom zdraví, hra ju odmietne vždy rovnako. Rámček kurzora alebo prvok HUD krátko zčervenie a~zaznie tupý zvuk.
 
 \subsection{Mechaniky}
 
 \begin{tcbraster}[cols=2]
   \begin{card}{Kopanie}
-    \field{Pravidlo}\quad Podržaním ľavého tlačidla baník kope blok pod kurzorom. Čas kopania je tvrdosť bloku (kapitola~6) krát čas na bod tvrdosti, lepší krompáč ho skráti. Počas kopania baník môže chodiť, kopanie však začne odznova, keď hráč pustí tlačidlo, presunie kurzor na iný blok alebo keď blok vyjde z~dosahu či ho zakryje sutina. Vykopaný blok ide do koša, pri plnom koši sa kopať nedá.\par
-    \field{Spätná väzba}\quad Blok postupne praská a~pri každom údere odletia úlomky so zvukom podľa materiálu. Vykopaný blok zmizne v~oblaku prachu a~v~HUD pribudne kus v~koši. Pri plnom koši hra kopanie odmietne ako každú akciu, ktorá sa nedá vykonať.\par
+    \field{Pravidlo}\quad Kým hráč drží ľavé tlačidlo, baník kope. Čím je blok tvrdší, tým dlhšie ho kope: čas kopania je tvrdosť bloku (kapitola~6) krát čas na bod tvrdosti. Lepší krompáč čas na bod tvrdosti skráti. Počas kopania môže baník chodiť. Prerušené kopanie začne odznova, rozkopaný blok si postup nepamätá. Vykopaný blok ide do koša, pri plnom koši sa kopať nedá.\par
+    \field{Spätná väzba}\quad Blok postupne praská, pri každom údere odletia úlomky a~zaznie zvuk podľa druhu bloku. Vykopaný blok zmizne v~oblaku prachu a~v~HUD pribudne kus v~koši.\par
     \vfill
     {\small
     \begin{tabularx}{\linewidth}{@{}X r@{}}
@@ -72,9 +72,9 @@ Akciu, ktorá sa nedá vykonať, napríklad kopanie mimo dosahu alebo lekárnič
   \end{card}
   %
   \begin{card}{Kôš}
-    \field{Pravidlo}\quad Všetko vykopané, hlušina aj suroviny, ide do koša pri baníkovi. Plný kôš zastaví kopanie, kým ho voľný dopravca nevymení za prázdny (kapitola~5). Bez voľného dopravcu ho baník vynesie sám a~pred skladom vyloží klávesou E. Suroviny idú do skladu na zákazky, hlušina na haldu bez zisku.\par
-    \field{Zásoby}\quad Výstuž, fakle, rebríky a~lekárnička nie sú v~koši, ale v~inventári, každá zásoba s~limitom (kapitoly~3 až~5). Kupujú sa iba v~obchode.\par
-    \field{Spätná väzba}\quad Kôš ani dopravcov v~bani nevidno. HUD ukazuje kôš ako pruh s~počtom kusov, ktorý sa pri zaplnení sfarbí načerveno. Pri výmene alebo vyložení zaznie zvuk a~pruh sa vyprázdni.\par
+    \field{Pravidlo}\quad Všetko vykopané ide do koša, hlušina aj suroviny. Plný kôš vymení voľný dopravca za prázdny (kapitola~5). Keď žiadny nie je voľný, baník počká alebo vynesie kôš sám a~pri sklade ho vyloží klávesou~E. Suroviny idú do skladu, hlušina na haldu.\par
+    \field{Zásoby}\quad Výstuže, fakle, rebríky a~lekárnička sú v~inventári, nie v~koši. Kupujú sa v~obchode a~každá zásoba má limit.\par
+    \field{Spätná väzba}\quad Kôš ani dopravcov v~bani nevidno. Kôš je v~HUD pruh s~počtom kusov, plný zčervenie. Pri výmene alebo vyložení zaznie zvuk a~pruh sa vyprázdni.\par
     \vfill
     {\small
     \begin{tabularx}{\linewidth}{@{}X r@{}}
@@ -90,8 +90,8 @@ Akciu, ktorá sa nedá vykonať, napríklad kopanie mimo dosahu alebo lekárnič
 \begin{card}{Rebrík}
   \begin{tcbraster}[cols=5,raster before skip=0mm,raster after skip=0mm]
     \begin{tcolorbox}[blank,raster multicolumn=3]
-      \field{Pravidlo}\quad Rebrík je jediná cesta zvislo hore. Baník ho postaví klávesou R z~inventára na voľné políčko v~dosahu na svojej strane, pri podržaní aj ďalšie kusy, na ktoré kurzor prejde. Kým hráč drží W alebo S, baník po rebríku lezie, po pustení na ňom stojí a~klávesy A a~D ho zvedú do strany. Padajúci baník sa rebríka chytí. Cez šachtu s~rebríkom prejde ako po podlahe, takže nepreruší povrch ani chodbu. Rebrík visí na zadnej stene, nepotrebuje oporu, s~výstužou aj fakľou smie stáť na jednom políčku a~späť sa zobrať nedá. Zničí ho sutina, ktorá ho zasype. Lezie sa pomalšie, ako sa chodí, rebrík tak šetrí kopanie a~schody čas na každej ceste. Po rebríku chodí aj dopravca s~košom (kapitola~5).\par
-      \field{Spätná väzba}\quad Postavený rebrík zaznie úderom dreva ako výstuž, baník na ňom má vlastnú animáciu lezenia.\par
+      \field{Pravidlo}\quad Rebrík je jediná cesta zvislo hore. Baník ho postaví klávesou~R na voľné políčko, podržaním R aj viac kusov za sebou. Kým hráč drží W alebo S, baník lezie, po pustení na rebríku stojí. Sám z~neho nespadne, zíde iba klávesou A alebo D do strany. Ak tam nie je podlaha, padá. Padajúci baník sa rebríka chytí. Cez šachtu s~rebríkom prejde ako po podlahe. Rebrík visí na zadnej stene, takže nepotrebuje oporu. Späť sa zobrať nedá, zničí ho iba sutina, ktorá ho zasype. Lezenie je pomalšie ako chôdza. Rebrík tak ušetrí kopanie, schody zase čas na každej ceste. Po rebríku lezie aj dopravca.\par
+      \field{Spätná väzba}\quad Postavený rebrík zaznie úderom dreva. Baník má na rebríku vlastnú animáciu lezenia.\par
     \end{tcolorbox}
     %
     \begin{tcolorbox}[blank,raster multicolumn=2,valign=center]

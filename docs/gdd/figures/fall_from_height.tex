@@ -1,5 +1,5 @@
 % Fall into a shaft in three steps, the tunnel ends in a shaft six blocks deep
-\begin{tikzpicture}[x=2.8mm,y=2.8mm]
+\begin{tikzpicture}[x=2.4mm,y=2.4mm]
   % Before - the miner stands at the edge, the lamp does not reach the bottom
   \begin{scope}
     \fill[rock] (0,0) rectangle (20,10);
@@ -28,7 +28,7 @@
     \fill[miner] (8.1,1) rectangle (8.9,3);
     \draw[measure] (9.6,1) -- (9.6,7);
     \draw[viewframe] (0,0) rectangle (20,10);
-    \node[schemelabel,anchor=west] at (10.2,4) {pád 6, bezpečne 4};
+    \node[schemelabel,anchor=west,align=left] at (10.2,4) {pád 6 blokov\\zranenie 20 bodov};
     \node[schemelabel,anchor=north west] at (0.3,9.7) {pád};
   \end{scope}
   % Way out - the miner climbs a ladder built up the shaft

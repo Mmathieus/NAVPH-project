@@ -1,12 +1,12 @@
 % Core loop in the mine nested in the meta loop on the surface, the game ends from the order board
 \begin{tikzpicture}[x=1mm,y=1mm]
-  \draw[flowframe] (0,0) rectangle (130,64);
-  \node[framelabel] at (2,62.5) {\textbf{Meta loop} · na povrchu · minúty};
+  \draw[flowframe] (0,-3) rectangle (130,64);
+  \node[framelabel] at (2,62.5) {\textbf{Meta loop} · na povrchu};
   \filldraw[flowframe,rock] (4,4) rectangle (100,34);
-  \node[framelabel] at (6,32.5) {\textbf{Core loop} · v~bani · desiatky sekúnd};
+  \node[framelabel] at (6,32.5) {\textbf{Core loop} · v~bani};
   \node[flownode] (defense) at (19,16) {\flowname{Obrana}výstuž, svetlo, rebrík, schody};
-  \node[flownode] (dig) at (52,16) {\flowname{Kopanie}bloky myšou do koša};
-  \node[flownode] (haul) at (85,16) {\flowname{Odvoz}dopravca vymení kôš, inak ho baník vynesie};
+  \node[flownode] (dig) at (52,16) {\flowname{Kopanie}vykopaný blok ide do koša};
+  \node[flownode] (haul) at (85,16) {\flowname{Odvoz}kôš odnesie dopravca alebo baník};
   \node[flownode] (store) at (114,16) {\flowname{Sklad}suroviny na zákazky};
   \node[flownode,text width=25mm] (board) at (114,50) {\flowname{Tabuľa zákaziek}odovzdaná zákazka zaplatí};
   \node[flownode] (shop) at (19,50) {\flowname{Obchod}vylepšenia, dopravcovia, zásoby, ošetrenie};
@@ -19,8 +19,9 @@
   \draw[flowarrow] (haul) -- (store);
   \draw[flowarrow] (store) -- node[flowlabel,right] {suroviny} (board);
   \draw[flowarrow] (board) -- node[flowlabel,above] {peniaze} (shop);
-  \draw[flowarrow] (shop.south -| 12,0) -- node[flowlabel,right] {výbava, hlbšie} (12,34);
-  \draw[flowarrow,dashed] (34,34) -- node[flowlabel,right] {nehoda} (shop.south -| 34,0);
+  \draw[flowarrow] (shop) -- node[flowlabel,right] {s~výbavou hlbšie} (shop |- 0,34);
+  % An accident leaves the core loop anywhere, the miner wakes up in front of the warehouse
+  \draw[flowarrow,dashed] (52,4) -- (52,0) -- (114,0) -- node[flowlabel,right] {nehoda} (store);
   % The label covers the frame where the arrow leaves the meta loop
   \draw[flowarrow] (board) -- node[flowlabel,above,align=center,fill=white] {záverečná\\zákazka} (end);
 \end{tikzpicture}
