@@ -1,26 +1,26 @@
-% Camera view at the buildings, they stand side by side on one foundation
+% Camera view at the buildings, they stand 2 blocks apart on one foundation
 % The view is 22.5 blocks high, a quarter of a block shows at the top and bottom
-\begin{tikzpicture}[x=1.4mm,y=1.4mm]
+\begin{tikzpicture}[x=1.6mm,y=1.6mm]
   \begin{scope}
     \clip (0,-0.25) rectangle (40,22.25);
     \fill[sandstone] (0,-0.25) rectangle (40,3);
     \fill[soil] (0,3) rectangle (40,11);
     % Spoil heap, warehouse, order board and shop, the foundation reaches 2 blocks past both ends
-    \fill[foundation] (8,8) rectangle (32,11);
+    \fill[foundation] (5,8) rectangle (35,11);
     % Soil has the grid colour, a darker grid keeps its blocks visible
     \draw[blockgrid,draw=accent!70] (0,-1) grid (40,11);
-    \fill[rubble] (10,11) -- (11.5,12.5) -- (13,11) -- cycle;
-    \fill[building] (13,11) rectangle +(8,5);
-    \foreach \post in {21.5,23} {\fill[building] (\post,11) rectangle +(0.5,2);}
-    \fill[building] (21,13) rectangle (24,15);
-    \fill[building] (24,11) rectangle +(6,4);
+    \fill[rubble] (7,11) -- (8.5,12.5) -- (10,11) -- cycle;
+    \fill[building] (12,11) rectangle +(8,5);
+    \foreach \post in {22.5,24} {\fill[building] (\post,11) rectangle +(0.5,2);}
+    \fill[building] (22,13) rectangle (25,15);
+    \fill[building] (27,11) rectangle +(6,4);
   \end{scope}
   \draw[viewframe] (0,-0.25) rectangle (40,22.25);
-  % The buildings stand too close for labels above all of them, the warehouse and shop carry theirs inside
-  \node[schemelabel,anchor=south] at (10.6,12.8) {halda};
-  \node[schemelabel] at (17,13.5) {sklad};
-  \node[schemelabel,anchor=south] at (22.5,16.3) {zákazky};
-  \node[schemelabel] at (27,13) {obchod};
+  % Every label sits right above its building
+  \node[schemelabel,anchor=south] at (8.5,12.8) {halda};
+  \node[schemelabel,anchor=south] at (16,16.3) {sklad};
+  \node[schemelabel,anchor=south] at (23.5,15.3) {zákazky};
+  \node[schemelabel,anchor=south] at (30,15.3) {obchod};
   \node[schemelabel] at (20,9.5) {základ};
   \node[schemelabel] at (20,5.5) {hlina};
 \end{tikzpicture}

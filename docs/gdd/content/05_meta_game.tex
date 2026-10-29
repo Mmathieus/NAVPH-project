@@ -4,7 +4,7 @@
 
 \begin{tcbraster}[cols=5]
   \begin{tcolorbox}[blank,raster multicolumn=2]
-    Zákazky visia na tabuli pri sklade v~pevnom poradí podľa hĺbky surovín, iba posledné dve kombinujú rudy z~viacerých vrstiev. Tabuľa ukazuje tri najbližšie nesplnené, záverečná je v~poradí posledná a~na konci ponúk iba ubúda. Zákazka chce jednu až tri suroviny, prvá jej dáva meno. Odmena je súčet kusov krát hodnota suroviny (kapitola~6), lehotu zákazka nemá. Hráč si sám vyberie, ktorú splní, a~odovzdá ju pri tabuli zo skladu. Záverečnú môže odovzdať, aj keď ostatné ponuky nesplnil. Sklad nemá limit, zákazky sú jediný príjem.
+    Pri sklade stojí tabuľa zákaziek. Hráč na nej vidí tri zákazky a~sám si vyberie, ktorú splní. Zákazka chce jednu až tri suroviny. Keď ich má hráč v~sklade dosť, odovzdá zákazku pri tabuli a~dostane odmenu: súčet kusov krát hodnota suroviny. Odovzdanú zákazku nahradí ďalšia v~poradí podľa hĺbky surovín. Keď hráč odovzdá všetky zákazky, vyhrá a~hra ukáže obrazovku so štatistikami. Zákazky nemajú lehotu a~sú jediný príjem peňazí. Sklad nemá limit a~nič nevykupuje.
   \end{tcolorbox}
   %
   \begin{tcolorbox}[blank,raster multicolumn=3]
@@ -23,8 +23,7 @@
       8  & 8~zlatej rudy      & 20~žuly                   & 320 \\
       9  & 5~striebornej rudy & 10~železnej rudy, 20~žuly & 235 \\
       10 & 10~zlatej rudy     & 5~striebornej rudy        & 375 \\
-      \midrule
-      \multicolumn{4}{@{}l}{Záverečná zákazka: 5~diamantov, jej odovzdanie ukončí hru} \\
+      11 & 5~diamantov        &                           & 400 \\
       \bottomrule
     \end{tabularx}}
   \end{tcolorbox}
@@ -32,11 +31,11 @@
 
 \subsection{Vylepšenia a~dopravcovia}
 
-Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň má hráč od začiatku. Obchod ukazuje všetky stupne od začiatku, ďalší je zamknutý, kým hráč nekúpi predošlý.
+Hráč kupuje vylepšenia v~obchode a~platia natrvalo. Prvý stupeň má od začiatku. Obchod ukazuje všetky stupne hneď, vyšší je zamknutý, kým hráč nekúpi nižší.
 
 \begin{tcbraster}[cols=3]
   \begin{card}{Krompáč}
-    Čas kopania na bod tvrdosti (kapitola~3), každý stupeň ho skráti asi na polovicu.\par
+    Každý stupeň skráti čas na bod tvrdosti na polovicu.\par
     \vfill
     {\small
     \begin{tabularx}{\linewidth}{@{}l r >{\raggedleft\arraybackslash}X@{}}
@@ -52,7 +51,7 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
   \end{card}
   %
   \begin{card}{Lampa}
-    Kruh svetla okolo baníka (kapitola~4). Stupeň~3 je elektrická lampa so stálym bielym svetlom.\par
+    Lepšia lampa zväčší kruh svetla okolo baníka. Stupeň~3 je elektrická lampa so stálym bielym svetlom.\par
     \vfill
     {\small
     \begin{tabularx}{\linewidth}{@{}l r >{\raggedleft\arraybackslash}X@{}}
@@ -67,7 +66,7 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
   \end{card}
   %
   \begin{card}{Kôš}
-    Kôš je pre baníka aj všetkých dopravcov rovnaký, vylepšenie zväčší všetky naraz.\par
+    Baník aj všetci dopravcovia nosia rovnaký kôš. Vylepšenie zväčší všetky koše naraz.\par
     \vfill
     {\small
     \begin{tabularx}{\linewidth}{@{}l r >{\raggedleft\arraybackslash}X@{}}
@@ -85,8 +84,8 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
 \begin{card}{Dopravcovia}
   \begin{tcbraster}[cols=5,raster before skip=0mm,raster after skip=0mm]
     \begin{tcolorbox}[blank,raster multicolumn=3]
-      \field{Nákup}\quad Dopravcovia sú ľudia s~košom na chrbte. Kupujú sa po kusoch bez horného počtu, každý ďalší za dvojnásobok. Za cestu sa neplatí.\par
-      \field{Cesta}\quad Dopravca po bani nechodí, príde však iba vtedy, keď zo skladu k~baníkovi vedie cesta, ktorou by baník vedel prejsť tam aj späť: chôdzou, po schodoch aj po rebríkoch. Plný kôš pri baníkovi vymení za prázdny (kapitola~3), odnesie ho do skladu a~vráti sa. Cesta trvá 2~× čas po najkratšej trase k~baníkovi pri odchode + zastávka, ráta sa každý krok aj blok rebríka. Dopravca sa v~polovici nikdy neotočí a~dôjde, aj keď mu cestu medzitým presekne zával. Ide voľný dopravca, ktorý sa vráti najskôr, voľný čaká pri baníkovi.\par
+      \field{Nákup}\quad Dopravcovia sú ľudia, ktorí za baníka nosia koše do skladu. Hráč ich kupuje v~obchode po jednom a~každý ďalší je drahší. Horný počet nemajú a~za cestu sa neplatí.\par
+      \field{Cesta}\quad Keď sa kôš naplní, voľný dopravca ho hneď vymení za prázdny. Plný odnesie do skladu a~vráti sa k~baníkovi. Príde však iba vtedy, keď zo skladu k~baníkovi vedie cesta, po ktorej by baník vedel prejsť tam aj späť: chôdzou, po schodoch aj po rebríkoch. Do jamy bez rebríka ani za zával teda nepríde. Dĺžku cesty určí najkratšia trasa k~baníkovi v~čase odchodu. Dopravca ju prejde tam aj späť a~v~sklade sa krátko zastaví. Čas cesty sa potom nemení, ani keď sa baník presunie alebo zával cestu zasype.\par
     \end{tcolorbox}
     %
     \begin{tcolorbox}[blank,raster multicolumn=2,valign=center]
@@ -96,7 +95,8 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
         \colhead{Parameter} & \colhead{Hodnota} \\
         \midrule
         Cena prvého                  & 20 \\
-        Čas na blok cesty            & 0,8~s \\
+        Cena každého ďalšieho        & 2~× predošlý \\
+        Čas na blok trasy            & 0,8~s \\
         Čas na blok rebríka          & 1,6~s \\
         Zastávka v~sklade            & 5~s \\
         Cesta 30~blokov po schodoch  & 53~s \\
@@ -120,14 +120,14 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
 \subsection{Achievementy a~rekordy}
 
 \begin{card}{Achievementy a~rekordy\outofscope}
-  Hra by odmeňovala prahy počítadiel, napríklad vykopaných blokov, vzácnych surovín alebo zarobených peňazí, a~medzi hrami by si ich pamätala spolu s~rekordmi, napríklad najrýchlejším prejdením.
+  Hra by odmeňovala míľniky, napríklad prvý diamant a~medzi hrami by si ich pamätala spolu s~rekordmi, napríklad najrýchlejším prejdením.
 \end{card}
 
 \subsection{Postup hrou}
 
 \begin{tcbraster}[cols=2]
   \begin{tcolorbox}[blank]
-    Kopať sa dá hneď do akejkoľvek hĺbky. Zákazky idú podľa hĺbky a~vedú hráča dolu cez vrstvy (pilier Cesta na dno, kapitola~1). Hra končí odovzdaním záverečnej zákazky a~obrazovkou so štatistikami.
+    Hráč môže hneď kopať do akejkoľvek hĺbky. Zákazky ho však vedú nadol postupne a~z~ich odmien si kúpi výbavu, ktorú hlbšie potrebuje. Obrázok ukazuje bežný postup: v~ktorej vrstve hráč plní ktoré zákazky a~čo si kúpi.
 
     \vspace{1mm}
     {\small
@@ -137,14 +137,12 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
       \midrule
       Peniaze a~dopravcovia na začiatku & 0 \\
       Zásoby na začiatku                & 10~výstuží, 5~fakieľ \\
-      Prvé prejdenie                    & 25~až~45~min \\
       \bottomrule
     \end{tabularx}}
   \end{tcolorbox}
   %
   \begin{tcolorbox}[blank,valign=center,halign=center]
     \input{figures/depth_progress}
-    \figurecaption{Bežný postup hrou v~mierke hĺbky: zákazky a~nákupy v~každej vrstve. Nič z~toho nie je podmienkou zostupu.}
   \end{tcolorbox}
 \end{tcbraster}
 
@@ -152,7 +150,9 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
 
 \begin{tcbraster}[cols=5]
   \begin{tcolorbox}[blank,raster multicolumn=3]
-    Pri nule zdravia nastane nehoda: baník sa preberie na povrchu a~stratí obsah koša pri sebe, koše na ceste dôjdu do skladu. Záchrana stojí podľa hĺbky. Kto na ňu nemá, zaplatí všetko, čo má, a~zvyšok pokryje bezplatná záchrana, takých je však za hru iba pár. Keď nemá na záchranu a~neostala mu bezplatná, baník zomrie a~hru ukončí obrazovka s~nadpisom o~prehre. Prehrou skončí aj nehoda alebo zával, po ktorom už svet, sklad a~všetky koše spolu nemajú dosť diamantov na záverečnú zákazku. Obrazovka prehry uvedie dôvod. Vylepšenia ani dopravcovia sa nestrácajú. Záchranu možno privolať aj z~pauzy, napríklad z~jamy alebo spoza závalu s~plným košom, s~rovnakými následkami ako nehoda. Zdravie sa samo nedopĺňa. Ošetrenie sa platí v~obchode, bez dosť peňazí doplní iba toľko, na koľko hráč má. Lekárnička z~inventára doplní zdravie aj v~bani, za bod je však drahšia a~pri plnom zdraví sa nedá použiť.
+    \field{Zdravie}\quad Zával a~pád uberajú baníkovi zdravie, samo sa nedopĺňa. Hráč ho doplní ošetrením v~obchode. Keď mu peniaze nestačia, ošetrenie doplní iba časť. Lekárnička z~inventára doplní zdravie aj v~bani. Za bod je však drahšia a~pri plnom zdraví sa nedá použiť.\par
+    \field{Nehoda}\quad Keď zdravie klesne na nulu, nastane nehoda. Baník sa preberie pred skladom a~zaplatí záchranu, ktorá je tým drahšia, čím hlbšie bol. Stratí obsah koša pri sebe, koše u~dopravcov dôjdu do skladu. Vylepšenia ani dopravcov nestratí. Keď hráč na záchranu nemá, zaplatí všetko, čo má, a~zvyšok pokryje bezplatná záchrana. Tých je za hru iba pár. Záchranu môže hráč privolať aj z~pauzy, keď uviazne v~jame alebo za závalom. Následky sú rovnaké ako pri nehode.\par
+    \field{Prehra}\quad Keď hráč nemá na záchranu a~neostala mu ani bezplatná, baník zomrie a~hra skončí prehrou. Prehrou skončí aj nehoda alebo zával, po ktorom vo svete, v~sklade a~vo všetkých košoch spolu ostane menej diamantov, ako chce zákazka~11. Obrazovka prehry uvedie dôvod.\par
   \end{tcolorbox}
   %
   \begin{tcolorbox}[blank,raster multicolumn=2,valign=center]
@@ -173,3 +173,5 @@ Vylepšenia sa kupujú v~obchode po stupňoch a~platia natrvalo, prvý stupeň m
     \end{tabularx}}
   \end{tcolorbox}
 \end{tcbraster}
+
+\clearpage

@@ -16,7 +16,8 @@
     \node[font=\scriptsize,text=ink,anchor=east] at (-1.8,-\depth) {\depth};
   }
   \foreach \depth in {8,35,65} {\draw[muted,line width=0.3pt] (14,-\depth) -- (76,-\depth);}
-  % One row per layer, the bottom row sits under the bar
+  \draw[muted,dashed,line width=0.3pt] (14,-95) -- (76,-95);
+  % One row per layer, the diamond row hangs under the dashed line
   \begin{scope}[every node/.style={font=\scriptsize,text=ink}]
     \node[font=\scriptsize\bfseries] at (22,10) {zákazky};
     \node[font=\scriptsize\bfseries,anchor=west] at (31,10) {nákupy};
@@ -26,7 +27,7 @@
     \node[anchor=west,text width=44mm,align=left] at (31,-50) {krompáč~2 a~3, kôš~2, lampa~2};
     \node at (22,-80) {7 až 10};
     \node[anchor=west,text width=44mm,align=left] at (31,-80) {krompáč~4, lampa~3, kôš~3};
-    \node at (22,-110) {záverečná};
-    \node[anchor=west] at (31,-110) {5~diamantov na dne};
+    \node[anchor=north] at (22,-96) {11};
+    \node[anchor=north west] at (31,-96) {5~diamantov na dne};
   \end{scope}
 \end{tikzpicture}
