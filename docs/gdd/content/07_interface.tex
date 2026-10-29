@@ -6,9 +6,14 @@
   \input{figures/screen_flow}
 \end{tcolorbox}
 
-Kým je otvorená iná obrazovka než hra, čas v~hre stojí. Esc každú obrazovku zavrie a~vráti sa o~krok späť, zo záverečnej obrazovky do menu. V~hlavnom menu Esc nerobí nič. Tabuľa zákaziek ukazuje, koľko zákaziek zo všetkých hráč splnil, a~pri každej položke, koľko kusov je v~sklade. Obchod ukazuje od začiatku všetky vylepšenia, dopravcov a~zásoby, zamknuté sivo s~podmienkou (kapitola~5). Pauza ukazuje, čo privolanie záchrany spôsobí (cenu, bezplatnú záchranu alebo prehru), počet bezplatných (kapitola~5) a~ovládanie (kapitola~3). Odchod do menu hru ukončí, preto sa pauza najprv opýta v~okne ako pri tipe, Esc v~otázke znamená Nie. Nastavenia menia hlasitosť hudby a~zvukov a~prepínajú celú obrazovku a~okno. Záverečná obrazovka ukazuje čas hry, najväčšiu hĺbku, vykopané bloky, splnené zákazky, zarobené peniaze a~počet nehôd.
+Kým je otvorená iná obrazovka než hra, čas v~hre stojí. Klávesou Esc hráč obrazovku zavrie a~vráti sa o~krok späť. Zo záverečnej obrazovky ho Esc vráti do menu, v~hlavnom menu nerobí nič.
 
-\field{Navyše}\quad Ak ostane čas, nastavenia dovolia zmeniť klávesy. Tipy aj prehľad ovládania v~pauze potom ukážu klávesy podľa nich. Pribudne aj mapa: kým hráč drží Tab, uprostred obrazovky sa ukáže zmenšené celé podzemie. Okolo mapy ostane vidno kúsok hry, ktorá pritom beží ďalej. Baník sa môže iba hýbať, nekope ani nestavia. Osvetlené miesta mapa ukazuje tak, ako ich vidno v~bani, aj s~baníkom, fakľami a~rebríkmi. Miesta, ktoré hráč už videl a~sú znova v~tme, ukáže iba obrysom.
+\field{Tabuľa zákaziek}\quad Hráč tu vidí tri ponúkané zákazky a~pri každej položke, koľko kusov z~potrebných má v~sklade. Tabuľa ukazuje aj, koľko zákaziek zo všetkých už splnil.\par
+\field{Obchod}\quad Obchod ukazuje od začiatku všetky vylepšenia, dopravcov a~zásoby. Vyšší stupeň vylepšenia je sivý, kým hráč nekúpi nižší. V~obchode hráč platí aj ošetrenie.\par
+\field{Pauza}\quad Pauza ukazuje ovládanie a~počet bezplatných záchran. Hráč z~nej môže privolať záchranu. Tlačidlo vopred ukáže, čo sa stane: koľko zaplatí, či minie bezplatnú záchranu, alebo či prehrá. Odchod do menu hru ukončí, preto sa pauza najprv opýta, či hráč naozaj chce odísť. Esc v~otázke znamená Nie.\par
+\field{Nastavenia}\quad Hráč tu nastaví hlasitosť hudby a~zvukov, vyberie celú obrazovku alebo okno.\par
+\field{Záverečná obrazovka}\quad Nadpis povie, či hráč vyhral alebo prečo prehral. Pod ním je čas hry, najväčšia hĺbka, vykopané bloky, splnené zákazky, zarobené peniaze a~počet nehôd.\par
+\field{Navyše}\quad Ak ostane čas, hráč bude môcť v~nastaveniach zmeniť klávesy. Tipy aj ovládanie v~pauze potom ukážu nové klávesy. Pribudne aj mapa. Kým hráč drží Tab, uprostred obrazovky vidí zmenšené celé podzemie a~okolo neho kúsok hry. Hra pritom beží, baník sa však iba hýbe, nekope ani nestavia. Osvetlené miesta mapa ukazuje živo, aj s~baníkom, fakľami a~rebríkmi. Miesta, ktoré hráč už videl a~sú znova v~tme, ukáže iba obrysom.\par
 
 \begin{tcbraster}[cols=3]
   \begin{slot}{70mm}
@@ -33,15 +38,18 @@ Kým je otvorená iná obrazovka než hra, čas v~hre stojí. Esc každú obrazo
       \toprule
       \colhead{Prvok} & \colhead{Čo ukazuje} \\
       \midrule
-      Zdravie     & pruh s~bodmi, nízke načerveno \\
+      Zdravie     & pruh s~bodmi \\
       Peniaze     & suma s~ikonou mince \\
       Hĺbka       & hĺbka baníka v~blokoch \\
-      Kôš         & pruh s~počtom kusov, plný načerveno (kapitola~3) \\
-      Zásoby      & výstuže, fakle, rebríky a~lekárnička v~inventári \\
-      Dopravcovia & počet voľných, pri ostatných šípka smeru a~odpočet, bez cesty k~baníkovi odrezaní (kapitola~5) \\
-      Zákazky     & ponuky z~tabule, pri položke ikona suroviny a~kusy v~sklade z~potrebných, splniteľná sa zvýrazní \\
+      Kôš         & pruh s~počtom kusov \\
+      Zásoby      & kusy každej zásoby v~inventári \\
+      Dopravcovia & počet voľných, na ceste, smer a~odpočet \\
+      Zákazky     & ponuky z~tabule s~kusmi v~sklade \\
       \bottomrule
     \end{tabularx}}
+
+    \vspace{1mm}
+    Pruh zdravia je červený, keď by ďalší zával spôsobil nehodu. Pruh plného koša je tiež červený. Keď k~baníkovi nevedie cesta, ikona dopravcov je preškrtnutá. Zákazku, ktorú už hráč môže odovzdať, HUD zvýrazní.
   \end{tcolorbox}
   %
   \begin{slotauto}
@@ -51,36 +59,36 @@ Kým je otvorená iná obrazovka než hra, čas v~hre stojí. Esc každú obrazo
 
 \subsection{Spätná väzba a~učenie hráča}
 
-Spätnú väzbu kopania, koša a~rebríka opisuje kapitola~3, varovania hrozieb kapitola~4, ostatné udalosti tabuľka nižšie.
-
 {\small
 \begin{tabularx}{\linewidth}{@{}l X@{}}
   \toprule
   \colhead{Udalosť}                   & \colhead{Spätná väzba} \\
   \midrule
-  Postavená výstuž alebo fakľa        & zvuk podľa druhu: úder dreva, zapálenie \\
+  Baník pred budovou                  & svetlý obrys budovy, nad ňou E a~jedno slovo: Vyložiť, Zákazky alebo Obchod \\
+  Postavená výstuž alebo fakľa        & úder dreva alebo zvuk zapálenia \\
   Odovzdaná zákazka, nákup, ošetrenie & cinknutie mincí, suma peňazí v~HUD sa krátko zväčší \\
   Ošetrenie, lekárnička               & pruh zdravia sa plynulo doplní \\
-  Nízke zdravie                       & pruh zdravia je červený, kým by ďalší zával spôsobil nehodu \\
-  Nehoda, záchrana z~pauzy            & obraz stmavne, baník sa preberie pred skladom a~okno ako pri tipe ukáže cenu záchrany, stratené kusy a~zvyšné bezplatné záchrany \\
   \bottomrule
 \end{tabularx}}
 
-Pravidlá bane učí najmä svet: uhlie leží blízko pod skladom a~prvá zákazka chce uhlie, takže hráč si pri nej vyskúša kopanie, kôš, sklad aj tabuľu. Klávesy učia tipy: keď hráč niektorú prvý raz potrebuje, uprostred obrazovky sa ukáže okno s~krátkym tipom a~čas v~hre stojí. Hráč ho zavrie tlačidlom OK alebo klávesou Esc. Tlačidlo Vypnúť tipy skryje aj všetky ďalšie do konca hry. Každý tip sa ukáže raz za hru, viac tipov naraz ide za sebou. Dlhý návod hra nemá.
+\vspace{1mm}
+Po nehode aj po záchrane z~pauzy obraz stmavne a~baník sa preberie pred skladom. Uprostred obrazovky sa ukáže okno so súhrnom: cena záchrany, stratené kusy z~koša a~zvyšné bezplatné záchrany.
+
+Hra nemá dlhý návod. Prvá zákazka chce uhlie, ktoré leží blízko pod skladom. Pri nej si hráč vyskúša kopanie, kôš, sklad aj tabuľu zákaziek. Klávesy a~pravidlá vysvetľujú tipy. Tip je okno uprostred obrazovky a~kým je otvorené, hra stojí. Hráč ho zavrie tlačidlom OK alebo klávesou Esc. Tlačidlo „Vypnúť tipy“ skryje aj všetky ďalšie tipy do konca hry. Každý tip sa ukáže raz za hru, keď jeho spúšťač nastane prvý raz. Viac tipov naraz ide za sebou.
 
 {\small
 \begin{tabularx}{\linewidth}{@{}l X@{}}
   \toprule
-  \colhead{Spúšťač}                    & \colhead{Tip} \\
+  \colhead{Spúšťač}                & \colhead{Tip} \\
   \midrule
-  Začiatok hry                         & Splň všetky zákazky na tabuli. A, D chôdza, podržané ľavé tlačidlo kope. Ovládanie je v~pauze (Esc). \\
-  Prvý plný kôš bez voľného dopravcu   & Kôš je plný. Vynes ho ku skladu a~vylož klávesou E. \\
-  Prvý plný kôš bez cesty k~baníkovi   & Dopravca nepríde, kým k~tebe nevedie cesta tam aj späť. Vykop schody alebo postav rebrík. \\
-  Prvá splniteľná zákazka              & Zákazku odovzdáš pri tabuli klávesou E. \\
-  Prvý zostup pod dosah denného svetla & Ďalej svieti iba lampa. Fakľu postavíš klávesou F. \\
-  Prvý praskajúci strop na doslech     & Praskajúci strop spadne. Podopri ho výstužou (pravé tlačidlo), nabudúce skôr. \\
-  Prvé zranenie                        & Zdravie sa samo nedoplní. Ošetrenie je v~obchode, lekárnička na klávese Q. \\
-  Prvý kúpený dopravca                 & Dopravca vymení plný kôš sám. Klávesa~1 ho pošle hneď. \\
-  Prvý kúpený rebrík                   & Rebrík postavíš klávesou R, lezieš po ňom klávesami W a~S. \\
+  Začiatok hry                     & Splň všetky zákazky. A, D chôdza, ľavé tlačidlo kope. Ovládanie je v~pauze (Esc). \\
+  Plný kôš bez voľného dopravcu    & Kôš je plný. Vynes ho ku skladu a~vylož klávesou E. \\
+  Plný kôš bez cesty pre dopravcu  & Dopravca k~tebe nemá cestu tam aj späť. Vykop schody alebo postav rebrík. \\
+  Splniteľná zákazka               & Zákazku odovzdáš pri tabuli klávesou E. \\
+  Zostup pod denné svetlo          & Ďalej svieti iba lampa. Fakľu postavíš klávesou F. \\
+  Praskanie stropu na doslech      & Praskajúci strop spadne. Podopri ho výstužou (pravé tlačidlo), nabudúce skôr. \\
+  Zranenie                         & Zdravie sa samo nedoplní. Ošetrenie je v~obchode, lekárnička na klávese Q. \\
+  Kúpa dopravcu                    & Dopravca vymení plný kôš sám. Klávesa~1 ho pošle hneď. \\
+  Kúpa rebríka                     & Rebrík postavíš klávesou R, lezieš po ňom klávesami W a~S. \\
   \bottomrule
 \end{tabularx}}
