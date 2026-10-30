@@ -5,7 +5,6 @@
 \usepackage[nopatch=item]{microtype}
 \usepackage[a4paper,left=18mm,right=18mm,top=17mm,bottom=19mm,headsep=5mm,headheight=14pt,footskip=7mm]{geometry}
 \usepackage[table]{xcolor}
-\usepackage{graphicx}
 \usepackage{tabularx}
 \usepackage{booktabs}
 \usepackage{enumitem}
@@ -26,7 +25,6 @@
 \definecolor{accent}{HTML}{8B4513}
 \definecolor{tagcolor}{HTML}{1F5A96}
 \definecolor{cardbg}{HTML}{F4EFE6}
-\definecolor{slotbg}{HTML}{FAFAF9}
 
 % Game palette in chapter 8, ores are the most saturated and red belongs to warnings only
 \definecolor{paletteSoil}{HTML}{9A6640}
@@ -34,8 +32,8 @@
 \definecolor{paletteLimestone}{HTML}{A7A9A4}
 \definecolor{paletteGranite}{HTML}{6E6A75}
 \definecolor{paletteCoal}{HTML}{2A2A31}
-\definecolor{paletteCopper}{HTML}{E2702B}
-\definecolor{paletteIron}{HTML}{5D86C9}
+\definecolor{paletteCopper}{HTML}{2FBF71}
+\definecolor{paletteIron}{HTML}{B4532A}
 \definecolor{paletteSilver}{HTML}{E3EAF2}
 \definecolor{paletteGold}{HTML}{F7C531}
 \definecolor{paletteDiamond}{HTML}{4FE3F2}
@@ -54,7 +52,6 @@
 \setlength{\parskip}{1.5mm}
 \setlist{nosep,leftmargin=*}
 \renewcommand{\arraystretch}{1.18}
-\graphicspath{{assets/images/}}
 
 % Header and page number, both 12 mm from the page edge (top - headsep, bottom - footskip)
 \pagestyle{fancy}
@@ -71,21 +68,16 @@
 \titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\textcolor{accent}{\thesubsection}}{0.5em}{}
 \titlespacing*{\subsection}{0pt}{2.5mm}{0.5mm}
 
-% Chapter heading, its page budget shows only in the skeleton
-\newif\ifskeleton
-\newcommand{\gddchapter}[2]{%
-  \section[#1]{#1\ifskeleton\hfill{\normalfont\footnotesize\color{muted}rozpočet: #2}\fi}}
-
 % Row of equal-height boxes, used as \begin{tcbraster}[cols=2]
 \tcbset{cols/.style={raster columns=#1,raster equal height,raster column skip=3mm,raster row skip=2mm,
   raster before skip=1mm,raster after skip=1mm}}
 
-% Card for one game element
+% Card for one game element, a table after \tcblower sits at the bottom of the card
 \newtcolorbox{card}[2][]{enhanced,colback=white,colframe=ink!20,boxrule=0.4pt,arc=1.2mm,
   borderline west={2.2pt}{0pt}{accent},
   colbacktitle=cardbg,coltitle=ink,fonttitle=\bfseries,titlerule=0pt,
   left=3.5mm,right=2.5mm,top=1.5mm,bottom=1.5mm,toptitle=0.8mm,bottomtitle=0.8mm,
-  before skip=2mm,after skip=2mm,title={#2},#1}
+  before skip=2mm,after skip=2mm,lower separated=false,space to upper,middle=1mm,title={#2},#1}
 
 % Tag for an element outside the prototype, placed in a card title
 \newcommand{\outofscope}{\hfill\tcbox[on line,colback=tagcolor,colframe=tagcolor,boxrule=0pt,arc=1mm,boxsep=0pt,
@@ -165,31 +157,3 @@
   swatchgroup/.style={font=\scriptsize\bfseries,text=ink,inner sep=0.4mm,anchor=base west},
   swatchname/.style={font=\fontsize{6}{7}\selectfont,text=ink,inner sep=0.4mm,anchor=north},
   swatchcode/.style={font=\fontsize{5}{6}\selectfont,text=muted,inner sep=0.4mm,anchor=north}}
-
-% Skeleton placeholders, removed as the content arrives
-\tcbset{slotstyle/.style={enhanced,colback=slotbg,boxrule=0pt,frame hidden,
-  borderline={0.5pt}{0pt}{muted!70,dashed},arc=1.2mm,
-  left=2mm,right=2mm,top=1.5mm,bottom=1.5mm,valign=center,halign=center,
-  fontupper=\small\color{muted},before skip=2mm,after skip=2mm}}
-\newtcolorbox{slot}[2][]{slotstyle,height=#2,#1}
-\newtcolorbox{slotauto}[1][]{slotstyle,#1}
-\newcommand{\slotlabel}[1]{{\footnotesize\bfseries #1}\par}
-\newcommand{\slotfigure}[1]{\slotlabel{OBRÁZOK}#1}
-\newcommand{\slottable}[1]{\slotlabel{TABUĽKA}#1}
-\newcommand{\slottext}[2]{\slotlabel{TEXT · #2}#1}
-\newcommand{\note}[1]{{\small\color{muted}#1}}
-
-% Skeleton card for one upgrade, levels with price and effect
-\newcommand{\upgradecard}[1]{%
-  \begin{card}[height=60mm]{#1}
-    {\small
-    \begin{tabularx}{\linewidth}{@{}X r X@{}}
-      \toprule
-      \colhead{Stupeň} & \colhead{Cena} & \colhead{Účinok} \\
-      \midrule
-      … & … & … \\
-      … & … & … \\
-      … & … & … \\
-      \bottomrule
-    \end{tabularx}}
-  \end{card}}
