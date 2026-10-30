@@ -33,7 +33,7 @@
 
 Hráč kupuje vylepšenia v~obchode a~platia natrvalo. Prvý stupeň má od začiatku. Obchod ukazuje všetky stupne hneď, vyšší je zamknutý, kým hráč nekúpi nižší.
 
-\begin{tcbraster}[cols=3]
+\begin{tcbraster}[cols=3,raster before skip=4mm]
   \begin{card}{Krompáč}
     Každý stupeň skráti čas na bod tvrdosti na polovicu.\par
     \tcblower
@@ -125,53 +125,47 @@ Hráč kupuje vylepšenia v~obchode a~platia natrvalo. Prvý stupeň má od zač
 
 \subsection{Postup hrou}
 
-\begin{tcbraster}[cols=2]
-  \begin{tcolorbox}[blank]
-    Hráč môže hneď kopať do akejkoľvek hĺbky. Zákazky ho však vedú nadol postupne a~z~ich odmien si kúpi výbavu, ktorú hlbšie potrebuje. Obrázok ukazuje bežný postup: v~ktorej vrstve hráč plní ktoré zákazky a~čo si kúpi.
+Hráč môže hneď kopať do akejkoľvek hĺbky. Zákazky ho však vedú nadol postupne a~z~ich odmien si kúpi výbavu, ktorú hlbšie potrebuje. Obrázok ukazuje bežný postup: v~ktorej vrstve hráč plní ktoré zákazky a~čo si kúpi.
 
-    \vspace{1mm}
-    {\small
-    \begin{tabularx}{\linewidth}{@{}X r@{}}
-      \toprule
-      \colhead{Parameter} & \colhead{Hodnota} \\
-      \midrule
-      Peniaze a~dopravcovia na začiatku & 0 \\
-      Zásoby na začiatku                & 10~výstuží, 5~fakieľ \\
-      \bottomrule
-    \end{tabularx}}
-  \end{tcolorbox}
-  %
-  \begin{tcolorbox}[blank,valign=center,halign=center]
-    \input{figures/depth_progress}
-  \end{tcolorbox}
-\end{tcbraster}
+\blockgap
+{\centering
+\input{figures/depth_progress}
+\par}
+
+\blockgap
+{\centering\small
+\begin{tabularx}{0.5\linewidth}{@{}X r@{}}
+  \toprule
+  \colhead{Parameter} & \colhead{Hodnota} \\
+  \midrule
+  Peniaze a~dopravcovia na začiatku & 0 \\
+  Zásoby na začiatku                & 10~výstuží, 5~fakieľ \\
+  \bottomrule
+\end{tabularx}\par}
 
 \subsection{Zdravie a~prehra}
 
-\begin{tcbraster}[cols=5]
-  \begin{tcolorbox}[blank,raster multicolumn=3]
-    \field{Zdravie}\quad Zával a~pád uberajú baníkovi zdravie, samo sa nedopĺňa. Hráč ho doplní ošetrením v~obchode. Keď mu peniaze nestačia, ošetrenie doplní iba časť. Lekárnička z~inventára doplní zdravie aj v~bani. Za bod je však drahšia a~pri plnom zdraví sa nedá použiť.\par
-    \field{Nehoda}\quad Keď zdravie klesne na nulu, nastane nehoda. Baník sa preberie pred skladom a~zaplatí záchranu, ktorá je tým drahšia, čím hlbšie bol. Stratí obsah koša pri sebe, koše u~dopravcov dôjdu do skladu. Vylepšenia ani dopravcov nestratí. Keď hráč na záchranu nemá, zaplatí všetko, čo má, a~zvyšok pokryje bezplatná záchrana. Tých je za hru iba pár. Záchranu môže hráč privolať aj z~pauzy, keď uviazne v~jame alebo za závalom. Následky sú rovnaké ako pri nehode.\par
-    \field{Prehra}\quad Keď hráč nemá na záchranu a~neostala mu ani bezplatná, baník zomrie a~hra skončí prehrou. Prehrou skončí aj nehoda alebo zával, po ktorom vo svete, v~sklade a~vo všetkých košoch spolu ostane menej diamantov, ako chce zákazka~11. Obrazovka prehry uvedie dôvod.\par
-  \end{tcolorbox}
-  %
-  \begin{tcolorbox}[blank,raster multicolumn=2,valign=center]
-    {\small
-    \begin{tabularx}{\linewidth}{@{}X r@{}}
-      \toprule
-      \colhead{Parameter} & \colhead{Hodnota} \\
-      \midrule
-      Plné zdravie        & 100~bodov \\
-      Cena záchrany       & 50 + 2~za blok hĺbky \\
-      Bezplatné záchrany  & 3 \\
-      Zdravie po záchrane & aspoň 50~bodov \\
-      Cena ošetrenia      & 1 za bod zdravia \\
-      Lekárnička doplní   & 50~bodov \\
-      Cena lekárničky     & 75 \\
-      Limit lekárničky    & 1~kus \\
-      \bottomrule
-    \end{tabularx}}
-  \end{tcolorbox}
-\end{tcbraster}
+\field{Zdravie}\quad Zával a~pád uberajú baníkovi zdravie, samo sa nedopĺňa. Hráč ho doplní ošetrením v~obchode. Keď mu peniaze nestačia, ošetrenie doplní iba časť. Lekárnička z~inventára doplní zdravie aj v~bani. Za bod je však drahšia a~pri plnom zdraví sa nedá použiť.
+
+\field{Nehoda}\quad Keď zdravie klesne na nulu, nastane nehoda. Baník sa preberie pred skladom a~zaplatí záchranu, ktorá je tým drahšia, čím hlbšie bol. Stratí obsah koša pri sebe, koše u~dopravcov dôjdu do skladu. Vylepšenia ani dopravcov nestratí. Keď hráč na záchranu nemá, zaplatí všetko, čo má, a~zvyšok pokryje bezplatná záchrana. Tých je za hru iba pár. Záchranu môže hráč privolať aj z~pauzy, keď uviazne v~jame alebo za závalom. Následky sú rovnaké ako pri nehode.
+
+\field{Prehra}\quad Keď hráč nemá na záchranu a~neostala mu ani bezplatná, baník zomrie a~hra skončí prehrou. Prehrou skončí aj nehoda alebo zával, po ktorom vo svete, v~sklade a~vo všetkých košoch spolu ostane menej diamantov, ako chce zákazka~11. Obrazovka prehry uvedie dôvod.
+
+\blockgap
+{\centering\small
+\begin{tabularx}{0.5\linewidth}{@{}X r@{}}
+  \toprule
+  \colhead{Parameter} & \colhead{Hodnota} \\
+  \midrule
+  Plné zdravie        & 100~bodov \\
+  Cena záchrany       & 50 + 2~za blok hĺbky \\
+  Bezplatné záchrany  & 3 \\
+  Zdravie po záchrane & aspoň 50~bodov \\
+  Cena ošetrenia      & 1 za bod zdravia \\
+  Lekárnička doplní   & 50~bodov \\
+  Cena lekárničky     & 75 \\
+  Limit lekárničky    & 1~kus \\
+  \bottomrule
+\end{tabularx}\par}
 
 \clearpage
