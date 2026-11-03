@@ -16,7 +16,7 @@
       20/8,21/8,22/8,23/8,24/8,25/7,26/7,27/7,28/7,29/7,30/7,31/7,32/8,33/8,34/8,35/8} {
       \fill[paletteSoil] (\column,29-\soil) rectangle +(1,\soil);
     }
-    \fill[foundation] (5,26) rectangle (35,29);
+    \fill[paletteFoundation] (5,26) rectangle (35,29);
     % Coal near the torch and under the tunnel, copper at the face
     \foreach \column/\depth/\colour in {10/13/Coal,11/13/Coal,11/14/Coal,14/9/Coal,15/9/Coal,15/10/Coal,
       25/23/Coal,26/23/Coal,26/24/Coal,29/20/Copper,29/21/Copper,29/22/Copper,28/22/Copper,30/21/Copper,30/22/Copper} {
@@ -33,8 +33,8 @@
     \draw[paletteDarkness,opacity=0.15,line width=0.2pt,step=1] (0,0) grid (36,29);
     % Supports every third column in soil and every fifth in sandstone, the post ends under the cap
     \foreach \column/\floor/\post in {3/25/2.8,6/22/2.8,9/19/2.8,14/14/2.8,19/9/2.8,22/7/1.8} {
-      \fill[support] (\column+0.35,\floor) rectangle +(0.3,\post);
-      \fill[support] (\column,\floor+\post) rectangle +(1,0.2);
+      \fill[paletteWood] (\column+0.35,\floor) rectangle +(0.3,\post);
+      \fill[paletteWood] (\column,\floor+\post) rectangle +(1,0.2);
     }
     % The tunnel is 6 blocks wide past the last support, its two middle ceiling blocks crack and shed dust
     \foreach \column in {25,26} {
@@ -43,9 +43,9 @@
     \fill[paletteRubble] (25.8,8.6) circle (0.13) (26.2,8.1) circle (0.13) (25.6,7.6) circle (0.13);
     \fill[paletteLamp,opacity=0.2] (28.5,8) circle (5);
     \fill[paletteTorch,opacity=0.25] (12.5,17.5) circle (4);
-    \fill[support] (12.45,17) rectangle +(0.1,0.5);
+    \fill[paletteWood] (12.45,17) rectangle +(0.1,0.5);
     \fill[paletteTorch] (12.5,17.65) circle (0.22);
-    \fill[ink,rounded corners=0.3mm] (28.1,7) rectangle (28.9,9);
+    \fill[paletteMiner,rounded corners=0.3mm] (28.1,7) rectangle (28.9,9);
     \fill[paletteLamp] (28.75,8.7) circle (0.15);
     % Daylight fades between depth 3 and 5, below it only the torch and the lamp light, each fades over one block
     \fill[paletteDarkness,opacity=0.45] (0,24) rectangle (36,26);

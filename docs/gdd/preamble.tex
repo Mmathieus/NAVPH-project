@@ -3,7 +3,7 @@
 \usepackage[slovak]{babel}
 \usepackage[rm]{roboto}
 \usepackage[nopatch=item]{microtype}
-\usepackage[a4paper,left=18mm,right=18mm,top=17mm,bottom=19mm,headsep=5mm,headheight=14pt,footskip=7mm]{geometry}
+\usepackage[a4paper,left=18mm,right=18mm,top=17mm,bottom=19mm,footskip=7mm]{geometry}
 \usepackage[table]{xcolor}
 \usepackage{tabularx}
 \usepackage{booktabs}
@@ -37,12 +37,15 @@
 \definecolor{paletteSilver}{HTML}{E3EAF2}
 \definecolor{paletteGold}{HTML}{F7C531}
 \definecolor{paletteDiamond}{HTML}{4FE3F2}
+\definecolor{paletteRubble}{HTML}{7C7068}
+\definecolor{paletteFoundation}{HTML}{8A96A3}
 \definecolor{paletteTorch}{HTML}{FF9E3D}
 \definecolor{paletteLamp}{HTML}{FFD27A}
 \definecolor{paletteElectricLamp}{HTML}{EAF2FF}
-\definecolor{paletteRubble}{HTML}{7C7068}
-\definecolor{paletteSky}{HTML}{7CC6F2}
 \definecolor{paletteDarkness}{HTML}{101018}
+\definecolor{paletteMiner}{HTML}{3E6A9E}
+\definecolor{paletteWood}{HTML}{C8874A}
+\definecolor{paletteSky}{HTML}{7CC6F2}
 \definecolor{paletteWarning}{HTML}{E8323C}
 
 % Text
@@ -53,11 +56,10 @@
 \setlist{nosep,leftmargin=*}
 \renewcommand{\arraystretch}{1.18}
 
-% Header and page number, both 12 mm from the page edge (top - headsep, bottom - footskip)
+% Page number only, 12 mm from the bottom edge (bottom - footskip)
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\fancyhead[L]{\footnotesize\color{muted}\gddTitle\ · Game Design Document}
 \fancyfoot[C]{\footnotesize\color{muted}\thepage}
 
 % Headings
