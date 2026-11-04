@@ -1,0 +1,23 @@
+% Base colours of the game in two rows, the first one holds all blocks of chapter 6
+% The second row is centred under the first one
+% A sprite adds darker and lighter shades of its colour
+% The hex code under each swatch comes from the colour itself, so it cannot drift from it
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \left/\bottom/\group in {0/0/Horniny,50/0/Rudy a~diamant,123/0/Ostatné bloky,
+    23/-19/Svetlo a~tma,73/-19/Baník a~výbava,100/-19/Ostatné} {
+    \node[swatchgroup] at (\left,\bottom+8.6) {\group};
+  }
+  \foreach \left/\bottom/\colour/\name in
+    {0/0/Soil/Hlina,11.5/0/Sandstone/Pieskovec,23/0/Limestone/Vápenec,34.5/0/Granite/Žula,
+    50/0/Coal/Uhlie,61.5/0/Copper/Meď,73/0/Iron/Železo,84.5/0/Silver/Striebro,96/0/Gold/Zlato,107.5/0/Diamond/Diamant,
+    123/0/Rubble/Sutina,134.5/0/Foundation/Základ,
+    23/-19/Torch/Fakľa,34.5/-19/Lamp/Lampa~1~a~2,46/-19/ElectricLamp/Lampa~3,57.5/-19/Darkness/Tma,
+    73/-19/Miner/Baník,84.5/-19/Wood/Drevo,
+    100/-19/Sky/Obloha,111.5/-19/Warning/Varovanie} {
+    \extractcolorspecs{palette\colour}{\model}{\spec}
+    \convertcolorspec{\model}{\spec}{HTML}{\hex}
+    \fill[palette\colour,swatch] (\left,\bottom) rectangle +(8.8,7.4);
+    \node[swatchname] at (\left+4.4,\bottom-0.3) {\name};
+    \node[swatchcode] at (\left+4.4,\bottom-2.8) {\#\hex};
+  }
+\end{tikzpicture}

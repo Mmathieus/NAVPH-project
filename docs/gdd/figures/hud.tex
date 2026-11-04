@@ -1,0 +1,57 @@
+% HUD over the game view after contract 8, the boxes are not to scale
+% The eye stays on the miner, so the basket and carriers sit nearest to it, at the top in the middle
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[screenframe] (0,0) rectangle (85,47.8);
+  % Only the lamp lights the view
+  \fill[white] (42.5,22) circle (10);
+  \fill[miner] (42.1,20.4) rectangle +(0.8,1.6);
+  \node[wirevalue] at (42.5,16.5) {baník a~svetlo};
+  % Health at 80 and the basket at 26 of 40 fill their bars
+  \draw[wirebox] (2,39.5) rectangle (19,45.8);
+  \node[wirename,anchor=north west] at (2.3,45.6) {Zdravie};
+  \node[wirevalue,anchor=north east] at (18.7,45.6) {80};
+  \fill[wirebar] (3,40.6) rectangle (18,42);
+  \fill[wirebarfill] (3,40.6) rectangle (15,42);
+  \draw[wirebox] (23,39.5) rectangle (42,45.8);
+  \node[wirename,anchor=north west] at (23.3,45.6) {Kôš};
+  \node[wirevalue,anchor=north east] at (41.7,45.6) {26/40};
+  \fill[wirebar] (24,40.6) rectangle (41,42);
+  \fill[wirebarfill] (24,40.6) rectangle (35,42);
+  % A tile for every carrier: one waits, one walks up to the warehouse, one comes back
+  \draw[wirebox] (43,39.5) rectangle (62,45.8);
+  \node[wirename,anchor=north west] at (43.3,45.6) {Dopravcovia};
+  \foreach \left in {43.3,49.6,55.9} {
+    \fill[wirebutton] (\left,40) rectangle +(5.8,2.6);
+  }
+  \node[wirevalue,text=ink] at (46.2,41.3) {voľný};
+  \draw[ink,line width=0.4pt,-{Stealth[length=0.7mm]}] (50.8,40.5) -- (50.8,42.1);
+  \node[wirevalue,text=ink,anchor=west] at (51.2,41.3) {12~s};
+  \draw[ink,line width=0.4pt,-{Stealth[length=0.7mm]}] (57.1,42.1) -- (57.1,40.5);
+  \node[wirevalue,text=ink,anchor=west] at (57.5,41.3) {5~s};
+  \draw[wirebox] (66,42.9) rectangle (83,45.8);
+  \node[wirename,anchor=west] at (66.3,44.35) {Peniaze};
+  \node[wirevalue,anchor=east] at (82.7,44.35) {260};
+  \draw[wirebox] (66,39.5) rectangle (83,42.4);
+  \node[wirename,anchor=west] at (66.3,40.95) {Hĺbka};
+  \node[wirevalue,anchor=east] at (82.7,40.95) {82};
+  % Offered contracts with the pieces in the warehouse, the warehouse has everything for the first one
+  \draw[wirebox] (66,18.6) rectangle (83,37);
+  \node[wirename,anchor=north west] at (66.3,36.8) {Zákazky};
+  \draw[wireactive] (66.8,27.8) rectangle (82.2,34.4);
+  \draw[wirebox] (66.8,22.6) rectangle (82.2,27.2);
+  \draw[wirebox] (66.8,19.4) rectangle (82.2,22);
+  \foreach \top/\item/\have/\need in {34.1/Striebro/5/5,26.9/Zlato/4/10,21.7/Diamant/0/5} {
+    \node[wirename,anchor=north west] at (67,\top) {\item};
+    \node[wirevalue,anchor=north east] at (82,\top) {\have/\need};
+  }
+  \foreach \top/\item/\have/\need in {32.1/Železo/10/10,30.1/Žula/20/20,24.9/Striebro/5/5} {
+    \node[wirevalue,anchor=north west] at (67,\top) {\item};
+    \node[wirevalue,anchor=north east] at (82,\top) {\have/\need};
+  }
+  % Supplies with their keys, each on one line
+  \foreach \left/\name/\count/\key in {4/Fakľa/5/F,23.5/Výstuž/8/pravý klik,43/Rebrík/14/R,62.5/Lekárnička/1/Q} {
+    \draw[wirebox] (\left,2) rectangle +(18.5,3.2);
+    \node[wirevalue,text=ink,anchor=west] at (\left+0.3,3.6) {\textbf{\name}~\count};
+    \node[wirevalue,anchor=east] at (\left+18.2,3.6) {\key};
+  }
+\end{tikzpicture}

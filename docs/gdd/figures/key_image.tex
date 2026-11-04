@@ -1,0 +1,62 @@
+% Key image in the game palette, the miner took the stairs down under the buildings and digs copper at the end of a tunnel
+% A block at depth d spans y from 28-d to 29-d, the sky reaches 7 blocks above the surface
+\begin{tikzpicture}[x=2.13mm,y=2.13mm]
+  \begin{scope}
+    \clip (0,0) rectangle (36,36);
+    \fill[paletteSky] (0,29) rectangle (36,36);
+    % Spoil heap, warehouse, contract board and shop 2 blocks apart, the foundation reaches 2 blocks past both ends
+    \fill[paletteRubble] (7,29) -- (8.5,30.5) -- (10,29) -- cycle;
+    \fill[building] (12,29) rectangle +(8,5);
+    \foreach \post in {22.5,24} {\fill[building] (\post,29) rectangle +(0.5,2);}
+    \fill[building] (22,31) rectangle (25,33);
+    \fill[building] (27,29) rectangle +(6,4);
+    \fill[paletteSandstone] (0,0) rectangle (36,29);
+    % Soil is 8 blocks deep with a wavy boundary
+    \foreach \column/\soil in {0/8,1/8,2/8,3/8,4/8,5/8,6/8,7/8,8/8,9/8,10/8,11/8,12/8,13/9,14/9,15/9,16/9,17/9,18/9,19/9,
+      20/8,21/8,22/8,23/8,24/8,25/7,26/7,27/7,28/7,29/7,30/7,31/7,32/8,33/8,34/8,35/8} {
+      \fill[paletteSoil] (\column,29-\soil) rectangle +(1,\soil);
+    }
+    \fill[paletteFoundation] (5,26) rectangle (35,29);
+    % Coal near the torch and under the tunnel, copper at the face
+    \foreach \column/\depth/\colour in {10/13/Coal,11/13/Coal,11/14/Coal,14/9/Coal,15/9/Coal,15/10/Coal,
+      25/23/Coal,26/23/Coal,26/24/Coal,29/20/Copper,29/21/Copper,29/22/Copper,28/22/Copper,30/21/Copper,30/22/Copper} {
+      \fill[fill=palette\colour] (\column+0.3,28.3-\depth) circle (0.17) (\column+0.68,28.42-\depth) circle (0.17)
+        (\column+0.42,28.72-\depth) circle (0.17);
+    }
+    % Stairs 3 blocks high, each step one block lower, then a tunnel 2 blocks high
+    % Dug cells show the darker back wall
+    \begin{scope}
+      \clip (0,0) rectangle (36,29);
+      \foreach \column in {0,...,21} {\fill[black,opacity=0.4] (\column,28-\column) rectangle +(1,3);}
+      \fill[black,opacity=0.4] (22,7) rectangle (29,9);
+    \end{scope}
+    \draw[paletteDarkness,opacity=0.15,line width=0.2pt,step=1] (0,0) grid (36,29);
+    % Supports every third column in soil and every fifth in sandstone, the post ends under the cap
+    \foreach \column/\floor/\post in {3/25/2.8,6/22/2.8,9/19/2.8,14/14/2.8,19/9/2.8,22/7/1.8} {
+      \fill[paletteWood] (\column+0.35,\floor) rectangle +(0.3,\post);
+      \fill[paletteWood] (\column,\floor+\post) rectangle +(1,0.2);
+    }
+    % The tunnel is 6 blocks wide past the last support, its two middle ceiling blocks crack and shed dust
+    \foreach \column in {25,26} {
+      \draw[ink,line width=0.6pt] (\column+0.3,9) -- (\column+0.55,9.35) -- (\column+0.4,9.65) -- (\column+0.65,10);
+    }
+    \fill[paletteRubble] (25.8,8.6) circle (0.13) (26.2,8.1) circle (0.13) (25.6,7.6) circle (0.13);
+    \fill[paletteLamp,opacity=0.2] (28.5,8) circle (5);
+    \fill[paletteTorch,opacity=0.25] (12.5,17.5) circle (4);
+    \fill[paletteWood] (12.45,17) rectangle +(0.1,0.5);
+    \fill[paletteTorch] (12.5,17.65) circle (0.22);
+    \fill[paletteMiner,rounded corners=0.3mm] (28.1,7) rectangle (28.9,9);
+    \fill[paletteLamp] (28.75,8.7) circle (0.15);
+    % Daylight fades between depth 3 and 5, below it only the torch and the lamp light, each fades over one block
+    \fill[paletteDarkness,opacity=0.45] (0,24) rectangle (36,26);
+    \begin{scope}[even odd rule]
+      \clip (0,0) rectangle (36,24) (12.5,17.5) circle (5) (28.5,8) circle (6);
+      \fill[paletteDarkness,opacity=0.8] (0,0) rectangle (36,24);
+    \end{scope}
+    \begin{scope}[even odd rule]
+      \clip (12.5,17.5) circle (5) (12.5,17.5) circle (4) (28.5,8) circle (6) (28.5,8) circle (5);
+      \fill[paletteDarkness,opacity=0.45] (0,0) rectangle (36,24);
+    \end{scope}
+  \end{scope}
+  \draw[viewframe] (0,0) rectangle (36,36);
+\end{tikzpicture}

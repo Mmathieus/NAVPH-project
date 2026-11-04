@@ -1,0 +1,8 @@
+\section{Herná slučka}
+
+\begin{tcolorbox}[blank,halign=center]
+  \input{figures/game_loop}
+\end{tcolorbox}
+
+\blockgap
+Core loop beží v~bani. Baník kope a~pri varovaní volí medzi obranou a~rýchlym ziskom. Plný kôš odnesie do skladu dopravca. Keď žiadny nie je voľný, baník počká alebo vynesie kôš sám. Meta loop beží na povrchu. Hráč plní zákazky surovinami zo skladu a~za odmenu si v~obchode kúpi lepšiu výbavu, s~ktorou môže kopať hlbšie. Nakupovať a~odovzdávať zákazky však baník chodí hore sám. Čím kope hlbšie, tým je cesta dlhšia, preto si každý výstup rozmyslí. Nehoda core loop preruší a~baník sa preberie pred skladom.

@@ -1,0 +1,48 @@
+% Fall into a shaft in three steps, the tunnel ends in a shaft six blocks deep
+\begin{tikzpicture}[x=2.4mm,y=2.4mm]
+  % Before - the miner stands at the edge, the lamp does not reach the bottom
+  \begin{scope}
+    \fill[rock] (0,0) rectangle (20,10);
+    \fill[dug] (0,7) rectangle (9,9);
+    \fill[dug] (8,1) rectangle (9,7);
+    \draw[blockgrid] (0,0) grid (20,10);
+    % The support keeps the tunnel short enough for limestone and granite, the tunnel goes on to the left
+    \fill[support] (2.35,7) rectangle (2.65,8.8);
+    \fill[support] (2,8.8) rectangle (3,9);
+    \fill[miner] (7.1,7) rectangle (7.9,9);
+    \begin{scope}[even odd rule]
+      \clip (0,0) rectangle (20,10) (7.5,8) circle (5);
+      \fill[darkness] (0,0) rectangle (20,10);
+    \end{scope}
+    \draw[viewframe] (0,0) rectangle (20,10);
+    \node[schemelabel,anchor=north west] at (0.3,9.7) {pred};
+  \end{scope}
+  % Fall - the height runs from the edge to the bottom
+  \begin{scope}[shift={(0,-10.75)}]
+    \fill[rock] (0,0) rectangle (20,10);
+    \fill[dug] (0,7) rectangle (9,9);
+    \fill[dug] (8,1) rectangle (9,7);
+    \draw[blockgrid] (0,0) grid (20,10);
+    \fill[support] (2.35,7) rectangle (2.65,8.8);
+    \fill[support] (2,8.8) rectangle (3,9);
+    \fill[miner] (8.1,1) rectangle (8.9,3);
+    \draw[measure] (9.6,1) -- (9.6,7);
+    \draw[viewframe] (0,0) rectangle (20,10);
+    \node[schemelabel,anchor=west,align=left] at (10.2,4) {pád 6 blokov\\zranenie 20 bodov};
+    \node[schemelabel,anchor=north west] at (0.3,9.7) {pád};
+  \end{scope}
+  % Way out - the miner climbs a ladder built up the shaft
+  \begin{scope}[shift={(0,-21.5)}]
+    \fill[rock] (0,0) rectangle (20,10);
+    \fill[dug] (0,7) rectangle (9,9);
+    \fill[dug] (8,1) rectangle (9,7);
+    \draw[blockgrid] (0,0) grid (20,10);
+    \foreach \y in {1,...,6} {\pic at (8,\y) {ladder};}
+    \fill[support] (2.35,7) rectangle (2.65,8.8);
+    \fill[support] (2,8.8) rectangle (3,9);
+    \fill[miner] (8.1,4) rectangle (8.9,6);
+    \draw[viewframe] (0,0) rectangle (20,10);
+    \node[schemelabel,anchor=west] at (10.2,4) {rebrík};
+    \node[schemelabel,anchor=north west] at (0.3,9.7) {von};
+  \end{scope}
+\end{tikzpicture}

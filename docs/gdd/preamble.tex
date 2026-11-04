@@ -1,0 +1,168 @@
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[slovak]{babel}
+\usepackage[rm]{roboto}
+\usepackage[nopatch=item]{microtype}
+\usepackage[a4paper,left=18mm,right=18mm,top=17mm,bottom=19mm,footskip=7mm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks,bookmarksnumbered,bookmarksopen]{hyperref}
+
+% Unchanged sources give a byte-identical PDF, so git reports it only when the content changes
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+
+% Colours
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{accent}{HTML}{8B4513}
+\definecolor{tagcolor}{HTML}{1F5A96}
+\definecolor{cardbg}{HTML}{F4EFE6}
+
+% Game palette in chapter 8, ores are the most saturated and red belongs to warnings only
+\definecolor{paletteSoil}{HTML}{9A6640}
+\definecolor{paletteSandstone}{HTML}{CDA46A}
+\definecolor{paletteLimestone}{HTML}{A7A9A4}
+\definecolor{paletteGranite}{HTML}{6E6A75}
+\definecolor{paletteCoal}{HTML}{2A2A31}
+\definecolor{paletteCopper}{HTML}{2FBF71}
+\definecolor{paletteIron}{HTML}{B4532A}
+\definecolor{paletteSilver}{HTML}{E3EAF2}
+\definecolor{paletteGold}{HTML}{F7C531}
+\definecolor{paletteDiamond}{HTML}{4FE3F2}
+\definecolor{paletteRubble}{HTML}{7C7068}
+\definecolor{paletteFoundation}{HTML}{8A96A3}
+\definecolor{paletteTorch}{HTML}{FF9E3D}
+\definecolor{paletteLamp}{HTML}{FFD27A}
+\definecolor{paletteElectricLamp}{HTML}{EAF2FF}
+\definecolor{paletteDarkness}{HTML}{101018}
+\definecolor{paletteMiner}{HTML}{3E6A9E}
+\definecolor{paletteWood}{HTML}{C8874A}
+\definecolor{paletteSky}{HTML}{7CC6F2}
+\definecolor{paletteWarning}{HTML}{E8323C}
+
+% Text
+\color{ink}
+\linespread{1.04}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.5mm}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.18}
+
+% Page number only, 12 mm from the bottom edge (bottom - footskip)
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize\color{muted}\thepage}
+
+% Headings
+% The rule sits in \titleline so the heading never stays alone at the bottom of a page
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{0.6em}{}
+  [\titleline{\color{accent}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{4mm}{2mm}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\textcolor{accent}{\thesubsection}}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{2.5mm}{0.5mm}
+
+% Row of equal-height boxes, used as \begin{tcbraster}[cols=2]
+\tcbset{cols/.style={raster columns=#1,raster equal height,raster column skip=3mm,raster row skip=2mm,
+  raster before skip=1mm,raster after skip=1mm}}
+
+% Card for one game element, a table after \tcblower sits at the bottom of the card.
+% The 4 mm before and after match \blockgap.
+\newtcolorbox{card}[2][]{enhanced,colback=white,colframe=ink!20,boxrule=0.4pt,arc=1.2mm,
+  borderline west={2.2pt}{0pt}{accent},
+  colbacktitle=cardbg,coltitle=ink,fonttitle=\bfseries,titlerule=0pt,
+  left=3.5mm,right=2.5mm,top=1.5mm,bottom=1.5mm,toptitle=0.8mm,bottomtitle=0.8mm,
+  before skip=4mm,after skip=4mm,lower separated=false,space to upper,middle=1mm,title={#2},#1}
+
+% Tag for an element outside the prototype, placed in a card title
+\newcommand{\outofscope}{\hfill\tcbox[on line,colback=tagcolor,colframe=tagcolor,boxrule=0pt,arc=1mm,boxsep=0pt,
+  left=1.5mm,right=1.5mm,top=0.7mm,bottom=0.7mm,fontupper=\scriptsize\bfseries\color{white}]{MIMO PROTOTYPU}}
+
+% Field label inside a card.
+% A field below a paragraph starts 1.5 mm lower, the same gap as between paragraphs outside a box.
+% The first field in a box has nothing above it -> \prevdepth is -1000pt and no gap is added.
+\newcommand{\field}[1]{\ifvmode\ifdim\prevdepth>-1000pt\vspace{\dimexpr 1.5mm-\parskip\relax}\fi\fi
+  \textbf{\textcolor{accent}{#1}}}
+
+% Table header cell
+\newcommand{\colhead}[1]{\textbf{#1}}
+
+% Gap between blocks of text, tables and figures, \parskip is zero inside a box -> 4 mm in both places
+\newcommand{\blockgap}{\vspace{\dimexpr 4mm-\parskip\relax}}
+
+% Short figure caption without a number
+\newcommand{\figurecaption}[1]{\par\vspace{1mm}{\centering\footnotesize\color{muted}#1\par}}
+
+% Mine schemes, one grid cell is one block
+\tikzset{
+  rock/.style={fill=accent!22},
+  dug/.style={fill=white},
+  diggable/.style={fill=accent!60},
+  blockgrid/.style={draw=accent!45,line width=0.2pt,step=1},
+  miner/.style={fill=ink,rounded corners=0.3mm},
+  reach/.style={draw=ink,dashed,line width=0.5pt},
+  cursor/.style={draw=ink,line width=0.9pt},
+  viewframe/.style={draw=ink,line width=0.6pt},
+  support/.style={fill=accent!70!black},
+  crack/.style={draw=ink,line width=0.5pt},
+  dust/.style={fill=muted},
+  rubble/.style={fill=muted!45},
+  dusk/.style={fill=ink,fill opacity=0.3},
+  darkness/.style={fill=ink,fill opacity=0.6},
+  measure/.style={draw=ink,line width=0.4pt,<->},
+  schemelabel/.style={fill=white,rounded corners=0.4mm,inner sep=0.5mm,font=\scriptsize,text=ink},
+  % World layers from the surface down, a building with its foundation and the depth range of an ore
+  soil/.style={fill=accent!45},
+  sandstone/.style={fill=accent!22},
+  limestone/.style={fill=muted!22},
+  granite/.style={fill=muted!55},
+  % Buildings touch each other, the white outline keeps them apart
+  building/.style={fill=ink!75,draw=white,line width=0.3pt},
+  foundation/.style={fill=ink!40},
+  orerange/.style={fill=ink!70},
+  % Ladder on a block, two rails and two rungs
+  ladder/.pic={\draw[ink!80,line width=0.5pt] (0.22,0) -- (0.22,1) (0.78,0) -- (0.78,1) (0.22,0.3) -- (0.78,0.3) (0.22,0.8) -- (0.78,0.8);},
+  % Ore block, dots on rock
+  ore/.pic={\fill[rock] (0,0) rectangle (1,1);
+    \fill[ink!70] (0.3,0.3) circle (0.13) (0.68,0.42) circle (0.13) (0.42,0.72) circle (0.13);}}
+
+% Flow diagrams of loops and screens, a node per step or screen and arrows for what passes between them
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  flowframe/.style={draw=ink!25,line width=0.5pt,rounded corners=1.2mm},
+  framelabel/.style={anchor=north west,font=\scriptsize,text=ink,inner sep=0.5mm},
+  % Flush center never hyphenates the short texts in a node
+  flownode/.style={draw=ink!30,fill=white,rounded corners=1mm,line width=0.4pt,text width=21mm,align=flush center,
+    font=\scriptsize\color{muted},inner sep=1.2mm,minimum height=11mm},
+  flowarrow/.style={draw=accent,line width=0.8pt,-{Stealth[length=1.8mm]}},
+  flowtwoway/.style={flowarrow,{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}},
+  flowlabel/.style={font=\scriptsize,text=ink,inner sep=0.8mm}}
+
+% Name on top of a flow node, its description follows
+\newcommand{\flowname}[1]{{\footnotesize\bfseries\color{ink}#1}\par}
+
+% Wireframes of the screens and the HUD, a 16:9 frame with a box for each element
+\tikzset{
+  screenframe/.style={draw=ink!40,fill=ink!12,line width=0.5pt,rounded corners=0.8mm},
+  wirebox/.style={draw=ink!30,fill=white,line width=0.4pt,rounded corners=0.6mm},
+  wireactive/.style={wirebox,draw=accent,line width=0.8pt},
+  wirebutton/.style={fill=ink!10,rounded corners=0.5mm},
+  wirebar/.style={fill=ink!15},
+  wirebarfill/.style={fill=accent!70},
+  wirename/.style={font=\fontsize{5}{6}\selectfont\bfseries,text=ink,inner sep=0.4mm},
+  wirevalue/.style={font=\fontsize{5}{6}\selectfont,text=muted,inner sep=0.4mm}}
+
+% Palette swatches, a group name above and the colour name with its hex code under each swatch
+\tikzset{
+  swatch/.style={draw=ink!25,line width=0.3pt,rounded corners=0.5mm},
+  swatchgroup/.style={font=\scriptsize\bfseries,text=ink,inner sep=0.4mm,anchor=base west},
+  swatchname/.style={font=\fontsize{6}{7}\selectfont,text=ink,inner sep=0.4mm,anchor=north},
+  swatchcode/.style={font=\fontsize{5}{6}\selectfont,text=muted,inner sep=0.4mm,anchor=north}}

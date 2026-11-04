@@ -1,0 +1,171 @@
+\section{Meta hra}
+
+\subsection{Zákazky}
+
+\begin{tcbraster}[cols=5]
+  \begin{tcolorbox}[blank,raster multicolumn=2]
+    Pri sklade stojí tabuľa zákaziek. Hráč na nej vidí tri zákazky a~sám si vyberie, ktorú splní. Zákazka chce jednu až tri suroviny. Keď ich má hráč v~sklade dosť, odovzdá zákazku pri tabuli a~dostane odmenu: súčet kusov krát hodnota suroviny. Odovzdanú zákazku nahradí ďalšia v~poradí podľa hĺbky surovín. Keď hráč odovzdá všetky zákazky, vyhrá a~hra ukáže obrazovku so štatistikami. Zákazky nemajú lehotu a~sú jediný príjem peňazí. Sklad nemá limit a~nič nevykupuje.
+  \end{tcolorbox}
+  %
+  \begin{tcolorbox}[blank,raster multicolumn=3]
+    {\small
+    \begin{tabularx}{\linewidth}{@{}r l X r@{}}
+      \toprule
+      \colhead{\#} & \colhead{Hlavná položka} & \colhead{Ďalšie položky} & \colhead{Odmena} \\
+      \midrule
+      1  & 10~uhlia           &                           & 30 \\
+      2  & 10~medenej rudy    & 30~pieskovca              & 80 \\
+      3  & 10~medenej rudy    & 30~vápenca                & 110 \\
+      4  & 10~železnej rudy   & 30~vápenca                & 140 \\
+      5  & 15~železnej rudy   & 20~pieskovca              & 140 \\
+      6  & 8~striebornej rudy & 30~vápenca                & 180 \\
+      7  & 8~striebornej rudy & 30~žuly                   & 240 \\
+      8  & 8~zlatej rudy      & 20~žuly                   & 320 \\
+      9  & 5~striebornej rudy & 10~železnej rudy, 20~žuly & 235 \\
+      10 & 10~zlatej rudy     & 5~striebornej rudy        & 375 \\
+      11 & 5~diamantov        &                           & 400 \\
+      \bottomrule
+    \end{tabularx}}
+  \end{tcolorbox}
+\end{tcbraster}
+
+\subsection{Vylepšenia a~dopravcovia}
+
+Hráč kupuje vylepšenia v~obchode a~platia natrvalo. Prvý stupeň má od začiatku. Obchod ukazuje všetky stupne hneď, vyšší je zamknutý, kým hráč nekúpi nižší.
+
+\begin{tcbraster}[cols=3,raster before skip=4mm]
+  \begin{card}{Krompáč}
+    Každý stupeň skráti čas na bod tvrdosti na polovicu.\par
+    \tcblower
+    {\small
+    \begin{tabularx}{\linewidth}{@{}l r >{\raggedleft\arraybackslash}X@{}}
+      \toprule
+      \colhead{Stupeň} & \colhead{Cena} & \colhead{Čas} \\
+      \midrule
+      1 &     & 0,25~s \\
+      2 & 50  & 0,12~s \\
+      3 & 150 & 0,06~s \\
+      4 & 300 & 0,03~s \\
+      \bottomrule
+    \end{tabularx}}
+  \end{card}
+  %
+  \begin{card}{Lampa}
+    Lepšia lampa zväčší okolo baníka kruh svetla. Stupeň~3 je elektrická lampa so stálym bielym svetlom.\par
+    \tcblower
+    {\small
+    \begin{tabularx}{\linewidth}{@{}l r >{\raggedleft\arraybackslash}X@{}}
+      \toprule
+      \colhead{Stupeň} & \colhead{Cena} & \colhead{Polomer} \\
+      \midrule
+      1 &     & 5~blokov \\
+      2 & 80  & 7~blokov \\
+      3 & 200 & 9~blokov \\
+      \bottomrule
+    \end{tabularx}}
+  \end{card}
+  %
+  \begin{card}{Kôš}
+    Baník aj všetci dopravcovia nosia rovnaký kôš. Vylepšenie zväčší všetky koše naraz.\par
+    \tcblower
+    {\small
+    \begin{tabularx}{\linewidth}{@{}l r >{\raggedleft\arraybackslash}X@{}}
+      \toprule
+      \colhead{Stupeň} & \colhead{Cena} & \colhead{Kapacita} \\
+      \midrule
+      1 &     & 20~kusov \\
+      2 & 50  & 30~kusov \\
+      3 & 120 & 40~kusov \\
+      \bottomrule
+    \end{tabularx}}
+  \end{card}
+\end{tcbraster}
+
+\begin{card}{Dopravcovia}
+  \begin{tcbraster}[cols=5,raster before skip=0mm,raster after skip=0mm]
+    \begin{tcolorbox}[blank,raster multicolumn=3]
+      \field{Nákup}\quad Dopravcovia sú ľudia, ktorí za baníka nosia koše do skladu. Hráč ich kupuje v~obchode po jednom a~každý ďalší je drahší. Horný počet nemajú a~za cestu sa neplatí.\par
+      \field{Cesta}\quad Keď sa kôš naplní, voľný dopravca ho hneď vymení za prázdny. Plný odnesie do skladu a~vráti sa k~baníkovi. Príde však iba vtedy, keď zo skladu k~baníkovi vedie cesta, po ktorej by baník vedel prejsť tam aj späť: chôdzou, po schodoch aj po rebríkoch. Do jamy bez rebríka ani za zával teda nepríde. Dĺžku cesty určí najkratšia trasa k~baníkovi v~čase odchodu. Dopravca ju prejde tam aj späť a~v~sklade sa krátko zastaví. Čas cesty sa potom nemení, ani keď sa baník presunie alebo zával cestu zasype.\par
+    \end{tcolorbox}
+    %
+    \begin{tcolorbox}[blank,raster multicolumn=2,valign=center]
+      {\small
+      \begin{tabularx}{\linewidth}{@{}X r@{}}
+        \toprule
+        \colhead{Parameter} & \colhead{Hodnota} \\
+        \midrule
+        Cena prvého                  & 20 \\
+        Cena každého ďalšieho        & 2~× predošlý \\
+        Čas na blok trasy            & 0,8~s \\
+        Čas na blok rebríka          & 1,6~s \\
+        Zastávka v~sklade            & 5~s \\
+        Cesta 30~blokov po schodoch  & 53~s \\
+        Cesta 30~blokov po rebríku   & 101~s \\
+        \bottomrule
+      \end{tabularx}}
+    \end{tcolorbox}
+  \end{tcbraster}
+\end{card}
+
+\begin{tcbraster}[cols=2]
+  \begin{card}{Kladka\outofscope}
+    Kladka nad šachtou s~rebríkom by koše vyťahovala na lane rýchlejšie, ako po rebríku lezie dopravca.
+  \end{card}
+  %
+  \begin{card}{Koľajnice\outofscope}
+    Vozík na koľajniciach by koše vozil rýchlejšie ako dopravca, ale iba po rovnej chodbe, ktorú by preň hráč vykopal.
+  \end{card}
+\end{tcbraster}
+
+\subsection{Achievementy a~rekordy}
+
+\begin{card}{Achievementy a~rekordy\outofscope}
+  Hra by odmeňovala míľniky, napríklad prvý diamant a~medzi hrami by si ich pamätala spolu s~rekordmi, napríklad najrýchlejším prejdením.
+\end{card}
+
+\subsection{Postup hrou}
+
+Hráč môže hneď kopať do akejkoľvek hĺbky. Zákazky ho však vedú nadol postupne a~z~ich odmien si kúpi výbavu, ktorú hlbšie potrebuje. Obrázok ukazuje bežný postup: v~ktorej vrstve hráč plní ktoré zákazky a~čo si kúpi.
+
+\blockgap
+{\centering
+\input{figures/depth_progress}
+\par}
+
+\blockgap
+{\centering\small
+\begin{tabularx}{0.5\linewidth}{@{}X r@{}}
+  \toprule
+  \colhead{Parameter} & \colhead{Hodnota} \\
+  \midrule
+  Peniaze a~dopravcovia na začiatku & 0 \\
+  Zásoby na začiatku                & 10~výstuží, 5~fakieľ \\
+  \bottomrule
+\end{tabularx}\par}
+
+\subsection{Zdravie a~prehra}
+
+\field{Zdravie}\quad Zával a~pád uberajú baníkovi zdravie, samo sa nedopĺňa. Hráč ho doplní ošetrením v~obchode. Keď mu peniaze nestačia, ošetrenie doplní iba časť. Lekárnička z~inventára doplní zdravie aj v~bani. Za bod je však drahšia a~pri plnom zdraví sa nedá použiť.
+
+\field{Nehoda}\quad Keď zdravie klesne na nulu, nastane nehoda. Baník sa preberie pred skladom a~zaplatí záchranu, ktorá je tým drahšia, čím hlbšie bol. Stratí obsah koša pri sebe, koše u~dopravcov dôjdu do skladu. Vylepšenia ani dopravcov nestratí. Keď hráč na záchranu nemá, zaplatí všetko, čo má, a~zvyšok pokryje bezplatná záchrana. Tých je za hru iba pár. Záchranu môže hráč privolať aj z~pauzy, keď uviazne v~jame alebo za závalom. Následky sú rovnaké ako pri nehode.
+
+\field{Prehra}\quad Keď hráč nemá na záchranu a~neostala mu ani bezplatná, baník zomrie a~hra skončí prehrou. Prehrou skončí aj nehoda alebo zával, po ktorom vo svete, v~sklade a~vo všetkých košoch spolu ostane menej diamantov, ako chce zákazka~11. Obrazovka prehry uvedie dôvod.
+
+\blockgap
+{\centering\small
+\begin{tabularx}{0.5\linewidth}{@{}X r@{}}
+  \toprule
+  \colhead{Parameter} & \colhead{Hodnota} \\
+  \midrule
+  Plné zdravie        & 100~bodov \\
+  Cena záchrany       & 50 + 2~za blok hĺbky \\
+  Bezplatné záchrany  & 3 \\
+  Zdravie po záchrane & aspoň 50~bodov \\
+  Cena ošetrenia      & 1 za bod zdravia \\
+  Lekárnička doplní   & 50~bodov \\
+  Cena lekárničky     & 75 \\
+  Limit lekárničky    & 1~kus \\
+  \bottomrule
+\end{tabularx}\par}
+
+\clearpage

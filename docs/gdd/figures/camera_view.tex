@@ -1,0 +1,35 @@
+% Whole camera view to scale, the miner came down the stairs and digs a tunnel to the right
+% The view is 22.5 blocks high and centred on the miner, a quarter of a block shows at the top and bottom
+\begin{tikzpicture}[x=2.08mm,y=2.08mm]
+  \begin{scope}
+    \clip (0,-0.25) rectangle (40,22.25);
+    \begin{scope}
+      \clip (0,-0.25) rectangle (40,20);
+      \fill[rock] (0,-0.25) rectangle (40,20);
+      % Stairs from the surface 3 blocks high, each step one block lower
+      \foreach \column in {5,...,13} {\fill[dug] (\column,24-\column) rectangle +(1,3);}
+      \fill[dug] (14,10) rectangle (21,12);
+      % Diggable blocks are in reach and open towards the miner, the blocks under and above a support are not
+      \fill[diggable] (18,9) rectangle (20,10);
+      \fill[diggable] (18,12) rectangle (20,13);
+      \fill[diggable] (21,10) rectangle (22,12);
+      \draw[blockgrid] (0,-1) grid (40,20);
+    \end{scope}
+    % Soil holds 1 column from a support, so the stairs and the tunnel have a support every third column
+    % The post ends under the cap, 3 blocks high on the stairs and 2 in the tunnel
+    \foreach \column/\floor/\post in {8/16/2.8,11/13/2.8,14/10/1.8,17/10/1.8,20/10/1.8} {
+      \fill[support] (\column+0.35,\floor) rectangle +(0.3,\post);
+      \fill[support] (\column,\floor+\post) rectangle +(1,0.2);
+    }
+    \fill[miner] (19.1,10) rectangle (19.9,12);
+    \draw[reach] (19.5,11) circle (3);
+    \draw[cursor] (21,11) rectangle (22,12);
+    % Daylight fades below the surface, deeper only the lamp lights
+    \begin{scope}[even odd rule]
+      \clip (0,-0.25) rectangle (40,22.25) (19.5,11) circle (5);
+      \fill[dusk] (0,15) rectangle (40,17);
+      \fill[darkness] (0,-0.25) rectangle (40,15);
+    \end{scope}
+  \end{scope}
+  \draw[viewframe] (0,-0.25) rectangle (40,22.25);
+\end{tikzpicture}

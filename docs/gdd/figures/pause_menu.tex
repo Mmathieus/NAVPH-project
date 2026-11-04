@@ -1,0 +1,19 @@
+% Pause over the dimmed game at the same moment as the HUD, depth 82 makes the rescue cost 214
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[screenframe,fill=ink!30] (0,0) rectangle (55.5,31.2);
+  \draw[wirebox] (5,1.6) rectangle (50.5,29.6);
+  \node[wirename,anchor=north west] at (6,29.2) {Pauza};
+  % The rescue button says what happens before the player presses it
+  \foreach \top/\label in {25.8/Pokračovať,21.4/Záchrana za 214,17/Nastavenia,12.6/Do menu} {
+    \fill[wirebutton] (6.6,\top-3) rectangle (22.6,\top);
+    \node[wirevalue,text=ink] at (14.6,\top-1.5) {\label};
+  }
+  \node[wirevalue,anchor=south west] at (6.4,2.2) {bezplatné záchrany: 3};
+  \node[wirename,anchor=north west] at (26.4,26.4) {Ovládanie};
+  \foreach \row/\key/\action in
+    {0/{A, D}/Pohyb,1/{W, S}/Lezenie,2/ľavý klik/Kopanie,3/pravý klik/Výstuž,4/F/Fakľa,
+    5/R/Rebrík,6/Q/Lekárnička,7/E/Interakcia,8/1/Odvoz,9/Esc/Pauza} {
+    \node[wirevalue,text=ink,anchor=west] at (26.4,22.6-2.05*\row) {\key};
+    \node[wirevalue,anchor=west] at (36,22.6-2.05*\row) {\action};
+  }
+\end{tikzpicture}

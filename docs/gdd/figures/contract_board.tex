@@ -1,0 +1,26 @@
+% Contract board at the same game moment as the HUD, contracts 9 to 11 with 3, 2 and 1 items
+% A row is equally high for any number of items, the warehouse has everything for the first contract
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[screenframe] (0,0) rectangle (55.5,31.2);
+  \node[wirename,anchor=north west] at (1.4,30.8) {Tabuľa zákaziek};
+  \node[wirevalue,anchor=north east] at (54.1,30.8) {splnené 8/11};
+  \foreach \top/\reward in {27/235,18.2/375,9.4/400} {
+    \draw[wirebox] (1.6,\top-7.6) rectangle (53.9,\top);
+    \node[wirevalue,anchor=north west] at (33.1,\top-1.4) {odmena};
+    \node[wirename,anchor=north west] at (33.1,\top-3.8) {\reward};
+    \fill[wirebutton] (42.1,\top-5.5) rectangle (53.3,\top-2.1);
+    \node[wirevalue,text=ink!40] at (47.7,\top-3.8) {Odovzdať};
+  }
+  % Items with pieces in the warehouse and pieces needed, the main item comes first and names the contract
+  \foreach \top/\item/\have/\need in {27/Striebro/5/5,18.2/Zlato/4/10,9.4/Diamant/0/5} {
+    \node[wirename,anchor=north west] at (2,\top-1.4) {\item};
+    \node[wirevalue,anchor=north west] at (2,\top-3.8) {\have/\need};
+  }
+  \foreach \top/\column/\item/\have/\need in {27/1/Železo/10/10,27/2/Žula/20/20,18.2/1/Striebro/5/5} {
+    \node[wirevalue,text=ink,anchor=north west] at (2+10.2*\column,\top-1.4) {\item};
+    \node[wirevalue,anchor=north west] at (2+10.2*\column,\top-3.8) {\have/\need};
+  }
+  \draw[wireactive,fill=none] (1.6,19.4) rectangle (53.9,27);
+  \fill[wirebutton,fill=accent] (42.1,21.5) rectangle (53.3,24.9);
+  \node[wirename,text=white] at (47.7,23.2) {Odovzdať};
+\end{tikzpicture}

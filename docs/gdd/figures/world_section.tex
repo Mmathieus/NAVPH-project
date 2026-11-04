@@ -1,0 +1,37 @@
+% Whole world to scale, buildings on their foundations, wavy layers with their depths and the depth range of every ore
+\begin{tikzpicture}[x=0.5mm,y=0.5mm]
+  % Every layer covers the one above from its wavy upper boundary down.
+  % The waves are 3 blocks at most and vanish at the left edge, so the depth axis stays exact.
+  % Under the camera frame the soil ends close to 8 blocks deep as in the camera view.
+  \fill[soil] (0,-100) rectangle (128,0);
+  \fill[sandstone] plot[domain=0:128,samples=129] (\x,{-8-2*sin(7*\x)-sin(10*\x)}) -- (128,-100) -- (0,-100) -- cycle;
+  \fill[limestone] plot[domain=0:128,samples=129] (\x,{-35-2*sin(5*\x)+sin(13*\x)}) -- (128,-100) -- (0,-100) -- cycle;
+  \fill[granite] plot[domain=0:128,samples=129] (\x,{-65+2*sin(6*\x)-sin(11*\x)}) -- (128,-100) -- (0,-100) -- cycle;
+  % Spoil heap, buildings and their foundation as in the camera view above, which the dashed frame marks
+  \fill[foundation] (49,-3) rectangle (79,0);
+  \draw[viewframe] (0,-100) rectangle (128,0);
+  \fill[rubble] (51,0) -- (52.5,1.5) -- (54,0) -- cycle;
+  \fill[building] (56,0) rectangle +(8,5);
+  \foreach \post in {66.5,68} {\fill[building] (\post,0) rectangle +(0.5,2);}
+  \fill[building] (66,2) rectangle (69,4);
+  \fill[building] (71,0) rectangle +(6,4);
+  \draw[viewframe,dashed] (44,-11.25) rectangle (84,11.25);
+  \node[schemelabel,anchor=south] at (64,11.25) {záber kamery};
+  % Depth axis at the layer boundaries
+  \foreach \depth in {0,8,35,65,100} {
+    \draw[ink,line width=0.4pt] (-1.5,-\depth) -- (0,-\depth);
+    \node[font=\scriptsize,text=ink,anchor=east] at (-1.8,-\depth) {\depth};
+  }
+  \node[schemelabel,anchor=west] at (2,-4) {hlina};
+  \node[schemelabel,anchor=west] at (2,-21.5) {pieskovec};
+  \node[schemelabel,anchor=west] at (2,-50) {vápenec};
+  \node[schemelabel,anchor=west] at (2,-82.5) {žula};
+  % Ore ranges right of the world, every label stands above its bar in the same column
+  \foreach \column/\shallow/\deep/\ore in {
+    0/8/35/uhlie,1/20/50/medená ruda,2/35/65/železná ruda,3/50/80/strieborná ruda,4/65/95/zlatá ruda,5/95/100/diamant} {
+    \fill[orerange] (131+7*\column,-\shallow) rectangle +(2,\shallow-\deep);
+    \node[font=\scriptsize,text=ink,rotate=90,anchor=west,inner sep=0.6mm] at (132+7*\column,-\shallow) {\ore};
+  }
+  \draw[measure] (0,-104) -- (128,-104);
+  \node[schemelabel] at (64,-104) {128 blokov};
+\end{tikzpicture}
