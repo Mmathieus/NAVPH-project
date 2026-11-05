@@ -1,4 +1,24 @@
 % Mine section with every hazard and what triggers it, the miner lights a long tunnel with a shaft in its floor
+% Mask of the darkness, the darkness shows where the mask is opaque
+% Its first rectangle sets its size and lies centred on the origin, a light past it would shift the whole mask
+\begin{tikzfadingfrompicture}[name=hazardlight,x=2.35mm,y=2.35mm]
+  \begin{scope}[shift={(-18,-7.5)}]
+    \fill[transparent!0,use as bounding box] (0,0) rectangle (36,15);
+    % In the lamp circle rock lights only next to a dug cell and dims over the next 2 blocks
+    \clip (20.5,9.5) circle (5.5);
+    \foreach \reach/\light in {3/50,1/100} {
+      % Every cell within reach blocks of the stairs, the tunnel or the shaft, counted along the grid
+      \foreach \side in {0,...,\reach} {
+        \foreach \column in {1,...,12} {
+          \fill[transparent!\light] (\column-\side,20-\column-\reach+\side) rectangle (\column+1+\side,23-\column+\reach-\side);
+        }
+        \foreach \left/\bottom/\right/\top in {13/8/33/10,27/1/29/8} {
+          \fill[transparent!\light] (\left-\side,\bottom-\reach+\side) rectangle (\right+\side,\top+\reach-\side);
+        }
+      }
+    }
+  \end{scope}
+\end{tikzfadingfrompicture}
 \begin{tikzpicture}[x=2.35mm,y=2.35mm]
   \begin{scope}
     \clip (0,0) rectangle (36,20);
@@ -20,7 +40,8 @@
     \fill[miner] (20.1,8) rectangle (20.9,10);
     % Daylight fades below the surface, deeper only the lamp lights
     \fill[dusk] (0,15) rectangle (36,17);
-    \fill[darkness,even odd rule] (0,0) rectangle (36,15) (20.5,9.5) circle (5.5);
+    % The fading sits at the origin, the shift moves it to the centre of the dark area
+    \fill[darkness,path fading=hazardlight,fit fading=false,fading transform={shift={(18,7.5)}}] (0,0) rectangle (36,15);
   \end{scope}
   \draw[viewframe] (0,0) rectangle (36,20);
   \draw[measure] (28,1) -- (28,8);

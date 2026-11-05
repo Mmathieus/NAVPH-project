@@ -1,5 +1,28 @@
 % Key image in the game palette, the miner took the stairs down under the buildings and digs copper at the end of a tunnel
 % A block at depth d spans y from 28-d to 29-d, the sky reaches 7 blocks above the surface
+% Mask of the darkness, the darkness shows where the mask is opaque
+% Its first rectangle sets its size and lies centred on the origin, a light past it would shift the whole mask
+\begin{tikzfadingfrompicture}[name=keylight,x=2.13mm,y=2.13mm]
+  \begin{scope}[shift={(-18,-12)}]
+    \fill[transparent!0,use as bounding box] (0,0) rectangle (36,24);
+    % Rock lights only next to a dug cell and dims over the next 2 blocks, so does the ring where a light fades
+    \foreach \reach/\light/\falloff in {3/44/1,1/100/0} {
+      % The torch and the lamp with their radius
+      \foreach \x/\y/\radius in {12.5/17.5/4,28.5/8/5} {
+        \begin{scope}
+          \clip (\x,\y) circle [radius=\radius+\falloff];
+          % Every cell within reach blocks of the stairs or the tunnel, counted along the grid
+          \foreach \side in {0,...,\reach} {
+            \foreach \column in {0,...,21} {
+              \fill[transparent!\light] (\column-\side,28-\column-\reach+\side) rectangle (\column+1+\side,31-\column+\reach-\side);
+            }
+            \fill[transparent!\light] (22-\side,7-\reach+\side) rectangle (29+\side,9+\reach-\side);
+          }
+        \end{scope}
+      }
+    }
+  \end{scope}
+\end{tikzfadingfrompicture}
 \begin{tikzpicture}[x=2.13mm,y=2.13mm]
   \begin{scope}
     \clip (0,0) rectangle (36,36);
@@ -49,14 +72,8 @@
     \fill[paletteLamp] (28.75,8.7) circle (0.15);
     % Daylight fades between depth 3 and 5, below it only the torch and the lamp light, each fades over one block
     \fill[paletteDarkness,opacity=0.45] (0,24) rectangle (36,26);
-    \begin{scope}[even odd rule]
-      \clip (0,0) rectangle (36,24) (12.5,17.5) circle (5) (28.5,8) circle (6);
-      \fill[paletteDarkness,opacity=0.8] (0,0) rectangle (36,24);
-    \end{scope}
-    \begin{scope}[even odd rule]
-      \clip (12.5,17.5) circle (5) (12.5,17.5) circle (4) (28.5,8) circle (6) (28.5,8) circle (5);
-      \fill[paletteDarkness,opacity=0.45] (0,0) rectangle (36,24);
-    \end{scope}
+    % The fading sits at the origin, the shift moves it to the centre of the dark area
+    \fill[paletteDarkness,opacity=0.8,path fading=keylight,fit fading=false,fading transform={shift={(18,12)}}] (0,0) rectangle (36,24);
   \end{scope}
   \draw[viewframe] (0,0) rectangle (36,36);
 \end{tikzpicture}
