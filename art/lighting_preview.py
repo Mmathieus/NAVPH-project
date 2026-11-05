@@ -12,6 +12,7 @@ from PIL import Image
 
 import blocks
 import palette
+import sprites
 
 SCALE = 3
 COLUMNS, ROWS = 30, 14
@@ -139,7 +140,7 @@ def cell_image(x, y, frame, rocks, darkness, edges, variant):
 
 def markers(image):
     """Torch and miner as plain shapes in their palette colours."""
-    size = blocks.SIZE
+    size = sprites.SIZE
     torch_x, torch_y = TORCH_CELL[0] * size + 7, TORCH_CELL[1] * size + 4
     image.paste(palette.hex_to_rgb(palette.WOOD), (torch_x, torch_y + 4, torch_x + 2, torch_y + 11))
     image.paste(palette.hex_to_rgb(palette.TORCH), (torch_x - 1, torch_y, torch_x + 3, torch_y + 4))
@@ -149,7 +150,7 @@ def markers(image):
 
 
 def scene(frame, rocks, darkness, edges, variant):
-    size = blocks.SIZE
+    size = sprites.SIZE
     image = Image.new("RGBA", (COLUMNS * size, ROWS * size))
     for y in range(ROWS):
         for x in range(COLUMNS):
@@ -162,11 +163,11 @@ if __name__ == "__main__":
     built = (blocks.build(), blocks.build_darkness(), blocks.build_edges())
     source = random.Random(4)
     cell_variants = {(x, y): source.randrange(blocks.VARIANTS) for x in range(COLUMNS) for y in range(ROWS)}
-    blocks.PREVIEWS.mkdir(parents=True, exist_ok=True)
-    scene(0, *built, cell_variants).save(blocks.PREVIEWS / "lighting.png")
+    sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)
+    scene(0, *built, cell_variants).save(sprites.PREVIEWS / "lighting.png")
     frames = [scene(frame, *built, cell_variants).quantize(255) for frame in range(10)]
     frames[0].save(
-        blocks.PREVIEWS / "lighting_flicker.gif",
+        sprites.PREVIEWS / "lighting_flicker.gif",
         save_all=True,
         append_images=frames[1:],
         duration=110,

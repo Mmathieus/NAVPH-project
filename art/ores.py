@@ -10,8 +10,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 import blocks
 import palette
+import sprites
 
-SIZE = blocks.SIZE
+SIZE = sprites.SIZE
 
 # Grain shapes, digits are tones of the ore ramp from 0 darkest to 4 lightest
 # o is the outline, a dot stays transparent, every pixel keeps the colour of its ore
@@ -192,7 +193,7 @@ def build():
 def save(ores):
     blocks.SPRITES.mkdir(parents=True, exist_ok=True)
     for name, overlays in ores.items():
-        blocks.save_sprite(blocks.sheet(overlays), blocks.SPRITES / f"{name}.png")
+        sprites.save_sprite(sprites.sheet(overlays), blocks.SPRITES / f"{name}.png")
 
 
 def dimmed(tile, level, dark):
@@ -267,8 +268,8 @@ def preview(ores, rocks):
     result = Image.new("RGB", (max(image.width, scene.width), image.height + scene.height + 16), background)
     result.paste(image, (0, 0))
     result.paste(scene, (0, image.height + 16))
-    blocks.PREVIEWS.mkdir(parents=True, exist_ok=True)
-    result.save(blocks.PREVIEWS / "ores.png")
+    sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)
+    result.save(sprites.PREVIEWS / "ores.png")
 
 
 if __name__ == "__main__":

@@ -7,17 +7,15 @@ Edge overlays have 16 frames, one for each combination of sides.
 The preview goes to art/previews/blocks.png.
 """
 import random
-from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 import palette
+import sprites
 
-SIZE = 16
+SIZE = sprites.SIZE
 VARIANTS = 3
-REPOSITORY = Path(__file__).resolve().parent.parent
-SPRITES = REPOSITORY / "MeineMine" / "Assets" / "Sprites" / "Blocks"
-PREVIEWS = REPOSITORY / "art" / "previews"
+SPRITES = sprites.SPRITES / "Blocks"
 
 # Tone indices into a ramp from palette.ramp, 2 is the base colour
 DARKEST, DARK, BASE, LIGHT, LIGHTEST = range(5)
@@ -190,23 +188,6 @@ def render(tones, colors):
     return image
 
 
-def sheet(tiles):
-    image = Image.new("RGBA", (SIZE * len(tiles), SIZE))
-    for index, tile in enumerate(tiles):
-        image.paste(tile, (index * SIZE, 0))
-    return image
-
-
-def save_sprite(image, path):
-    """Writes the sprite only when its pixels changed."""
-    if path.exists():
-        with Image.open(path) as saved:
-            # Another computer compresses the same pixels into other PNG bytes -> git would show an unchanged sprite as changed
-            if saved.size == image.size and saved.convert("RGBA").tobytes() == image.tobytes():
-                return
-    image.save(path)
-
-
 def build():
     """Renders every rock and its back wall, returns {name: (tiles, back walls)}."""
     random_source = random.Random(16)
@@ -291,11 +272,11 @@ def build_edges():
 def save(rocks):
     SPRITES.mkdir(parents=True, exist_ok=True)
     for name, (tiles, walls) in rocks.items():
-        save_sprite(sheet(tiles), SPRITES / f"{name}.png")
-        save_sprite(sheet(walls), SPRITES / f"{name}BackWall.png")
-    save_sprite(sheet(build_darkness()), SPRITES / "Darkness.png")
+        sprites.save_sprite(sprites.sheet(tiles), SPRITES / f"{name}.png")
+        sprites.save_sprite(sprites.sheet(walls), SPRITES / f"{name}BackWall.png")
+    sprites.save_sprite(sprites.sheet(build_darkness()), SPRITES / "Darkness.png")
     for name, frames in build_edges().items():
-        save_sprite(sheet(frames), SPRITES / f"{name}.png")
+        sprites.save_sprite(sprites.sheet(frames), SPRITES / f"{name}.png")
 
 
 def preview(rocks):
@@ -358,8 +339,8 @@ def preview(rocks):
     result = Image.new("RGB", (max(catalog.width, world.width), catalog.height + world.height + 16), background)
     result.paste(catalog, (0, 0))
     result.paste(world, (0, catalog.height + 16))
-    PREVIEWS.mkdir(parents=True, exist_ok=True)
-    result.save(PREVIEWS / "blocks.png")
+    sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)
+    result.save(sprites.PREVIEWS / "blocks.png")
 
 
 if __name__ == "__main__":
