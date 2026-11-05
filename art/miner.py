@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 import blocks
 import palette
 import sprites
-from blocks import BASE, DARK, DARKEST, LIGHT, LIGHTEST
+from palette import BASE, DARK, DARKEST, LIGHT, LIGHTEST
 
 SIZE = sprites.SIZE
 CELL = 48

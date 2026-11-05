@@ -2,23 +2,24 @@
 
 Run from the repo root: python art/blocks.py
 Sheets go to MeineMine/Assets/Sprites/Blocks/, frames side by side, Unity slices them by 16 x 16.
-Every rock has a sheet of 3 variants and a sheet of its back wall, darkness has 3 variants.
+Every rock has a sheet of 3 variants and a sheet of its back wall.
+Rubble, foundation, grass and darkness have 3 variants each.
 Edge overlays have 16 frames, one for each combination of sides.
+The crack overlay has 3 variants at the first stage of the warning, then the same 3 grown at the second.
 The preview goes to art/previews/blocks.png.
 """
+import math
 import random
 
 from PIL import Image, ImageDraw, ImageFont
 
 import palette
 import sprites
+from palette import BASE, DARK, DARKEST, LIGHT, LIGHTEST
 
 SIZE = sprites.SIZE
 VARIANTS = 3
 SPRITES = sprites.SPRITES / "Blocks"
-
-# Tone indices into a ramp from palette.ramp, 2 is the base colour
-DARKEST, DARK, BASE, LIGHT, LIGHTEST = range(5)
 
 
 def new_tones(tone=BASE):
@@ -201,6 +202,83 @@ def build():
     return rocks
 
 
+def rubble(random_source):
+    """Loose broken rock: angular chunks of different sizes as cells of a tiling Voronoi pattern, parted by dark gaps."""
+    chunks = []
+    for x, y in spread_points(random_source, 9, 4):
+        tone = random_source.choices((DARK, BASE, LIGHT), (25, 50, 25))[0]
+        # Subtracted from the distance to the chunk -> a larger bonus grows a larger chunk
+        chunks.append((x, y, tone, random_source.uniform(0, 1.6)))
+    owner = {}
+    for y in range(SIZE):
+        for x in range(SIZE):
+            first, second = sorted(
+                (math.hypot(wrapped_distance(x + 0.5, chunk_x), wrapped_distance(y + 0.5, chunk_y)) - bonus, index)
+                for index, (chunk_x, chunk_y, _, bonus) in enumerate(chunks)
+            )[:2]
+            # A pixel almost as close to the second chunk as to the first lies in the gap between them
+            owner[(x, y)] = None if second[0] - first[0] < 1.1 else first[1]
+    tones = new_tones(DARKEST)
+    for (x, y), index in owner.items():
+        if index is None:
+            continue
+        # Lit from above like soil clods, the top edge of a chunk catches light and its bottom edge sits in shadow
+        tone = chunks[index][2]
+        if owner[(x, (y - 1) % SIZE)] is None:
+            tone += 1
+        if owner[(x, (y + 1) % SIZE)] is None:
+            tone -= 1
+        tones[y][x] = tone
+    return render(tones, palette.ramp(palette.RUBBLE, 1.3))
+
+
+def build_rubble():
+    # Own random source -> a change to rubble leaves the rocks as they are
+    random_source = random.Random("Rubble")
+    return [rubble(random_source) for _ in range(VARIANTS)]
+
+
+def foundation(random_source):
+    """Cast concrete under the buildings, one even colour with a few small pores."""
+    tones = new_tones()
+    for _ in range(6):
+        tones[random_source.randrange(SIZE)][random_source.randrange(SIZE)] = DARK
+    return render(tones, palette.ramp(palette.FOUNDATION, 0.8))
+
+
+def build_foundation():
+    random_source = random.Random("Foundation")
+    return [foundation(random_source) for _ in range(VARIANTS)]
+
+
+# Colour outside the GDD palette, picked for the grass here (assets.md 2)
+GRASS = "6FA83A"
+
+
+def grass(random_source):
+    """Soil at the surface under a strip of grass, blade tips stand out against the sky."""
+    soil_colors = palette.ramp(palette.SOIL)
+    image = render(soil(random_source), soil_colors)
+    colors = palette.ramp(GRASS)
+    for x in range(SIZE):
+        depth = random_source.choice((3, 4, 4, 5))
+        # A gap between blade tips shows the sky behind
+        top = 1 if random_source.random() < 0.4 else 0
+        image.putpixel((x, 0), (0, 0, 0, 0))
+        # Every column is a blade of its own tone, its tip catches light and its root sits in shadow
+        blade = random_source.choice((DARK, BASE, BASE, LIGHT))
+        for y in range(top, depth):
+            image.putpixel((x, y), colors[LIGHTEST if y == top else DARK if y == depth - 1 else blade])
+        # Grass casts a shadow on the soil right under it
+        image.putpixel((x, depth), soil_colors[DARKEST])
+    return image
+
+
+def build_grass():
+    random_source = random.Random("Grass")
+    return [grass(random_source) for _ in range(VARIANTS)]
+
+
 def darkness(random_source):
     """Unlit cell, the same for every rock and every dug cell, so darkness tells nothing about the block."""
     tones = new_tones()
@@ -269,31 +347,102 @@ def build_edges():
     }
 
 
+# Steps of a crack drawn at the first stage, half the block, the second stage draws all of them
+FIRST_STAGE_STEPS = 7
+
+
+def crack_walk(random_source, start, length, first_step, shifts):
+    """Crack walking up a row per step, every sideways shift fills the row too, so the line never breaks into a checker."""
+    (x, y), cells = start, {}
+    for step in range(first_step, first_step + length):
+        cells.setdefault((x, y), step)
+        x = min(SIZE - 2, max(1, x + random_source.choice(shifts)))
+        cells.setdefault((x, y), step)
+        y -= 1
+        if y < 1:
+            break
+    return cells
+
+
+def crack_cells(random_source):
+    """Cracks climbing from the underside of a ceiling block, every cell with the step it appears at."""
+    start = random_source.randrange(4, 12)
+    main = crack_walk(random_source, (start, SIZE - 1), random_source.randrange(12, 15), 0, (-1, 0, 0, 1))
+    # At the second stage a branch splits off the first crack and another crack opens beside it
+    side = random_source.choice((-1, 1))
+    fork = next(cell for cell, step in main.items() if step == 4)
+    branch = crack_walk(random_source, fork, random_source.randrange(3, 6), FIRST_STAGE_STEPS, (side, side, 0))
+    beside = random_source.choice([x for x in range(2, SIZE - 2) if abs(x - start) >= 4])
+    second = crack_walk(random_source, (beside, SIZE - 1), random_source.randrange(5, 8), FIRST_STAGE_STEPS, (-1, 0, 0, 1))
+    return second | branch | main
+
+
+def crack_frame(cells):
+    """Dark crack with a light lip on its right, so it reads as cut into the rock."""
+    image = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    for x, y in cells:
+        if (x + 1, y) not in cells and x + 1 < SIZE:
+            image.putpixel((x + 1, y), EDGE_LIGHT + (90,))
+    for x, y in cells:
+        image.putpixel((x, y), EDGE_DARK + (220,))
+    return image
+
+
+def build_cracks():
+    """3 variants at the first stage, then the same 3 grown further at the second stage."""
+    random_source = random.Random("Crack")
+    variants = [crack_cells(random_source) for _ in range(VARIANTS)]
+    first = [crack_frame({cell for cell, step in cells.items() if step < FIRST_STAGE_STEPS}) for cells in variants]
+    # The grown crack gapes wider where it started
+    second = [crack_frame(set(cells) | {(x + 1, y) for (x, y), step in cells.items() if step < 3}) for cells in variants]
+    return first + second
+
+
 def save(rocks):
     SPRITES.mkdir(parents=True, exist_ok=True)
     for name, (tiles, walls) in rocks.items():
         sprites.save_sprite(sprites.sheet(tiles), SPRITES / f"{name}.png")
         sprites.save_sprite(sprites.sheet(walls), SPRITES / f"{name}BackWall.png")
+    sprites.save_sprite(sprites.sheet(build_rubble()), SPRITES / "Rubble.png")
+    sprites.save_sprite(sprites.sheet(build_foundation()), SPRITES / "Foundation.png")
+    sprites.save_sprite(sprites.sheet(build_grass()), SPRITES / "Grass.png")
     sprites.save_sprite(sprites.sheet(build_darkness()), SPRITES / "Darkness.png")
     for name, frames in build_edges().items():
         sprites.save_sprite(sprites.sheet(frames), SPRITES / f"{name}.png")
+    sprites.save_sprite(sprites.sheet(build_cracks()), SPRITES / "Crack.png")
 
 
 def preview(rocks):
-    """Catalog of variants and walls, then a slice of the world with a tunnel at the game's 3x scale."""
+    """Catalog of variants and walls, then a world slice at the game's 3x scale: surface, tunnels, cracks, collapse, foundation."""
     scale = 6
     label_width = 150
     font = ImageFont.load_default(14)
     background = (24, 22, 26)
-    catalog = Image.new("RGB", (label_width + 7 * (SIZE * scale + 8), 16 + len(rocks) * (SIZE * scale + 12)), background)
+    rubble = build_rubble()
+    foundation_tiles = build_foundation()
+    grass_tiles = build_grass()
+    cracks = build_cracks()
+    # Cracks on a soil, a limestone and a granite tile, the first stage left of the gap and the second right of it
+    cracked = []
+    for index, crack in enumerate(cracks):
+        tile = rocks[("Soil", "Limestone", "Granite")[index % VARIANTS]][0][0].copy()
+        tile.alpha_composite(crack)
+        cracked.append(tile)
+    catalog_rows = list(rocks.items()) + [
+        ("Rubble", (rubble, [])),
+        ("Foundation", (foundation_tiles, [])),
+        ("Grass", (grass_tiles, [])),
+        ("Crack", (cracked[:VARIANTS], cracked[VARIANTS:])),
+    ]
+    catalog = Image.new("RGB", (label_width + 7 * (SIZE * scale + 8), 16 + len(catalog_rows) * (SIZE * scale + 12)), background)
     draw = ImageDraw.Draw(catalog)
-    for row, (name, (tiles, walls)) in enumerate(rocks.items()):
+    for row, (name, (tiles, walls)) in enumerate(catalog_rows):
         top = 16 + row * (SIZE * scale + 12)
         draw.text((16, top + SIZE * scale // 2 - 8), name, font=font, fill=(220, 214, 204))
         for column, tile in enumerate(tiles + [None] + walls):
             if tile is not None:
                 big = tile.resize((SIZE * scale, SIZE * scale), Image.NEAREST)
-                catalog.paste(big, (label_width + column * (SIZE * scale + 8), top))
+                catalog.paste(big, (label_width + column * (SIZE * scale + 8), top), big)
 
     # Darkness, then every edge frame laid over a mid grey so its bands show
     scale_small = 3
@@ -313,7 +462,7 @@ def preview(rocks):
     joined.paste(extras, (0, catalog.height))
     catalog = joined
 
-    # World slice 40 x 22 blocks, the camera view, rows of each rock and a stair tunnel through all of them
+    # World slice 40 x 22 blocks under a row of sky, rows of each rock and a stair tunnel through all of them
     columns, rows = 40, 22
     layer_rows = [("Soil", 5), ("Sandstone", 6), ("Limestone", 6), ("Granite", 5)]
     layer_of_row = [name for name, count in layer_rows for _ in range(count)]
@@ -328,13 +477,27 @@ def preview(rocks):
     for x in range(26, 32):
         for y in range(9, 12):
             dug.add((x, y))
-    world = Image.new("RGBA", (columns * SIZE, rows * SIZE))
+    # Collapse in the lower tunnel, the ceiling block crushed into rubble that fills the tunnel under it
+    collapse = {(x, y) for x in range(27, 30) for y in (15, 16, 17)}
+    # Foundation under a building, from the surface down
+    under_building = {(x, y) for x in range(28, 38) for y in range(3)}
+    world = Image.new("RGBA", (columns * SIZE, (rows + 1) * SIZE), palette.hex_to_rgb(palette.SKY) + (255,))
     for y in range(rows):
         for x in range(columns):
             tiles, walls = rocks[layer_of_row[y]]
-            source = walls if (x, y) in dug else tiles
-            world.paste(source[random_source.randrange(VARIANTS)], (x * SIZE, y * SIZE))
-    world = world.resize((columns * SIZE * 3, rows * SIZE * 3), Image.NEAREST).convert("RGB")
+            if (x, y) in collapse:
+                source = rubble
+            elif (x, y) in under_building:
+                source = foundation_tiles
+            elif (x, y) in dug:
+                source = walls
+            else:
+                source = grass_tiles if y == 0 else tiles
+            world.alpha_composite(source[random_source.randrange(VARIANTS)], (x * SIZE, (y + 1) * SIZE))
+    # Two cracking groups in the ceiling of the lower tunnel, one at the first stage and one at the second
+    for (x, y), frame in (((21, 15), 0), ((22, 15), 1), ((31, 15), VARIANTS + 2), ((32, 15), VARIANTS)):
+        world.alpha_composite(cracks[frame], (x * SIZE, (y + 1) * SIZE))
+    world = world.resize((world.width * 3, world.height * 3), Image.NEAREST).convert("RGB")
 
     result = Image.new("RGB", (max(catalog.width, world.width), catalog.height + world.height + 16), background)
     result.paste(catalog, (0, 0))

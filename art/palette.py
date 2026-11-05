@@ -57,8 +57,12 @@ def shade(color, step, contrast=1.0):
     return tuple(round(channel * 255) for channel in colorsys.hsv_to_rgb(hue, saturation, value)) + (255,)
 
 
+# Tone indices into a ramp
+DARKEST, DARK, BASE, LIGHT, LIGHTEST = range(5)
+
+
 def ramp(color, contrast=1.0):
-    """Five shades from darkest to lightest, index 2 is the base colour."""
+    """Five shades from DARKEST to LIGHTEST, BASE is the base colour itself."""
     return [shade(color, step, contrast) for step in (-2, -1, 0, 1, 2)]
 
 
