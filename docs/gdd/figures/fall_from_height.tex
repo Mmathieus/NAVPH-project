@@ -1,4 +1,21 @@
 % Fall into a shaft in three steps, the tunnel ends in a shaft six blocks deep
+% Mask of the darkness before the fall, the darkness shows where the mask is opaque
+% Its first rectangle sets its size and lies centred on the origin, a light past it would shift the whole mask
+\begin{tikzfadingfrompicture}[name=falllight,x=2.4mm,y=2.4mm]
+  \begin{scope}[shift={(-10,-5)}]
+    \fill[transparent!0,use as bounding box] (0,0) rectangle (20,10);
+    % In the lamp circle rock lights only next to a dug cell and dims over the next 2 blocks
+    \clip (7.5,8) circle (5);
+    \foreach \reach/\light in {3/50,1/100} {
+      % Every cell within reach blocks of the tunnel or the shaft, counted along the grid
+      \foreach \side in {0,...,\reach} {
+        \foreach \left/\bottom/\right/\top in {0/7/9/9,8/1/9/7} {
+          \fill[transparent!\light] (\left-\side,\bottom-\reach+\side) rectangle (\right+\side,\top+\reach-\side);
+        }
+      }
+    }
+  \end{scope}
+\end{tikzfadingfrompicture}
 \begin{tikzpicture}[x=2.4mm,y=2.4mm]
   % Before - the miner stands at the edge, the lamp does not reach the bottom
   \begin{scope}
@@ -10,10 +27,8 @@
     \fill[support] (2.35,7) rectangle (2.65,8.8);
     \fill[support] (2,8.8) rectangle (3,9);
     \fill[miner] (7.1,7) rectangle (7.9,9);
-    \begin{scope}[even odd rule]
-      \clip (0,0) rectangle (20,10) (7.5,8) circle (5);
-      \fill[darkness] (0,0) rectangle (20,10);
-    \end{scope}
+    % The fading sits at the origin, the shift moves it to the centre of the dark area
+    \fill[darkness,path fading=falllight,fit fading=false,fading transform={shift={(10,5)}}] (0,0) rectangle (20,10);
     \draw[viewframe] (0,0) rectangle (20,10);
     \node[schemelabel,anchor=north west] at (0.3,9.7) {pred};
   \end{scope}

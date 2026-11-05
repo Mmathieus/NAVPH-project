@@ -1,5 +1,23 @@
 % Whole camera view to scale, the miner came down the stairs and digs a tunnel to the right
 % The view is 22.5 blocks high and centred on the miner, a quarter of a block shows at the top and bottom
+% Mask of the darkness, the darkness shows where the mask is opaque
+% Its first rectangle sets its size and lies centred on the origin, a light past it would shift the whole mask
+\begin{tikzfadingfrompicture}[name=cameralight,x=2.08mm,y=2.08mm]
+  \begin{scope}[shift={(-20,-7.375)}]
+    \fill[transparent!0,use as bounding box] (0,-0.25) rectangle (40,15);
+    % In the lamp circle rock lights only next to a dug cell and dims over the next 2 blocks
+    \clip (19.5,11) circle (5);
+    \foreach \reach/\light in {3/50,1/100} {
+      % Every cell within reach blocks of the stairs or the tunnel, counted along the grid
+      \foreach \side in {0,...,\reach} {
+        \foreach \column in {5,...,13} {
+          \fill[transparent!\light] (\column-\side,24-\column-\reach+\side) rectangle (\column+1+\side,27-\column+\reach-\side);
+        }
+        \fill[transparent!\light] (14-\side,10-\reach+\side) rectangle (21+\side,12+\reach-\side);
+      }
+    }
+  \end{scope}
+\end{tikzfadingfrompicture}
 \begin{tikzpicture}[x=2.08mm,y=2.08mm]
   \begin{scope}
     \clip (0,-0.25) rectangle (40,22.25);
@@ -25,11 +43,9 @@
     \draw[reach] (19.5,11) circle (3);
     \draw[cursor] (21,11) rectangle (22,12);
     % Daylight fades below the surface, deeper only the lamp lights
-    \begin{scope}[even odd rule]
-      \clip (0,-0.25) rectangle (40,22.25) (19.5,11) circle (5);
-      \fill[dusk] (0,15) rectangle (40,17);
-      \fill[darkness] (0,-0.25) rectangle (40,15);
-    \end{scope}
+    \fill[dusk] (0,15) rectangle (40,17);
+    % The fading sits at the origin, the shift moves it to the centre of the dark area
+    \fill[darkness,path fading=cameralight,fit fading=false,fading transform={shift={(20,7.375)}}] (0,-0.25) rectangle (40,15);
   \end{scope}
   \draw[viewframe] (0,-0.25) rectangle (40,22.25);
 \end{tikzpicture}

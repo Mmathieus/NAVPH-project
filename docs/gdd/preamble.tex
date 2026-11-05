@@ -101,7 +101,8 @@
 % Short figure caption without a number
 \newcommand{\figurecaption}[1]{\par\vspace{1mm}{\centering\footnotesize\color{muted}#1\par}}
 
-% Mine schemes, one grid cell is one block
+% Mine schemes, one grid cell is one block, the darkness is a fading so the light can cut any shape out of it
+\usetikzlibrary{fadings}
 \tikzset{
   rock/.style={fill=accent!22},
   dug/.style={fill=white},
