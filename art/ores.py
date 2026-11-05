@@ -121,7 +121,7 @@ def coal(random_source):
     colors = colors_of(palette.COAL, -2, 110)
     for _ in range(random_source.randint(1, 2)):
         overlay.vein(colors, True)
-    overlay.grains(COAL_CHUNKS, colors, random_source.randint(1, 2))
+    overlay.grains(COAL_CHUNKS, colors, random_source.randint(2, 3))
     return overlay.image
 
 
@@ -131,7 +131,7 @@ def copper(random_source):
     colors = colors_of(palette.COPPER, -3.5, 150)
     for _ in range(random_source.randint(1, 2)):
         overlay.vein(colors, False)
-    overlay.grains(SMALL_GRAINS, colors, 2)
+    overlay.grains(SMALL_GRAINS, colors, 3)
     return overlay.image
 
 
@@ -140,16 +140,16 @@ def iron(random_source):
     overlay = Overlay(random_source)
     colors = colors_of(palette.IRON, -2.5, 150)
     overlay.vein(colors, False, halo=palette.hex_to_rgb(palette.IRON) + (70,))
-    overlay.grains(SMALL_GRAINS, colors, random_source.randint(2, 3))
+    overlay.grains(SMALL_GRAINS, colors, random_source.randint(3, 4))
     return overlay.image
 
 
 def silver(random_source):
     """A thin crack of native silver and small grains, the outline keeps them clear of light limestone."""
     overlay = Overlay(random_source)
-    colors = colors_of(palette.SILVER, -4.8, 150)
+    colors = colors_of(palette.SILVER, -4.8)
     overlay.vein(colors, False)
-    overlay.grains(SMALL_GRAINS, colors, random_source.randint(2, 3))
+    overlay.grains(SMALL_GRAINS, colors, random_source.randint(3, 4))
     return overlay.image
 
 
@@ -158,7 +158,7 @@ def gold(random_source):
     overlay = Overlay(random_source)
     colors = colors_of(palette.GOLD, -3.5, 150)
     overlay.vein(colors, False)
-    overlay.grains(SMALL_GRAINS, colors, random_source.randint(2, 3))
+    overlay.grains(SMALL_GRAINS, colors, random_source.randint(3, 4))
     return overlay.image
 
 
@@ -181,8 +181,12 @@ ORES = {
 
 def build():
     """Renders every ore, returns {name: overlays}."""
-    random_source = random.Random(11)
-    return {name: [generate(random_source) for _ in range(blocks.VARIANTS)] for name, generate in ORES.items()}
+    ores = {}
+    for name, generate in ORES.items():
+        # Own random source per ore -> a change to one ore leaves the others as they are
+        random_source = random.Random(name)
+        ores[name] = [generate(random_source) for _ in range(blocks.VARIANTS)]
+    return ores
 
 
 def save(ores):
@@ -216,7 +220,7 @@ def preview(ores, rocks):
     columns = 3 + 1 + 3 + 1 + 3
     image = Image.new("RGB", (label_width + columns * cell, 40 + len(ores) * (cell + 6)), background)
     draw = ImageDraw.Draw(image)
-    for column, title in ((0, "prekryv"), (4, "v horninách"), (8, "svetlo 100 / 55 / 30 %")):
+    for column, title in ((0, "overlay"), (4, "on rocks"), (8, "light 100 / 55 / 30 %")):
         draw.text((label_width + column * cell, 12), title, font=font, fill=(160, 152, 140))
     for row, (name, overlays) in enumerate(ores.items()):
         top = 40 + row * (cell + 6)
