@@ -1,0 +1,30 @@
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace MeineMine
+{
+    /// <summary>One kind of block with its numbers from the block table in GDD chapter 6</summary>
+    [CreateAssetMenu(menuName = "Meine Mine/BlockType")]
+    public class BlockType : ScriptableObject
+    {
+        [Tooltip("Points, dig time is hardness times the dig time per point of the pickaxe")]
+        [SerializeField] private int _hardness;
+        [Tooltip("Blocks, how far from the nearest support the ceiling above still holds")]
+        [SerializeField] private int _stability;
+        [Tooltip("Money per piece in a contract reward")]
+        [SerializeField] private int _value;
+        [Tooltip("Spoil has no value and goes to the spoil heap, not to the warehouse")]
+        [SerializeField] private bool _isSpoil;
+        [Tooltip("Only the foundation cannot be dug")]
+        [SerializeField] private bool _isDiggable = true;
+        [Tooltip("How WorldView draws the block")]
+        [SerializeField] private TileBase _tile;
+
+        public int Hardness => _hardness;
+        public int Stability => _stability;
+        public int Value => _value;
+        public bool IsSpoil => _isSpoil;
+        public bool IsDiggable => _isDiggable;
+        public TileBase Tile => _tile;
+    }
+}
