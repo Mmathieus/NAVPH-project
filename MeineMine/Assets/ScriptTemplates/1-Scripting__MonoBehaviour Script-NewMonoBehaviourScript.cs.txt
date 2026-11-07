@@ -1,0 +1,9 @@
+using UnityEngine;
+
+    #ROOTNAMESPACEBEGIN#
+/// <summary>One line: what this class is responsible for</summary>
+public class #SCRIPTNAME# : MonoBehaviour
+{
+    #NOTRIM#
+}
+#ROOTNAMESPACEEND#

@@ -1,0 +1,10 @@
+using UnityEngine;
+
+    #ROOTNAMESPACEBEGIN#
+/// <summary>One line: what this class is responsible for</summary>
+[CreateAssetMenu(menuName = "Meine Mine/#SCRIPTNAME#")]
+public class #SCRIPTNAME# : ScriptableObject
+{
+    #NOTRIM#
+}
+#ROOTNAMESPACEEND#
