@@ -3,26 +3,35 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Holds which block lies in each cell of the world grid</summary>
+    /// <summary>Holds which block lies in each cell of the world grid and the rock of the layer there</summary>
     public class World : MonoBehaviour
     {
         // Indexed [x, y], y = 0 is the bottom row, null is an empty cell
         private BlockType[,] _blocks;
+        // Rock of the layer in each cell, indexed the same, it never changes
+        private BlockType[,] _rocks;
 
         public int Width => _blocks.GetLength(0);
         public int Height => _blocks.GetLength(1);
 
         public event Action Filled;
 
-        public void Fill(BlockType[,] blocks)
+        public void Fill(BlockType[,] blocks, BlockType[,] rocks)
         {
             _blocks = blocks;
+            _rocks = rocks;
             Filled?.Invoke();
         }
 
         public BlockType GetBlock(Vector2Int cell)
         {
             return _blocks[cell.x, cell.y];
+        }
+
+        /// <summary>Rock of the layer in the cell, whatever block lies there</summary>
+        public BlockType GetRock(Vector2Int cell)
+        {
+            return _rocks[cell.x, cell.y];
         }
 
         /// <summary>Blocks from the surface, the top row has depth 0</summary>

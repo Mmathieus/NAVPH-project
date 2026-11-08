@@ -519,6 +519,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.WorldView
   _world: {fileID: 1472607029}
   _blocks: {fileID: 641369996}
+  _ores: {fileID: 2074633486}
   _soil: {fileID: 11400000, guid: f72e764698bc48644b394739214dec4a, type: 2}
   _grass: {fileID: 11400000, guid: 0bd505b92f82f98429f2598561803ece, type: 2}
 --- !u!156049354 &1389424730
@@ -547,6 +548,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 641369998}
+  - {fileID: 2074633488}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1472607026
@@ -606,6 +608,26 @@ MonoBehaviour:
     _bottomDepth: 65
   - _rock: {fileID: 11400000, guid: 0b01ca8b803e31b45a48dc58ff9fba0a, type: 2}
     _bottomDepth: 100
+  _oreRanges:
+  - _ore: {fileID: 11400000, guid: 71ac7789db4e4724da27b62be0281e20, type: 2}
+    _topDepth: 8
+    _bottomDepth: 35
+  - _ore: {fileID: 11400000, guid: a1097fde503b51b4cbf43db4ed059631, type: 2}
+    _topDepth: 20
+    _bottomDepth: 50
+  - _ore: {fileID: 11400000, guid: 44bf12164e296104ab098fd66f62a5e8, type: 2}
+    _topDepth: 35
+    _bottomDepth: 65
+  - _ore: {fileID: 11400000, guid: 88747f8da9335f24fbf2836509fe34cd, type: 2}
+    _topDepth: 50
+    _bottomDepth: 80
+  - _ore: {fileID: 11400000, guid: e12aa6aea722ed7459078c7436423551, type: 2}
+    _topDepth: 65
+    _bottomDepth: 95
+  - _ore: {fileID: 11400000, guid: fd27e475d815c9640bf2238d597c8e69, type: 2}
+    _topDepth: 95
+    _bottomDepth: 100
+  _oreDensity: 0.07
   _foundation: {fileID: 11400000, guid: 19e564b28990f8e43a207b6f6d5fa13f, type: 2}
   _foundationWidth: 30
   _foundationDepth: 3
@@ -621,6 +643,133 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bab932fb0ae08df42b2c5ad9b9ba6efe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.World
+--- !u!1 &2074633485
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2074633488}
+  - component: {fileID: 2074633486}
+  - component: {fileID: 2074633487}
+  m_Layer: 0
+  m_Name: Ores
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!1839735485 &2074633486
+Tilemap:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2074633485}
+  m_Enabled: 1
+  m_Tiles: {}
+  m_AnimatedTiles: {}
+  m_TileAssetArray: []
+  m_TileSpriteArray: []
+  m_TileMatrixArray: []
+  m_TileColorArray: []
+  m_TileObjectToInstantiateArray: []
+  m_AnimationFrameRate: 1
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Origin: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0, y: 0, z: 1}
+  m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
+  m_TileOrientation: 0
+  m_TileOrientationMatrix:
+    e00: 1
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 1
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 1
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+--- !u!483693784 &2074633487
+TilemapRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2074633485}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 1
+  m_MaskInteraction: 0
+  m_ChunkSize: {x: 32, y: 32, z: 32}
+  m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
+  m_MaxChunkCount: 32
+  m_MaxFrameAge: 64
+  m_SortOrder: 0
+  m_Mode: 0
+  m_DetectChunkCullingBounds: 0
+--- !u!4 &2074633488
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2074633485}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1389424731}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

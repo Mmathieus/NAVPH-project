@@ -3,11 +3,13 @@ using UnityEngine.Tilemaps;
 
 namespace MeineMine
 {
-    /// <summary>Draws the blocks of World on a tilemap</summary>
+    /// <summary>Draws the blocks of World on tilemaps, an ore as an overlay over the rock of its cell</summary>
     public class WorldView : MonoBehaviour
     {
         [SerializeField] private World _world;
         [SerializeField] private Tilemap _blocks;
+        [Tooltip("Only ore overlays, its renderer sorts above Blocks")]
+        [SerializeField] private Tilemap _ores;
         [Tooltip("Soil in the top row is drawn as grass")]
         [SerializeField] private BlockType _soil;
         [SerializeField] private TileBase _grass;
@@ -29,23 +31,34 @@ namespace MeineMine
                 for (int y = 0; y < _world.Height; y++)
                 {
                     var cell = new Vector2Int(x, y);
-                    _blocks.SetTile((Vector3Int)cell, TileOf(cell));
+                    _blocks.SetTile((Vector3Int)cell, BlockTileOf(cell));
+                    _ores.SetTile((Vector3Int)cell, OreTileOf(cell));
                 }
             }
         }
 
-        private TileBase TileOf(Vector2Int cell)
+        private TileBase BlockTileOf(Vector2Int cell)
         {
             BlockType block = _world.GetBlock(cell);
             if (block == null)
             {
                 return null;
             }
+            if (block.IsOre)
+            {
+                return _world.GetRock(cell).Tile;
+            }
             if (block == _soil && _world.DepthOf(cell) == 0)
             {
                 return _grass;
             }
             return block.Tile;
+        }
+
+        private TileBase OreTileOf(Vector2Int cell)
+        {
+            BlockType block = _world.GetBlock(cell);
+            return block != null && block.IsOre ? block.Tile : null;
         }
     }
 }

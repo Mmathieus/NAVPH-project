@@ -17,6 +17,8 @@ namespace MeineMine
         [SerializeField] private bool _isSpoil;
         [Tooltip("Only the foundation cannot be dug")]
         [SerializeField] private bool _isDiggable = true;
+        [Tooltip("The tile of an ore is a transparent overlay, WorldView draws the rock of the cell under it")]
+        [SerializeField] private bool _isOre;
         [Tooltip("How WorldView draws the block")]
         [SerializeField] private TileBase _tile;
 
@@ -25,6 +27,7 @@ namespace MeineMine
         public int Value => _value;
         public bool IsSpoil => _isSpoil;
         public bool IsDiggable => _isDiggable;
+        public bool IsOre => _isOre;
         public TileBase Tile => _tile;
     }
 }

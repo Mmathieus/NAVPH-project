@@ -17,3 +17,5 @@ MonoBehaviour:
   _value: 5
   _isSpoil: 0
   _isDiggable: 1
+  _isOre: 1
+  _tile: {fileID: 11400000, guid: 77a9ed4970543f94aa49894247765872, type: 2}
