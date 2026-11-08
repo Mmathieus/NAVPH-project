@@ -34,6 +34,17 @@ namespace MeineMine
             return _rocks[cell.x, cell.y];
         }
 
+        /// <summary>Whether the cell has no block, outside the world only the sky above the surface is empty</summary>
+        public bool IsEmpty(Vector2Int cell)
+        {
+            // The world edge is a wall at the sides and a floor under the bottom
+            if (cell.x < 0 || cell.x >= Width || cell.y < 0)
+            {
+                return false;
+            }
+            return cell.y >= Height || _blocks[cell.x, cell.y] == null;
+        }
+
         /// <summary>Blocks from the surface, the top row has depth 0</summary>
         public int DepthOf(Vector2Int cell)
         {
