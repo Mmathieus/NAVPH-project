@@ -1,4 +1,5 @@
-"""Block sprites of Meine Mine, 16 x 16 px, with a preview.
+"""
+Block sprites of Meine Mine, 16 x 16 px, with a preview.
 
 Run from the repo root: python art/blocks.py
 Sheets go to MeineMine/Assets/Sprites/Blocks/, frames side by side, Unity slices them by 16 x 16.

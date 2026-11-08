@@ -1,4 +1,5 @@
-"""Game palette and the shade ramps that sprites are built from.
+"""
+Game palette and the shade ramps that sprites are built from.
 
 Imported by the art scripts, not run on its own.
 Base colours are copied from the palette* colours in docs/gdd/preamble.tex, a change goes to both places.

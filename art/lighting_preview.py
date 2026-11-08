@@ -1,4 +1,5 @@
-"""Preview of the light model in a tunnel, the reference for lighting in Unity.
+"""
+Preview of the light model in a tunnel, the reference for lighting in Unity.
 
 Run from the repo root: python art/lighting_preview.py
 Writes art/previews/lighting.png and art/previews/lighting_flicker.gif, the rules are in internal/game.md 7.

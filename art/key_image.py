@@ -1,4 +1,5 @@
-"""Key image of the GDD, a slice of the mine under the surface built from the game sprites and lit by the light model.
+"""
+Key image of the GDD, a slice of the mine under the surface built from the game sprites and lit by the light model.
 
 Run from the repo root: python art/key_image.py
 Writes docs/gdd/figures/key_image.png, scaled up by a whole number so the pixels stay sharp in the PDF.

@@ -1,4 +1,5 @@
-"""Miner sprites of Meine Mine, legs and body apart, with a preview.
+"""
+Miner sprites of Meine Mine, legs and body apart, with a preview.
 
 Run from the repo root: python art/miner.py
 The miner is 1 x 2 blocks, built from rigid parts turned in their joints, and faces right, Unity flips the sprites for the left.

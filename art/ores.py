@@ -1,4 +1,5 @@
-"""Ore overlays of Meine Mine, 16 x 16 px with transparency, laid over any rock, with a preview.
+"""
+Ore overlays of Meine Mine, 16 x 16 px with transparency, laid over any rock, with a preview.
 
 Run from the repo root: python art/ores.py
 Every ore gets a sheet of 3 variants in MeineMine/Assets/Sprites/Blocks/, the preview goes to art/previews/ores.png.
@@ -228,8 +229,7 @@ def preview(ores, rocks):
         draw.text((16, top + SIZE * scale // 2 - 8), name, font=font, fill=(220, 214, 204))
         hosts = HOSTS[name]
         checker = Image.new("RGBA", (SIZE, SIZE))
-        checker.putdata([(70, 66, 64, 255) if (x // 4 + y // 4) % 2 else (52, 48, 48, 255)
-                         for y in range(SIZE) for x in range(SIZE)])
+        checker.putdata([(70, 66, 64, 255) if (x // 4 + y // 4) % 2 else (52, 48, 48, 255) for y in range(SIZE) for x in range(SIZE)])
         tiles = [on_rock(checker, overlay) for overlay in overlays]
         tiles += [None]
         tiles += [on_rock(rocks[hosts[index % len(hosts)]][0][index], overlays[index]) for index in range(3)]

@@ -1,4 +1,5 @@
-"""Supply sprites of Meine Mine: ladder, support and torch, with a preview.
+"""
+Supply sprites of Meine Mine: ladder, support and torch, with a preview.
 
 Run from the repo root: python art/supplies.py
 Supplies stand on the back wall of a dug cell and are drawn from letter templates with the outline of the miner.

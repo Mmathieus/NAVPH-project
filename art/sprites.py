@@ -1,4 +1,5 @@
-"""Shared parts of the art scripts: block size, folders, sprite sheets and saving.
+"""
+Shared parts of the art scripts: block size, folders, sprite sheets and saving.
 
 Imported by the art scripts, not run on its own.
 """
