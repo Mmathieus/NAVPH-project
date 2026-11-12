@@ -3,14 +3,20 @@ using UnityEngine.Rendering.Universal;
 
 namespace MeineMine
 {
-    /// <summary>Keeps the camera on the miner and stops it at the world edge</summary>
+    /// <summary>Smoothly follows the miner with the camera and stops it at the world edge</summary>
     [RequireComponent(typeof(PixelPerfectCamera))]
     public class CameraFollow : MonoBehaviour
     {
         [SerializeField] private World _world;
         [SerializeField] private Transform _miner;
+        [Tooltip("Seconds, about how long the camera takes to catch up with the miner, 0 follows at once")]
+        [SerializeField] private float _smoothTime = 0.2f;
 
         private PixelPerfectCamera _pixelPerfectCamera;
+        // Blocks per second, SmoothDamp keeps it from frame to frame
+        private Vector2 _velocity;
+        // False before the first frame
+        private bool _isFollowing;
 
         private void Awake()
         {
@@ -24,13 +30,13 @@ namespace MeineMine
             float halfHeight = _pixelPerfectCamera.refResolutionY * 0.5f / _pixelPerfectCamera.assetsPPU;
             // Middle of the body, the miner is 2 blocks high
             Vector2 target = (Vector2)_miner.position + Vector2.up;
-            // The view never reaches past the sides and the bottom of the world, above the surface is only sky.
-            // The camera keeps its z, at z = 0 it would not see the world.
-            transform.position = new Vector3(
-                Mathf.Clamp(target.x, halfWidth, _world.Width - halfWidth),
-                Mathf.Max(target.y, halfHeight),
-                transform.position.z
-            );
+            // The view never reaches past the sides and the bottom of the world, above the surface is only sky
+            target = new Vector2(Mathf.Clamp(target.x, halfWidth, _world.Width - halfWidth), Mathf.Max(target.y, halfHeight));
+            // The first frame jumps straight onto the miner -> the game does not start with the camera flying in
+            Vector2 position = _isFollowing ? Vector2.SmoothDamp(transform.position, target, ref _velocity, _smoothTime) : target;
+            _isFollowing = true;
+            // The camera keeps its z, at z = 0 it would not see the world
+            transform.position = new Vector3(position.x, position.y, transform.position.z);
         }
     }
 }
