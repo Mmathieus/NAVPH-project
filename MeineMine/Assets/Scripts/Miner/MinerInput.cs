@@ -17,24 +17,21 @@ namespace MeineMine
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private MinerDigging _digging;
 
+        // The Grid sits at the origin with cells of 1 unit -> the cell is the point rounded down
+        public Vector2Int CursorCell => Vector2Int.FloorToInt(_camera.ScreenToWorldPoint(_point.action.ReadValue<Vector2>()));
+
         private void Update()
         {
             // Keys give x exactly -1, 0 or 1
             _movement.Walk(Mathf.RoundToInt(_move.action.ReadValue<Vector2>().x));
             if (_dig.action.IsPressed())
             {
-                _digging.Dig(CursorCell());
+                _digging.Dig(CursorCell);
             }
             else
             {
                 _digging.StopDigging();
             }
-        }
-
-        private Vector2Int CursorCell()
-        {
-            // The Grid sits at the origin with cells of 1 unit -> the cell is the point rounded down
-            return Vector2Int.FloorToInt(_camera.ScreenToWorldPoint(_point.action.ReadValue<Vector2>()));
         }
     }
 }

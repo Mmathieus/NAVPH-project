@@ -18,10 +18,14 @@ namespace MeineMine
         private Vector2Int _target;
         // Seconds the target has been dug since the last start
         private float _digTime;
+        // The target is a block that cannot be dug and it was already reported
+        private bool _isRejected;
 
         /// <summary>Progress from 0 to 1, falls to 0 when the digging stops before the block is dug</summary>
         public event Action<Vector2Int, float> DigProgressed;
         public event Action<Vector2Int, BlockType> BlockDug;
+        /// <summary>The held button aims at a block that cannot be dug, once until the target or the button changes</summary>
+        public event Action ActionRejected;
 
         private void Awake()
         {
@@ -38,8 +42,11 @@ namespace MeineMine
             if (!CanDig(_target))
             {
                 ResetProgress();
+                Reject();
                 return;
             }
+            // A block that can be dug again is rejected anew when it goes out of reach
+            _isRejected = false;
             BlockType block = _world.GetBlock(_target);
             float digDuration = block.Hardness * _digTimePerHardness;
             _digTime += Time.deltaTime;
@@ -60,6 +67,7 @@ namespace MeineMine
             {
                 ResetProgress();
                 _target = cell;
+                _isRejected = false;
             }
             _isDigging = true;
         }
@@ -69,16 +77,30 @@ namespace MeineMine
         {
             ResetProgress();
             _isDigging = false;
+            _isRejected = false;
         }
 
         private bool CanDig(Vector2Int cell)
         {
-            // The cursor can rest past the world edge, on the sky or on a dug cell -> no block there.
-            // The foundation under the buildings is the only block that cannot be dug.
-            return _world.IsInside(cell)
-                && !_world.IsEmpty(cell)
-                && _world.GetBlock(cell).IsDiggable
-                && _reach.CanReach(_movement.Cell, cell);
+            // The foundation under the buildings is the only block that cannot be dug
+            return HasBlock(cell) && _world.GetBlock(cell).IsDiggable && _reach.CanReach(_movement.Cell, cell);
+        }
+
+        // The cursor can rest past the world edge, on the sky or on a dug cell -> no block there
+        private bool HasBlock(Vector2Int cell)
+        {
+            return _world.IsInside(cell) && !_world.IsEmpty(cell);
+        }
+
+        // Nothing to dig is no rejected action -> dragging the cursor over a dug tunnel does not flash
+        private void Reject()
+        {
+            if (_isRejected || !HasBlock(_target))
+            {
+                return;
+            }
+            _isRejected = true;
+            ActionRejected?.Invoke();
         }
 
         // A block dug only in part keeps no progress (GDD 3.1)
