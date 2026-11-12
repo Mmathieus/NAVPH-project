@@ -25,6 +25,10 @@ namespace MeineMine
             {
                 _digging.Dig(CursorCell());
             }
+            else
+            {
+                _digging.StopDigging();
+            }
         }
 
         private Vector2Int CursorCell()
