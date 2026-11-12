@@ -272,7 +272,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.CameraFollow
   _world: {fileID: 1472607029}
   _miner: {fileID: 1767921621}
-  _smoothTime: 0
 --- !u!114 &519420034
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -879,6 +878,7 @@ GameObject:
   - component: {fileID: 1767921621}
   - component: {fileID: 1767921623}
   - component: {fileID: 1767921622}
+  - component: {fileID: 1767921624}
   m_Layer: 0
   m_Name: Miner
   m_TagString: Untagged
@@ -916,7 +916,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.MinerInput
   _move: {fileID: -1680190386980627800, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  _point: {fileID: -3912886712046172177, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  _dig: {fileID: -4537515238452248358, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  _camera: {fileID: 519420031}
   _movement: {fileID: 1767921623}
+  _digging: {fileID: 1767921624}
 --- !u!114 &1767921623
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -932,6 +936,19 @@ MonoBehaviour:
   _world: {fileID: 1472607029}
   _walkSpeed: 5
   _spawnColumn: 60
+--- !u!114 &1767921624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1767921620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cc2bd68c01373d44beae17aef919df7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.MinerDigging
+  _world: {fileID: 1472607029}
 --- !u!1 &2074633485
 GameObject:
   m_ObjectHideFlags: 0

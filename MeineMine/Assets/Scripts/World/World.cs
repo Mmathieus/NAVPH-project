@@ -15,12 +15,19 @@ namespace MeineMine
         public int Height => _blocks.GetLength(1);
 
         public event Action Filled;
+        public event Action<Vector2Int> CellChanged;
 
         public void Fill(BlockType[,] blocks, BlockType[,] rocks)
         {
             _blocks = blocks;
             _rocks = rocks;
             Filled?.Invoke();
+        }
+
+        public void RemoveBlock(Vector2Int cell)
+        {
+            _blocks[cell.x, cell.y] = null;
+            CellChanged?.Invoke(cell);
         }
 
         public BlockType GetBlock(Vector2Int cell)
@@ -32,6 +39,12 @@ namespace MeineMine
         public BlockType GetRock(Vector2Int cell)
         {
             return _rocks[cell.x, cell.y];
+        }
+
+        /// <summary>Whether the cell lies in the grid of the world, not in its edge or in the sky</summary>
+        public bool IsInside(Vector2Int cell)
+        {
+            return cell.x >= 0 && cell.x < Width && cell.y >= 0 && cell.y < Height;
         }
 
         /// <summary>Whether the cell has no block, outside the world only the sky above the surface is empty</summary>

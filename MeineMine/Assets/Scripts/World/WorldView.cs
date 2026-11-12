@@ -17,11 +17,13 @@ namespace MeineMine
         private void OnEnable()
         {
             _world.Filled += OnFilled;
+            _world.CellChanged += OnCellChanged;
         }
 
         private void OnDisable()
         {
             _world.Filled -= OnFilled;
+            _world.CellChanged -= OnCellChanged;
         }
 
         private void OnFilled()
@@ -30,11 +32,20 @@ namespace MeineMine
             {
                 for (int y = 0; y < _world.Height; y++)
                 {
-                    var cell = new Vector2Int(x, y);
-                    _blocks.SetTile((Vector3Int)cell, BlockTileOf(cell));
-                    _ores.SetTile((Vector3Int)cell, OreTileOf(cell));
+                    DrawCell(new Vector2Int(x, y));
                 }
             }
+        }
+
+        private void OnCellChanged(Vector2Int cell)
+        {
+            DrawCell(cell);
+        }
+
+        private void DrawCell(Vector2Int cell)
+        {
+            _blocks.SetTile((Vector3Int)cell, BlockTileOf(cell));
+            _ores.SetTile((Vector3Int)cell, OreTileOf(cell));
         }
 
         private TileBase BlockTileOf(Vector2Int cell)
