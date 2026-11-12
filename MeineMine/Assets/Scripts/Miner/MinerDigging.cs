@@ -3,11 +3,12 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Digs out the block the player aims at, the harder the block the longer it takes</summary>
+    /// <summary>Digs out the block the player aims at into the basket, the harder the block the longer it takes</summary>
     public class MinerDigging : MonoBehaviour
     {
         [SerializeField] private World _world;
         [SerializeField] private MinerMovement _movement;
+        [SerializeField] private Basket _basket;
         [Tooltip("Blocks, from the middle of the miner to the middle of the block")]
         [SerializeField] private float _digReach = 3f;
         [Tooltip("Seconds per point of hardness, the dig time is the hardness of the block times this")]
@@ -38,7 +39,7 @@ namespace MeineMine
             {
                 return;
             }
-            // Out of reach, covered by rubble or no block at all -> the digging starts over
+            // Out of reach, covered by rubble, no block at all or a full basket -> the digging starts over
             if (!CanDig(_target))
             {
                 ResetProgress();
@@ -57,6 +58,7 @@ namespace MeineMine
             }
             _digTime = 0f;
             _world.RemoveBlock(_target);
+            _basket.Add(block);
             BlockDug?.Invoke(_target, block);
         }
 
@@ -82,8 +84,9 @@ namespace MeineMine
 
         private bool CanDig(Vector2Int cell)
         {
-            // The foundation under the buildings is the only block that cannot be dug
-            return HasBlock(cell) && _world.GetBlock(cell).IsDiggable && _reach.CanReach(_movement.Cell, cell);
+            // The foundation under the buildings is the only block that cannot be dug.
+            // A full basket takes no more pieces.
+            return HasBlock(cell) && _world.GetBlock(cell).IsDiggable && !_basket.IsFull && _reach.CanReach(_movement.Cell, cell);
         }
 
         // The cursor can rest past the world edge, on the sky or on a dug cell -> no block there
