@@ -8,6 +8,7 @@ namespace MeineMine
     {
         [SerializeField] private MinerInput _input;
         [SerializeField] private MinerDigging _digging;
+        [SerializeField] private MinerPlacing _placing;
         [Tooltip("The sprite is white, this color tints it")]
         [SerializeField] private Color _color = Color.white;
         [Tooltip("Warning from the palette in GDD chapter 8")]
@@ -27,6 +28,7 @@ namespace MeineMine
         private void OnEnable()
         {
             _digging.ActionRejected += OnActionRejected;
+            _placing.ActionRejected += OnActionRejected;
         }
 
         private void LateUpdate()
@@ -40,6 +42,7 @@ namespace MeineMine
         private void OnDisable()
         {
             _digging.ActionRejected -= OnActionRejected;
+            _placing.ActionRejected -= OnActionRejected;
         }
 
         private void OnActionRejected()

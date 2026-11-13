@@ -3,13 +3,15 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Holds which block lies in each cell of the world grid and the rock of the layer there</summary>
+    /// <summary>Holds which block lies in each cell of the world grid, the rock of the layer there and the ladders</summary>
     public class World : MonoBehaviour
     {
         // Indexed [x, y], y = 0 is the bottom row, null is an empty cell
         private BlockType[,] _blocks;
         // Rock of the layer in each cell, indexed the same, it never changes
         private BlockType[,] _rocks;
+        // Indexed the same, a cell with a ladder stays empty for walking and digging
+        private bool[,] _ladders;
 
         public int Width => _blocks.GetLength(0);
         public int Height => _blocks.GetLength(1);
@@ -21,6 +23,7 @@ namespace MeineMine
         {
             _blocks = blocks;
             _rocks = rocks;
+            _ladders = new bool[Width, Height];
             Filled?.Invoke();
         }
 
@@ -28,6 +31,18 @@ namespace MeineMine
         {
             _blocks[cell.x, cell.y] = null;
             CellChanged?.Invoke(cell);
+        }
+
+        /// <summary>The caller checks that the cell is empty and inside the world</summary>
+        public void PlaceLadder(Vector2Int cell)
+        {
+            _ladders[cell.x, cell.y] = true;
+            CellChanged?.Invoke(cell);
+        }
+
+        public bool HasLadder(Vector2Int cell)
+        {
+            return _ladders[cell.x, cell.y];
         }
 
         public BlockType GetBlock(Vector2Int cell)

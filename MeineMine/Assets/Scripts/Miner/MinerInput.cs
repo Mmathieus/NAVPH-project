@@ -12,10 +12,13 @@ namespace MeineMine
         [SerializeField] private InputActionReference _point;
         [Tooltip("Miner/Dig, the left mouse button")]
         [SerializeField] private InputActionReference _dig;
+        [Tooltip("Miner/PlaceLadder, R")]
+        [SerializeField] private InputActionReference _placeLadder;
         [Tooltip("Turns the mouse on the screen into a point in the world")]
         [SerializeField] private Camera _camera;
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private MinerDigging _digging;
+        [SerializeField] private MinerPlacing _placing;
 
         // The Grid sits at the origin with cells of 1 unit -> the cell is the point rounded down
         public Vector2Int CursorCell => Vector2Int.FloorToInt(_camera.ScreenToWorldPoint(_point.action.ReadValue<Vector2>()));
@@ -31,6 +34,14 @@ namespace MeineMine
             else
             {
                 _digging.StopDigging();
+            }
+            if (_placeLadder.action.IsPressed())
+            {
+                _placing.PlaceLadder(CursorCell);
+            }
+            else
+            {
+                _placing.StopPlacing();
             }
         }
     }

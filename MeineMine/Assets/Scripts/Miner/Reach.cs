@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Tells which blocks the miner reaches, never through a wall into the next tunnel or cave</summary>
+    /// <summary>Tells which blocks and empty cells the miner reaches, never through a wall into the next tunnel or cave</summary>
     public class Reach
     {
         // The four cells that share a side with a cell
@@ -35,6 +35,13 @@ namespace MeineMine
                 }
             }
             return false;
+        }
+
+        /// <summary>Whether the cell is empty, within reach and connected to the miner through empty cells</summary>
+        public bool CanReachEmpty(Vector2Int minerCell, Vector2Int cell)
+        {
+            // Only empty cells within reach get connected -> a block or a cell out of reach is never among them
+            return ConnectedCells(minerCell).Contains(cell);
         }
 
         // Empty cells within reach, connected to the feet through empty cells within reach, found by a breadth-first search

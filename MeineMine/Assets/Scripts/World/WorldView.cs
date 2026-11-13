@@ -3,16 +3,19 @@ using UnityEngine.Tilemaps;
 
 namespace MeineMine
 {
-    /// <summary>Draws the blocks of World on tilemaps, an ore as an overlay over the rock of its cell</summary>
+    /// <summary>Draws the blocks of World on tilemaps, an ore as an overlay over the rock of its cell, ladders on their own</summary>
     public class WorldView : MonoBehaviour
     {
         [SerializeField] private World _world;
         [SerializeField] private Tilemap _blocks;
         [Tooltip("Only ore overlays, its renderer sorts above Blocks")]
         [SerializeField] private Tilemap _ores;
+        [Tooltip("Only ladders, its renderer sorts under the miner")]
+        [SerializeField] private Tilemap _ladders;
         [Tooltip("Soil in the top row is drawn as grass")]
         [SerializeField] private BlockType _soil;
         [SerializeField] private TileBase _grass;
+        [SerializeField] private TileBase _ladder;
 
         private void OnEnable()
         {
@@ -46,6 +49,7 @@ namespace MeineMine
         {
             _blocks.SetTile((Vector3Int)cell, BlockTileOf(cell));
             _ores.SetTile((Vector3Int)cell, OreTileOf(cell));
+            _ladders.SetTile((Vector3Int)cell, _world.HasLadder(cell) ? _ladder : null);
         }
 
         private TileBase BlockTileOf(Vector2Int cell)
