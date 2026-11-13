@@ -795,6 +795,7 @@ GameObject:
   m_Component:
   - component: {fileID: 753891466}
   - component: {fileID: 753891467}
+  - component: {fileID: 753891468}
   m_Layer: 0
   m_Name: Legs
   m_TagString: Untagged
@@ -877,6 +878,28 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!95 &753891468
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 753891465}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 7d9c61863fd56744894d5575021a545b, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &946812964
 GameObject:
   m_ObjectHideFlags: 0
@@ -1233,6 +1256,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1419975499}
   - component: {fileID: 1419975500}
+  - component: {fileID: 1419975501}
   m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
@@ -1315,6 +1339,28 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!95 &1419975501
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1419975498}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: a9bc7f2f2db86cb459afb72a772fd85c, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1472607026
 GameObject:
   m_ObjectHideFlags: 0
@@ -1420,6 +1466,7 @@ GameObject:
   - component: {fileID: 1767921622}
   - component: {fileID: 1767921624}
   - component: {fileID: 1767921625}
+  - component: {fileID: 1767921626}
   m_Layer: 0
   m_Name: Miner
   m_TagString: Untagged
@@ -1509,7 +1556,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c133755b4b4d666498987167f81ac7a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.Basket
-  _capacity: 20
+  _capacity: 100
+--- !u!114 &1767921626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1767921620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1880b90f8ad8da6438c7203aabe9dd11, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.MinerAnimation
+  _world: {fileID: 1472607029}
+  _movement: {fileID: 1767921623}
+  _digging: {fileID: 1767921624}
+  _legs: {fileID: 753891468}
+  _body: {fileID: 1419975501}
+  _legsRenderer: {fileID: 753891467}
+  _bodyRenderer: {fileID: 1419975500}
 --- !u!1 &1880612521
 GameObject:
   m_ObjectHideFlags: 0

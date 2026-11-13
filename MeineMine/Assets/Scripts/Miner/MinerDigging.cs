@@ -22,6 +22,9 @@ namespace MeineMine
         // The target is a block that cannot be dug and it was already reported
         private bool _isRejected;
 
+        /// <summary>The target is being dug, a target that cannot be dug never starts</summary>
+        public bool IsDigging => _digTime > 0f;
+        public Vector2Int Target => _target;
         /// <summary>Progress from 0 to 1, falls to 0 when the digging stops before the block is dug</summary>
         public event Action<Vector2Int, float> DigProgressed;
         public event Action<Vector2Int, BlockType> BlockDug;
