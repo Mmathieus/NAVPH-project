@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Walks the miner sideways through the empty cells of World, up a step, along a ladder and down by falling</summary>
+    /// <summary>Moves the miner through the empty cells of World by walking, stepping up, climbing and falling, a high fall hurts</summary>
     public class MinerMovement : MonoBehaviour
     {
         private enum Motion
@@ -21,6 +21,7 @@ namespace MeineMine
         private const float Pixel = 1f / 16f;
 
         [SerializeField] private World _world;
+        [SerializeField] private Health _health;
         [Tooltip("Blocks per second")]
         [SerializeField] private float _walkSpeed = 5f;
         [Tooltip("Blocks per second, up and down a ladder")]
@@ -29,6 +30,10 @@ namespace MeineMine
         [SerializeField] private float _fallAcceleration = 50f;
         [Tooltip("Blocks per second, the fall gets no faster")]
         [SerializeField] private float _maxFallSpeed = 20f;
+        [Tooltip("Blocks, a fall this high or lower does not hurt, GDD chapter 4")]
+        [SerializeField] private int _safeFallHeight = 4;
+        [Tooltip("Points of health for each block of the fall above the safe height")]
+        [SerializeField] private int _fallDamagePerBlock = 10;
         [Tooltip("Seconds, how long the body takes to rise by the 1 block of a step")]
         [SerializeField] private float _stepUpTime = 0.15f;
         [Tooltip("Column where the miner starts on the surface, in front of the warehouse")]
@@ -51,6 +56,8 @@ namespace MeineMine
         private float _stepUpX;
         // Blocks per second
         private float _fallSpeed;
+        // Row of the feet where the fall started, the height of the fall counts from it
+        private int _fallStartRow;
 
         /// <summary>Cell of the feet, in the column under the middle of the body</summary>
         public Vector2Int Cell => new Vector2Int(Mathf.FloorToInt(transform.position.x), _row);
@@ -307,6 +314,7 @@ namespace MeineMine
                 {
                     _motion = Motion.Walking;
                     transform.position = new Vector2(x, _row);
+                    HurtByFall();
                 }
             }
         }
@@ -315,8 +323,19 @@ namespace MeineMine
         {
             // Off a ladder between rows the feet are under the floor of the row above
             _row = Mathf.CeilToInt(transform.position.y);
+            _fallStartRow = _row;
             _motion = Motion.Falling;
             _fallSpeed = 0f;
+        }
+
+        // Every block above the safe height hurts, a caught ladder ends the fall like a floor
+        private void HurtByFall()
+        {
+            int height = _fallStartRow - _row;
+            if (height > _safeFallHeight)
+            {
+                _health.Damage((height - _safeFallHeight) * _fallDamagePerBlock);
+            }
         }
 
         // The body is 2 blocks high, between rows it reaches into 3 of them
