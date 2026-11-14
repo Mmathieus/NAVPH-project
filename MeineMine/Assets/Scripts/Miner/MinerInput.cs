@@ -6,7 +6,7 @@ namespace MeineMine
     /// <summary>Turns the keys and the mouse of the player into commands for the miner</summary>
     public class MinerInput : MonoBehaviour
     {
-        [Tooltip("Miner/Move, A and D walk")]
+        [Tooltip("Miner/Move, A and D walk, W and S climb a ladder")]
         [SerializeField] private InputActionReference _move;
         [Tooltip("Miner/Point, the mouse on the screen in pixels")]
         [SerializeField] private InputActionReference _point;
@@ -25,8 +25,10 @@ namespace MeineMine
 
         private void Update()
         {
-            // Keys give x exactly -1, 0 or 1
-            _movement.Walk(Mathf.RoundToInt(_move.action.ReadValue<Vector2>().x));
+            // A key gives -1 or 1 on its axis, two keys on both axes about 0.71 -> rounding keeps -1, 0 or 1
+            Vector2 move = _move.action.ReadValue<Vector2>();
+            _movement.Walk(Mathf.RoundToInt(move.x));
+            _movement.Climb(Mathf.RoundToInt(move.y));
             if (_dig.action.IsPressed())
             {
                 _digging.Dig(CursorCell);

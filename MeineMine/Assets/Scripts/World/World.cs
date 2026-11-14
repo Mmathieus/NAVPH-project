@@ -40,9 +40,10 @@ namespace MeineMine
             CellChanged?.Invoke(cell);
         }
 
+        /// <summary>Outside the world never, the cursor and the head of the miner can be in the sky</summary>
         public bool HasLadder(Vector2Int cell)
         {
-            return _ladders[cell.x, cell.y];
+            return IsInside(cell) && _ladders[cell.x, cell.y];
         }
 
         public BlockType GetBlock(Vector2Int cell)

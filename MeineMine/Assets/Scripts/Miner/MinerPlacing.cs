@@ -38,7 +38,7 @@ namespace MeineMine
                 _isRejected = false;
             }
             // A ladder already there is nothing to do -> dragging along a ladder does not flash
-            if (_world.IsInside(cell) && _world.HasLadder(cell))
+            if (_world.HasLadder(cell))
             {
                 return;
             }

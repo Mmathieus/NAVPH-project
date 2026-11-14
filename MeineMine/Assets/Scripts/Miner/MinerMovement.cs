@@ -2,13 +2,14 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Walks the miner sideways through the empty cells of World, up a step and down by falling</summary>
+    /// <summary>Walks the miner sideways through the empty cells of World, up a step, along a ladder and down by falling</summary>
     public class MinerMovement : MonoBehaviour
     {
         private enum Motion
         {
             Walking,
             SteppingUp,
+            Climbing,
             Falling,
         }
 
@@ -22,6 +23,8 @@ namespace MeineMine
         [SerializeField] private World _world;
         [Tooltip("Blocks per second")]
         [SerializeField] private float _walkSpeed = 5f;
+        [Tooltip("Blocks per second, up and down a ladder")]
+        [SerializeField] private float _climbSpeed = 2.5f;
         [Tooltip("Blocks per second squared, how fast the fall speeds up")]
         [SerializeField] private float _fallAcceleration = 50f;
         [Tooltip("Blocks per second, the fall gets no faster")]
@@ -33,9 +36,14 @@ namespace MeineMine
 
         // Row of the feet, the body takes it and the row above.
         // While stepping up or falling the feet are less than 1 block under the floor of this row.
+        // While climbing the feet stop anywhere, this is the nearest whole row.
         private int _row;
         // -1 left, 0 none, 1 right
         private int _walkDirection;
+        // -1 down, 0 none, 1 up
+        private int _climbDirection;
+        // W or S went down in this frame, it was not held before
+        private bool _isClimbPressed;
         private Motion _motion;
         // From 0 at the lower floor to 1 on the step
         private float _stepUpProgress;
@@ -60,10 +68,30 @@ namespace MeineMine
             switch (_motion)
             {
                 case Motion.Walking:
-                    WalkSideways();
+                    // W and S go first -> with W and D held the miner climbs to the top of the ladder and only then walks on
+                    if (CanStartClimbing())
+                    {
+                        _motion = Motion.Climbing;
+                        TryClimb();
+                    }
+                    else if (CanLetGo())
+                    {
+                        StartFalling();
+                    }
+                    else
+                    {
+                        WalkSideways();
+                    }
                     break;
                 case Motion.SteppingUp:
                     StepUp();
+                    break;
+                case Motion.Climbing:
+                    // A and D count only once W and S do not move the miner
+                    if (!TryClimb())
+                    {
+                        ClimbSideways();
+                    }
                     break;
                 case Motion.Falling:
                     Fall();
@@ -82,6 +110,13 @@ namespace MeineMine
             _walkDirection = direction;
         }
 
+        /// <summary>1 climbs up a ladder, -1 down, 0 stops at once, called every frame like Walk</summary>
+        public void Climb(int direction)
+        {
+            _isClimbPressed = direction != 0 && direction != _climbDirection;
+            _climbDirection = direction;
+        }
+
         private void OnFilled()
         {
             // The top row of the world is the surface -> the miner stands in the row above it.
@@ -90,26 +125,36 @@ namespace MeineMine
             transform.position = new Vector2(_spawnColumn + 0.5f, _row);
         }
 
+        // Also between rows on a ladder, the height stays as it is
         private void WalkSideways()
         {
+            float y = transform.position.y;
+            // Before the step, the miner walks off this block or this ladder
+            bool isOnBlock = IsOnBlock();
             float x = transform.position.x + _walkDirection * Mathf.Min(_walkSpeed * Time.deltaTime, MaxDistancePerFrame);
             // Column the front edge of the body walks into
             int column = Mathf.FloorToInt(x + _walkDirection * BodyHalfWidth);
-            if (CanStepUp(column))
+            // Only off a block, not off a ladder -> a ladder has to reach the floor beside it
+            if (isOnBlock && CanStepUp(column))
             {
                 StartSteppingUp(column);
                 return;
             }
-            if (!CanStand(new Vector2Int(column, _row)))
+            if (!Fits(column, y))
             {
                 x = FlushAgainst(column);
             }
-            transform.position = new Vector2(x, _row);
-            // The miner walked past an edge or the floor under the miner was dug
-            if (!HasFloor())
+            // On a ladder the miner goes past the middle of its column only where the whole body fits beside it.
+            // Toward a wall the miner then only turns.
+            if (!isOnBlock && !Fits(Cell.x + _walkDirection, y))
             {
-                _motion = Motion.Falling;
-                _fallSpeed = 0f;
+                x = StopAtMiddle(x);
+            }
+            transform.position = new Vector2(x, y);
+            // The miner walked past an edge or off a ladder, or the floor under the miner was dug
+            if (!IsOnBlock() && !IsOnLadder())
+            {
+                StartFalling();
             }
         }
 
@@ -118,7 +163,7 @@ namespace MeineMine
         private bool CanStepUp(int column)
         {
             return !_world.IsEmpty(new Vector2Int(column, _row))
-                && CanStand(new Vector2Int(column, _row + 1))
+                && Fits(column, _row + 1)
                 && _world.IsEmpty(new Vector2Int(column - _walkDirection, _row + 2));
         }
 
@@ -126,6 +171,14 @@ namespace MeineMine
         private float FlushAgainst(int column)
         {
             return _walkDirection > 0 ? column - BodyHalfWidth : column + 1 + BodyHalfWidth;
+        }
+
+        // x of the body stopped at the middle of its column, a body already past the middle stays where it is
+        private float StopAtMiddle(float x)
+        {
+            float middle = Cell.x + 0.5f;
+            float limit = _walkDirection > 0 ? Mathf.Max(middle, transform.position.x) : Mathf.Min(middle, transform.position.x);
+            return _walkDirection > 0 ? Mathf.Min(x, limit) : Mathf.Max(x, limit);
         }
 
         private void StartSteppingUp(int column)
@@ -153,6 +206,86 @@ namespace MeineMine
             }
         }
 
+        // Up with a rung at the feet and room above the head, down onto a rung under the feet
+        private bool CanStartClimbing()
+        {
+            if (_climbDirection > 0)
+            {
+                return _world.HasLadder(Cell) && _world.IsEmpty(Cell + 2 * Vector2Int.up);
+            }
+            return _climbDirection < 0 && _world.HasLadder(Cell + Vector2Int.down);
+        }
+
+        // S held down the ladder stops at its bottom, a new press of S there lets go.
+        // The rung under the feet was checked before -> without a block under them the miner hangs on the last rung.
+        private bool CanLetGo()
+        {
+            return _climbDirection < 0 && _isClimbPressed && !HasFloor();
+        }
+
+        // Along the ladder while W or S is held, false when nothing moves the miner
+        private bool TryClimb()
+        {
+            if (_climbDirection == 0)
+            {
+                return false;
+            }
+            float y = transform.position.y;
+            float distance = Mathf.Min(_climbSpeed * Time.deltaTime, MaxDistancePerFrame);
+            float target = _climbDirection > 0 ? ClimbUp(y, distance) : ClimbDown(y, distance);
+            if (target == y)
+            {
+                return false;
+            }
+            // Into the middle of the column, onto the ladder
+            float x = Mathf.MoveTowards(transform.position.x, Cell.x + 0.5f, _walkSpeed * Time.deltaTime);
+            transform.position = new Vector2(x, target);
+            _row = Mathf.RoundToInt(target);
+            return true;
+        }
+
+        // Up to the next row boundary at most, without a rung in its row or under a block above the head
+        private float ClimbUp(float y, float distance)
+        {
+            int boundary = Mathf.CeilToInt(y);
+            var feet = new Vector2Int(Cell.x, boundary);
+            // Past the boundary the feet enter its row and the head the row 2 higher
+            bool canPass = _world.HasLadder(feet) && _world.IsEmpty(feet + 2 * Vector2Int.up);
+            return canPass ? y + distance : Mathf.Min(y + distance, boundary);
+        }
+
+        // Down to the next row boundary at most, without a rung in the row under it
+        private float ClimbDown(float y, float distance)
+        {
+            int boundary = Mathf.FloorToInt(y);
+            bool canPass = _world.HasLadder(new Vector2Int(Cell.x, boundary - 1));
+            return canPass ? y - distance : Mathf.Max(y - distance, boundary);
+        }
+
+        // Between rows A and D go straight sideways where the whole body fits at its height, as to a ladder beside.
+        // Into a tunnel the miner first levels with the nearest whole row, at most half a block -> no exact stop needed.
+        private void ClimbSideways()
+        {
+            if (_walkDirection != 0)
+            {
+                float y = transform.position.y;
+                int next = Cell.x + _walkDirection;
+                if (!Fits(next, y) && Fits(next, _row))
+                {
+                    transform.position = new Vector2(transform.position.x, Mathf.MoveTowards(y, _row, _climbSpeed * Time.deltaTime));
+                }
+                else
+                {
+                    WalkSideways();
+                }
+            }
+            // In a whole row the miner walks sideways freely, a rung at the feet holds the miner
+            if (_motion == Motion.Climbing && transform.position.y == _row)
+            {
+                _motion = Motion.Walking;
+            }
+        }
+
         // Down with no steering in the air, the body only finishes its step into the column under its middle
         private void Fall()
         {
@@ -167,7 +300,8 @@ namespace MeineMine
             if (y <= _row - 1)
             {
                 _row--;
-                if (HasFloor())
+                // The falling miner meets the top of a ladder first and catches it there
+                if (HasFloor() || IsOnLadder())
                 {
                     _motion = Motion.Walking;
                     transform.position = new Vector2(x, _row);
@@ -175,16 +309,43 @@ namespace MeineMine
             }
         }
 
-        // The body is 2 blocks high
-        private bool CanStand(Vector2Int cell)
+        private void StartFalling()
         {
-            return _world.IsEmpty(cell) && _world.IsEmpty(cell + Vector2Int.up);
+            // Off a ladder between rows the feet are under the floor of the row above
+            _row = Mathf.CeilToInt(transform.position.y);
+            _motion = Motion.Falling;
+            _fallSpeed = 0f;
+        }
+
+        // The body is 2 blocks high, between rows it reaches into 3 of them
+        private bool Fits(int column, float y)
+        {
+            for (int row = Mathf.FloorToInt(y); row < y + 2f; row++)
+            {
+                if (!_world.IsEmpty(new Vector2Int(column, row)))
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         // A block under the cell of the feet
         private bool HasFloor()
         {
             return !_world.IsEmpty(Cell + Vector2Int.down);
+        }
+
+        // Stands on a block, with the feet between rows on a ladder the miner stands on nothing
+        private bool IsOnBlock()
+        {
+            return transform.position.y == _row && HasFloor();
+        }
+
+        // A rung at the feet holds the miner and a rung under them is a floor, a ladder only at the head does neither
+        private bool IsOnLadder()
+        {
+            return _world.HasLadder(Cell) || _world.HasLadder(Cell + Vector2Int.down);
         }
     }
 }
