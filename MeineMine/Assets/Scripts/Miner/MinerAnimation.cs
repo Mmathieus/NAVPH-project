@@ -9,6 +9,8 @@ namespace MeineMine
         // Parameters of the Animator Controllers, an id is faster than the name every frame
         private static readonly int IsWalkingId = Animator.StringToHash("IsWalking");
         private static readonly int IsFallingId = Animator.StringToHash("IsFalling");
+        private static readonly int IsClimbingId = Animator.StringToHash("IsClimbing");
+        private static readonly int ClimbSpeedId = Animator.StringToHash("ClimbSpeed");
         private static readonly int IsDiggingId = Animator.StringToHash("IsDigging");
 
         [SerializeField] private World _world;
@@ -31,18 +33,30 @@ namespace MeineMine
             _wasFalling = _movement.IsFalling;
             if (hasFallStarted)
             {
-                // At the start of a fall the feet are still in the row above the hole
-                _isLongFall = _world.IsEmpty(_movement.Cell + 2 * Vector2Int.down);
+                // At the start of a fall the feet are still in the row above the hole.
+                // A block or a ladder 2 rows under them catches the miner after 1 block.
+                Vector2Int landing = _movement.Cell + 2 * Vector2Int.down;
+                _isLongFall = _world.IsEmpty(landing) && !_world.HasLadder(landing);
             }
             // A step down shows the walk like a step up (game.md 10)
             bool isFalling = _movement.IsFalling && _isLongFall;
             // Against a wall the player holds a direction but the miner stays -> the legs stand
-            bool isWalking = !isFalling && transform.position != _lastPosition;
+            bool isMoving = transform.position != _lastPosition;
             _lastPosition = transform.position;
+            // On a ladder the miner climbs, also sideways
+            bool isWalking = !isFalling && !_movement.IsClimbing && isMoving;
+            // A miner hanging still holds the frame where it stopped
+            float climbSpeed = isMoving ? 1f : 0f;
             _legs.SetBool(IsWalkingId, isWalking);
             _legs.SetBool(IsFallingId, isFalling);
+            _legs.SetBool(IsClimbingId, _movement.IsClimbing);
+            _legs.SetFloat(ClimbSpeedId, climbSpeed);
             _body.SetBool(IsWalkingId, isWalking);
             _body.SetBool(IsFallingId, isFalling);
+            // From a ladder the body digs turned to the block, the legs keep climbing.
+            // It stays turned while the dig button is held -> between two blocks it does not flip to the back and again.
+            _body.SetBool(IsClimbingId, _movement.IsClimbing && !_digging.IsDigHeld);
+            _body.SetFloat(ClimbSpeedId, climbSpeed);
             _body.SetBool(IsDiggingId, _digging.IsDigging);
             Face(FacingDirection(hasFallStarted));
         }
@@ -54,6 +68,11 @@ namespace MeineMine
             {
                 // A block straight above or below has no side
                 return Math.Sign(_digging.Target.x - _movement.Cell.x);
+            }
+            // On a ladder the sprites show the back, the miner turns once it steps off sideways
+            if (_movement.IsClimbing)
+            {
+                return 0;
             }
             // A and D do nothing in a fall, but the step over an edge that starts it is in the same frame
             return _movement.IsFalling && !hasFallStarted ? 0 : _movement.WalkDirection;

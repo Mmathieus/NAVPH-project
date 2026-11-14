@@ -15,7 +15,7 @@ namespace MeineMine
         [SerializeField] private float _digTimePerHardness = 0.25f;
 
         private Reach _reach;
-        private bool _isDigging;
+        private bool _isDigHeld;
         private Vector2Int _target;
         // Seconds the target has been dug since the last start
         private float _digTime;
@@ -24,6 +24,8 @@ namespace MeineMine
 
         /// <summary>The target is being dug, a target that cannot be dug never starts</summary>
         public bool IsDigging => _digTime > 0f;
+        /// <summary>The player holds the dig button, also over a cell with nothing to dig</summary>
+        public bool IsDigHeld => _isDigHeld;
         public Vector2Int Target => _target;
         public float DigReach => _digReach;
         /// <summary>Progress from 0 to 1, falls to 0 when the digging stops before the block is dug</summary>
@@ -39,7 +41,7 @@ namespace MeineMine
 
         private void Update()
         {
-            if (!_isDigging)
+            if (!_isDigHeld)
             {
                 return;
             }
@@ -75,14 +77,14 @@ namespace MeineMine
                 _target = cell;
                 _isRejected = false;
             }
-            _isDigging = true;
+            _isDigHeld = true;
         }
 
         /// <summary>Called every frame while the dig button is up</summary>
         public void StopDigging()
         {
             ResetProgress();
-            _isDigging = false;
+            _isDigHeld = false;
             _isRejected = false;
         }
 
