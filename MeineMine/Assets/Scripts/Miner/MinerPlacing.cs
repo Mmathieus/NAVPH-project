@@ -20,8 +20,6 @@ namespace MeineMine
 
         /// <summary>The held key aims at a cell that cannot take a ladder, once until the target or the key changes</summary>
         public event Action ActionRejected;
-        /// <summary>The held key finds the supply empty, once like ActionRejected, the HUD shows it instead of the cursor</summary>
-        public event Action<SupplyType> SupplyRejected;
         public event Action<Vector2Int, SupplyType> SupplyPlaced;
 
         private void Start()
@@ -79,7 +77,7 @@ namespace MeineMine
             }
             else
             {
-                SupplyRejected?.Invoke(_ladder);
+                _inventory.Reject(_ladder);
             }
         }
     }

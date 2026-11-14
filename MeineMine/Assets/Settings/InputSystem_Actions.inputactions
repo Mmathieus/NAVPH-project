@@ -45,6 +45,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "UseFirstAidKit",
+                    "type": "Button",
+                    "id": "d878991e-1c3f-4847-933e-b0cf3ecc25ec",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -133,6 +143,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "PlaceLadder",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6926623a-6ba5-4e4e-a866-8e4cd904d758",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "UseFirstAidKit",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

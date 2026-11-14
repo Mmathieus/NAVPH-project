@@ -8,7 +8,6 @@ namespace MeineMine
     public class SupplySlot : MonoBehaviour
     {
         [SerializeField] private Inventory _inventory;
-        [SerializeField] private MinerPlacing _placing;
         [SerializeField] private SupplyType _supply;
         [Tooltip("Pieces in the inventory, for example 14")]
         [SerializeField] private TMP_Text _count;
@@ -27,7 +26,7 @@ namespace MeineMine
         private void OnEnable()
         {
             _inventory.InventoryChanged += OnInventoryChanged;
-            _placing.SupplyRejected += OnSupplyRejected;
+            _inventory.SupplyRejected += OnSupplyRejected;
         }
 
         // The inventory announces only a change -> the slot draws the starting pieces itself
@@ -46,7 +45,7 @@ namespace MeineMine
         private void OnDisable()
         {
             _inventory.InventoryChanged -= OnInventoryChanged;
-            _placing.SupplyRejected -= OnSupplyRejected;
+            _inventory.SupplyRejected -= OnSupplyRejected;
         }
 
         private void OnInventoryChanged()

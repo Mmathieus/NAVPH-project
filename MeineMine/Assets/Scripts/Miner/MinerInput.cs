@@ -14,11 +14,14 @@ namespace MeineMine
         [SerializeField] private InputActionReference _dig;
         [Tooltip("Miner/PlaceLadder, R")]
         [SerializeField] private InputActionReference _placeLadder;
+        [Tooltip("Miner/UseFirstAidKit, Q")]
+        [SerializeField] private InputActionReference _useFirstAidKit;
         [Tooltip("Turns the mouse on the screen into a point in the world")]
         [SerializeField] private Camera _camera;
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private MinerDigging _digging;
         [SerializeField] private MinerPlacing _placing;
+        [SerializeField] private Health _health;
 
         // The Grid sits at the origin with cells of 1 unit -> the cell is the point rounded down
         public Vector2Int CursorCell => Vector2Int.FloorToInt(_camera.ScreenToWorldPoint(_point.action.ReadValue<Vector2>()));
@@ -44,6 +47,11 @@ namespace MeineMine
             else
             {
                 _placing.StopPlacing();
+            }
+            // One kit per press, a held Q does not use more
+            if (_useFirstAidKit.action.WasPressedThisFrame())
+            {
+                _health.UseFirstAidKit();
             }
         }
     }

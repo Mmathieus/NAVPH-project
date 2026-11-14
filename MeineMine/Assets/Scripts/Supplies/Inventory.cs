@@ -13,6 +13,8 @@ namespace MeineMine
         private readonly Dictionary<SupplyType, int> _counts = new Dictionary<SupplyType, int>();
 
         public event Action InventoryChanged;
+        /// <summary>An action with the supply was rejected, the HUD shows it on the slot of the supply instead of the cursor</summary>
+        public event Action<SupplyType> SupplyRejected;
 
         private void Awake()
         {
@@ -37,6 +39,12 @@ namespace MeineMine
         {
             _counts[supply]--;
             InventoryChanged?.Invoke();
+        }
+
+        /// <summary>Announces SupplyRejected, called by whoever rejects an action with the supply</summary>
+        public void Reject(SupplyType supply)
+        {
+            SupplyRejected?.Invoke(supply);
         }
     }
 }
