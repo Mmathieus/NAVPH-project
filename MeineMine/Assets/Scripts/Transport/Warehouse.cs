@@ -1,0 +1,41 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MeineMine
+{
+    /// <summary>Holds the resources in the warehouse and the spoil on the spoil heap, both from unloaded baskets</summary>
+    public class Warehouse : MonoBehaviour
+    {
+        [SerializeField] private Basket _basket;
+
+        private readonly Dictionary<BlockType, int> _resources = new Dictionary<BlockType, int>();
+        private int _spoilCount;
+
+        public int SpoilCount => _spoilCount;
+        public event Action BasketUnloaded;
+
+        /// <summary>Unloads the basket of the miner, rejected when it is empty</summary>
+        public void UnloadBasket()
+        {
+            if (_basket.IsEmpty)
+            {
+                _basket.Reject();
+                return;
+            }
+            // Spoil goes to the spoil heap, every other block to the warehouse
+            foreach (KeyValuePair<BlockType, int> pieces in _basket.TakeAll())
+            {
+                if (pieces.Key.IsSpoil)
+                {
+                    _spoilCount += pieces.Value;
+                }
+                else
+                {
+                    _resources[pieces.Key] = _resources.GetValueOrDefault(pieces.Key) + pieces.Value;
+                }
+            }
+            BasketUnloaded?.Invoke();
+        }
+    }
+}
