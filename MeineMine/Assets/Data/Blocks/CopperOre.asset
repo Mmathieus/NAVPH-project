@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ddf10ab9202730a40a8d86a291f641d3, type: 3}
   m_Name: CopperOre
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.BlockType
+  _displayName: "Me\u010F"
   _hardness: 4
   _stability: 2
   _value: 5

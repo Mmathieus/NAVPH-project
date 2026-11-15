@@ -9,6 +9,7 @@ namespace MeineMine
         [SerializeField] private MinerInput _input;
         [SerializeField] private MinerDigging _digging;
         [SerializeField] private MinerPlacing _placing;
+        [SerializeField] private Screens _screens;
         [Tooltip("The sprite is white, this color tints it")]
         [SerializeField] private Color _color = Color.white;
         [Tooltip("Warning from the palette in GDD chapter 8")]
@@ -33,6 +34,8 @@ namespace MeineMine
 
         private void LateUpdate()
         {
+            // An open screen turns off the mouse of the game -> the cell under it would be wrong
+            _renderer.enabled = !_screens.IsOpen;
             // The pivot of the sprite is in its middle, the cell starts at its bottom left corner
             transform.position = _input.CursorCell + new Vector2(0.5f, 0.5f);
             _rejectedTimeLeft -= Time.deltaTime;

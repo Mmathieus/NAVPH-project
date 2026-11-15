@@ -7,6 +7,8 @@ namespace MeineMine
     [CreateAssetMenu(menuName = "Meine Mine/BlockType")]
     public class BlockType : ScriptableObject
     {
+        [Tooltip("Short name of a resource on the contract board and in the HUD, as in the palette of GDD chapter 8")]
+        [SerializeField] private string _displayName;
         [Tooltip("Points, dig time is hardness times the dig time per point of the pickaxe")]
         [SerializeField] private int _hardness;
         [Tooltip("Blocks, how far from the nearest support the ceiling above still holds")]
@@ -22,6 +24,7 @@ namespace MeineMine
         [Tooltip("How WorldView draws the block")]
         [SerializeField] private TileBase _tile;
 
+        public string DisplayName => _displayName;
         public int Hardness => _hardness;
         public int Stability => _stability;
         public int Value => _value;

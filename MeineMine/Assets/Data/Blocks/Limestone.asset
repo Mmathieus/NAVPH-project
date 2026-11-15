@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ddf10ab9202730a40a8d86a291f641d3, type: 3}
   m_Name: Limestone
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.BlockType
+  _displayName: "V\xE1penec"
   _hardness: 8
   _stability: 3
   _value: 2
   _isSpoil: 0
   _isDiggable: 1
+  _isOre: 0
   _tile: {fileID: 11400000, guid: 0f238f3ec837785439d316794bed6e14, type: 2}

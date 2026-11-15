@@ -15,6 +15,17 @@ namespace MeineMine
         public int SpoilCount => _spoilCount;
         public event Action BasketUnloaded;
 
+        public int CountOf(BlockType resource)
+        {
+            return _resources.GetValueOrDefault(resource);
+        }
+
+        /// <summary>Takes pieces of a resource for a contract, the caller checks CountOf first</summary>
+        public void Take(BlockType resource, int count)
+        {
+            _resources[resource] -= count;
+        }
+
         /// <summary>Unloads the basket of the miner, rejected when it is empty</summary>
         public void UnloadBasket()
         {

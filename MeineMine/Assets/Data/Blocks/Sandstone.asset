@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ddf10ab9202730a40a8d86a291f641d3, type: 3}
   m_Name: Sandstone
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.BlockType
+  _displayName: Pieskovec
   _hardness: 3
   _stability: 2
   _value: 1
   _isSpoil: 0
   _isDiggable: 1
+  _isOre: 0
   _tile: {fileID: 11400000, guid: d92ed3a8dca93f44ea52128ec36e1f91, type: 2}

@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace MeineMine
 {
-    /// <summary>Turns E in front of a building into its command, at the warehouse unloading the basket</summary>
+    /// <summary>Turns E in front of a building into its command, unloading the basket or opening and closing the board screen</summary>
     public class Interaction : MonoBehaviour
     {
         [Tooltip("Miner/Interact, E")]
@@ -11,13 +11,32 @@ namespace MeineMine
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Building _warehouseBuilding;
         [SerializeField] private Warehouse _warehouse;
+        [SerializeField] private Building _contractBoardBuilding;
+        [SerializeField] private Screens _screens;
+        [Tooltip("Opened by E in front of the contract board")]
+        [SerializeField] private GameObject _contractBoardScreen;
 
         private void Update()
         {
-            // One unloading per press, a held E does nothing more
-            if (_interact.action.WasPressedThisFrame() && _warehouseBuilding.IsInFront(_movement.Cell))
+            // One use per press, a held E does nothing more
+            if (!_interact.action.WasPressedThisFrame())
+            {
+                return;
+            }
+            // E closes the screen it opened, a screen opened otherwise keeps E off
+            if (_screens.IsOpen)
+            {
+                _screens.Close();
+            }
+            else if (_warehouseBuilding.IsInFront(_movement.Cell))
             {
                 _warehouse.UnloadBasket();
+            }
+            else if (_contractBoardBuilding.IsInFront(_movement.Cell))
+            {
+                _screens.Open(_contractBoardScreen);
+                // An open screen turns off the controls of the game, E stays on to close it
+                _interact.action.Enable();
             }
         }
     }
