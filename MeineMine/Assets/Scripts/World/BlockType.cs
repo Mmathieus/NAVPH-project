@@ -23,6 +23,8 @@ namespace MeineMine
         [SerializeField] private bool _isOre;
         [Tooltip("How WorldView draws the block")]
         [SerializeField] private TileBase _tile;
+        [Tooltip("Only a rock, WorldView draws it in a dug cell of its layer")]
+        [SerializeField] private TileBase _backWallTile;
 
         public string DisplayName => _displayName;
         public int Hardness => _hardness;
@@ -32,5 +34,6 @@ namespace MeineMine
         public bool IsDiggable => _isDiggable;
         public bool IsOre => _isOre;
         public TileBase Tile => _tile;
+        public TileBase BackWallTile => _backWallTile;
     }
 }

@@ -20,3 +20,4 @@ MonoBehaviour:
   _isDiggable: 1
   _isOre: 0
   _tile: {fileID: 11400000, guid: 957fd4ecfa58e4b44954e423d8845642, type: 2}
+  _backWallTile: {fileID: 11400000, guid: 4fc1708a16d33054b90c60c44a6ffbdc, type: 2}
