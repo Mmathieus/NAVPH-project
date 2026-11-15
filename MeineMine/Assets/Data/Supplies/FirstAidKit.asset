@@ -12,4 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3718bf9c63de70248b952da48b125d09, type: 3}
   m_Name: FirstAidKit
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.SupplyType
-  _startCount: 1
+  _price: 75
+  _limit: 1
+  _startCount: 0

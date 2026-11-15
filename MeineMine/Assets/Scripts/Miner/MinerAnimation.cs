@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Plays the animations of the legs and the body from the movement and the digging and turns the miner to its side</summary>
+    /// <summary>Plays the animations of the legs and the body with the owned pickaxe and turns the miner to its side</summary>
     public class MinerAnimation : MonoBehaviour
     {
         // Parameters of the Animator Controllers, an id is faster than the name every frame
@@ -20,11 +20,21 @@ namespace MeineMine
         [SerializeField] private Animator _body;
         [SerializeField] private SpriteRenderer _legsRenderer;
         [SerializeField] private SpriteRenderer _bodyRenderer;
+        [SerializeField] private Upgrades _upgrades;
+        [Tooltip("The pickaxe upgrade, its owned tier picks the controller of the body")]
+        [SerializeField] private UpgradeType _pickaxe;
+        [Tooltip("Controller of the body for each pickaxe tier from 1: MinerBody, then MinerBodyPickaxe2 to 4")]
+        [SerializeField] private RuntimeAnimatorController[] _pickaxeControllers;
 
         private Vector3 _lastPosition;
         private bool _wasFalling;
         // The fall goes down at least 2 blocks, a drop of 1 block is a step down the stairs
         private bool _isLongFall;
+
+        private void OnEnable()
+        {
+            _upgrades.UpgradeBought += OnUpgradeBought;
+        }
 
         // After Update of every script -> the miner has already moved and dug in this frame
         private void LateUpdate()
@@ -59,6 +69,21 @@ namespace MeineMine
             _body.SetFloat(ClimbSpeedId, climbSpeed);
             _body.SetBool(IsDiggingId, _digging.IsDigging);
             Face(FacingDirection(hasFallStarted));
+        }
+
+        private void OnDisable()
+        {
+            _upgrades.UpgradeBought -= OnUpgradeBought;
+        }
+
+        // The override controllers swap only the clips, the states and transitions stay (architecture.md §5).
+        // A new controller starts the body in its default state -> only in the shop with time stopped, LateUpdate sets it right.
+        private void OnUpgradeBought(UpgradeType upgrade)
+        {
+            if (upgrade == _pickaxe)
+            {
+                _body.runtimeAnimatorController = _pickaxeControllers[_upgrades.TierOf(_pickaxe) - 1];
+            }
         }
 
         // -1 left, 1 right, 0 keeps the side, toward the block while digging, else where the player walks (game.md 10)

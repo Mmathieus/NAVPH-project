@@ -34,10 +34,23 @@ namespace MeineMine
             return _counts[supply] > 0;
         }
 
+        /// <summary>The supply has its limit of pieces, the shop sells no more</summary>
+        public bool IsAtLimit(SupplyType supply)
+        {
+            return _counts[supply] >= supply.Limit;
+        }
+
         /// <summary>Takes one piece, the caller checks Has first</summary>
         public void Take(SupplyType supply)
         {
             _counts[supply]--;
+            InventoryChanged?.Invoke();
+        }
+
+        /// <summary>Adds one bought piece, the caller checks IsAtLimit first</summary>
+        public void Add(SupplyType supply)
+        {
+            _counts[supply]++;
             InventoryChanged?.Invoke();
         }
 

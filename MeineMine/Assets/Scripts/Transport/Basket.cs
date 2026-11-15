@@ -7,19 +7,31 @@ namespace MeineMine
     /// <summary>Holds the dug pieces by block type, spoil and resources alike, up to its capacity</summary>
     public class Basket : MonoBehaviour
     {
-        [Tooltip("Pieces, the starting basket from GDD 3.3")]
-        [SerializeField] private int _capacity = 20;
+        [SerializeField] private Upgrades _upgrades;
+        [Tooltip("The basket upgrade, its owned tier sets the capacity")]
+        [SerializeField] private UpgradeType _upgrade;
 
         private readonly Dictionary<BlockType, int> _pieces = new Dictionary<BlockType, int>();
         private int _count;
 
         public int Count => _count;
-        public int Capacity => _capacity;
-        public bool IsFull => _count >= _capacity;
+        /// <summary>Pieces, the value of the owned tier is whole</summary>
+        public int Capacity => Mathf.RoundToInt(_upgrades.ValueOf(_upgrade));
+        public bool IsFull => _count >= Capacity;
         public bool IsEmpty => _count == 0;
         public event Action BasketChanged;
         /// <summary>An action with the basket was rejected, the HUD shows it on the basket bar</summary>
         public event Action BasketRejected;
+
+        private void OnEnable()
+        {
+            _upgrades.UpgradeBought += OnUpgradeBought;
+        }
+
+        private void OnDisable()
+        {
+            _upgrades.UpgradeBought -= OnUpgradeBought;
+        }
 
         /// <summary>One dug block is one piece, the caller checks IsFull first</summary>
         public void Add(BlockType block)
@@ -44,6 +56,15 @@ namespace MeineMine
         public void Reject()
         {
             BasketRejected?.Invoke();
+        }
+
+        // A bigger capacity changes the basket too -> the bar redraws and a full basket takes pieces again
+        private void OnUpgradeBought(UpgradeType upgrade)
+        {
+            if (upgrade == _upgrade)
+            {
+                BasketChanged?.Invoke();
+            }
         }
     }
 }

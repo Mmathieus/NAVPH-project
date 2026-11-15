@@ -9,10 +9,11 @@ namespace MeineMine
         [SerializeField] private World _world;
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Basket _basket;
+        [SerializeField] private Upgrades _upgrades;
+        [Tooltip("The pickaxe upgrade, its owned tier sets the seconds per point of hardness")]
+        [SerializeField] private UpgradeType _pickaxe;
         [Tooltip("Blocks, from the middle of the miner to the middle of the block")]
         [SerializeField] private float _digReach = 3f;
-        [Tooltip("Seconds per point of hardness, the dig time is the hardness of the block times this")]
-        [SerializeField] private float _digTimePerHardness = 0.25f;
 
         private Reach _reach;
         private bool _isDigHeld;
@@ -55,7 +56,7 @@ namespace MeineMine
             // A block that can be dug again is rejected anew when it goes out of reach
             _isRejected = false;
             BlockType block = _world.GetBlock(_target);
-            float digDuration = block.Hardness * _digTimePerHardness;
+            float digDuration = block.Hardness * _upgrades.ValueOf(_pickaxe);
             _digTime += Time.deltaTime;
             if (_digTime < digDuration)
             {
