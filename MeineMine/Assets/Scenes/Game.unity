@@ -1463,7 +1463,7 @@ Transform:
   m_GameObject: {fileID: 269861724}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 74, y: 100, z: 0}
+  m_LocalPosition: {x: 76, y: 100, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5280,7 +5280,7 @@ Transform:
   m_GameObject: {fileID: 792372626}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 60, y: 100, z: 0}
+  m_LocalPosition: {x: 62, y: 100, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5356,7 +5356,7 @@ Transform:
   m_GameObject: {fileID: 822488648}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 52.5, y: 100, z: 0}
+  m_LocalPosition: {x: 53, y: 100, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5376,11 +5376,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.SpoilHeapView
   _warehouse: {fileID: 792372628}
   _stages:
-  - {fileID: 0}
-  - {fileID: -786692352873175221, guid: af6cc3ee0a469ea439ca30ffc81baa51, type: 3}
-  - {fileID: -6752914949153624998, guid: af6cc3ee0a469ea439ca30ffc81baa51, type: 3}
-  - {fileID: 4271892510881949099, guid: af6cc3ee0a469ea439ca30ffc81baa51, type: 3}
-  _piecesPerStage: 20
+  - {fileID: 7609786132455389542, guid: ee2058f0cf76d424b8c108b4c729a75a, type: 3}
+  - {fileID: -671439084711204953, guid: ee2058f0cf76d424b8c108b4c729a75a, type: 3}
+  - {fileID: 3414496613284612228, guid: ee2058f0cf76d424b8c108b4c729a75a, type: 3}
+  - {fileID: 5581975406404454336, guid: ee2058f0cf76d424b8c108b4c729a75a, type: 3}
+  - {fileID: 5645312355336595268, guid: ee2058f0cf76d424b8c108b4c729a75a, type: 3}
+  - {fileID: -1431075798779468369, guid: ee2058f0cf76d424b8c108b4c729a75a, type: 3}
+  - {fileID: 3402376947071519321, guid: ee2058f0cf76d424b8c108b4c729a75a, type: 3}
+  - {fileID: -1174689006, guid: ee2058f0cf76d424b8c108b4c729a75a, type: 3}
+  _piecesPerStage: 6
 --- !u!212 &822488651
 SpriteRenderer:
   serializedVersion: 3
@@ -9400,7 +9404,7 @@ Transform:
   m_GameObject: {fileID: 1402703070}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 67.5, y: 100, z: 0}
+  m_LocalPosition: {x: 69.5, y: 100, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -10119,7 +10123,7 @@ MonoBehaviour:
     _bottomDepth: 100
   _oreDensity: 0.07
   _foundation: {fileID: 11400000, guid: 19e564b28990f8e43a207b6f6d5fa13f, type: 2}
-  _foundationWidth: 30
+  _foundationWidth: 34
   _foundationDepth: 3
 --- !u!114 &1472607029
 MonoBehaviour:
@@ -11548,7 +11552,7 @@ MonoBehaviour:
   _safeFallHeight: 4
   _fallDamagePerBlock: 10
   _stepUpTime: 0.15
-  _spawnColumn: 60
+  _spawnColumn: 67
 --- !u!114 &1767921624
 MonoBehaviour:
   m_ObjectHideFlags: 0

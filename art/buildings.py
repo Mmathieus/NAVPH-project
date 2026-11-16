@@ -1,13 +1,15 @@
 """
-Building sprites of Meine Mine: warehouse, contract board and shop, with a preview.
+Building sprites of Meine Mine: warehouse, contract board, shop and the spoil heap, with a preview.
 
 Run from the repo root: python art/buildings.py
 Widths are in GDD chapter 6, heights follow the camera view at the buildings in the same chapter.
 A building stands at the bottom of its frame and leaves 1 px free at its sides and top for the highlight.
 The highlight is a light ring around the building that E applies to (GDD 7.3).
-Every sheet in MeineMine/Assets/Sprites/Buildings/ has two frames: the building, then its highlight.
-The preview goes to art/previews/buildings.png: each building without and with its highlight, then the camera view at the buildings.
+Sheets go to MeineMine/Assets/Sprites/Buildings/, a building has two frames: the building, then its highlight.
+The spoil heap has a frame for each stage, the first one empty, every next stage adds the same area of spoil.
+The preview goes to art/previews/buildings.png: buildings without and with their highlight, the heap stages, the camera view.
 """
+import math
 import random
 
 from PIL import Image, ImageDraw, ImageFont
@@ -55,6 +57,21 @@ BARREL = (
     ".OOOOOOOOO.",
 )
 BARREL_COLORS = {"O": OUTLINE, "m": STEEL[DARK], "M": STEEL[BASE]} | {str(shade): color for shade, color in enumerate(WOOD)}
+
+# Spoil heap: soil and rubble in the colours of their blocks
+HEAP_STAGES = 7
+# Rise per pixel across, a low slope of loose spoil, about 34 degrees
+HEAP_SLOPE = 2 / 3
+# Pixels, the last stage is about this high: above the miner, under half the warehouse
+HEAP_PEAK = 37
+# The foot of a dump spreads this much past the slope
+HEAP_FOOT = 1.15
+SOIL = palette.ramp(palette.SOIL)
+RUBBLE = palette.ramp(palette.RUBBLE, 1.3)
+# Rubble stones in the spoil: L light, B base, D dark, a dot stays soil
+SMALL_STONES = (("LB", "BD"), ("LB",), ("LBB", "BBD"))
+LARGE_STONES = ((".LB.", "LBBB", "BBBD", ".DD."), ("LBB", "BBD", ".D."), (".LBB", "LBBD", "BBD."))
+STONE_TONES = {"L": LIGHT, "B": BASE, "D": DARK}
 
 
 def tone(ramp, shade):
@@ -337,10 +354,130 @@ def shop():
     return outline(image)
 
 
+def spoil(random_source, width, height):
+    """Soil clods and rubble stones over the whole frame as (ramp, shade), every stage of the heap cuts its shape out of it."""
+    tones = [[(SOIL, random_source.choices((BASE, DARK, LIGHT), (86, 10, 4))[0]) for _ in range(width)] for _ in range(height)]
+    # Small round clods lit from above, a light top edge and a shadow under them
+    for _ in range(width * height // 14):
+        center_x, center_y = random_source.uniform(0, width), random_source.uniform(0, height)
+        radius_x, radius_y = random_source.uniform(0.9, 1.6), random_source.uniform(0.7, 1.1)
+        cells = {
+            (x, y)
+            for y in range(max(0, int(center_y) - 2), min(height, int(center_y) + 3))
+            for x in range(max(0, int(center_x) - 2), min(width, int(center_x) + 3))
+            if ((x + 0.5 - center_x) / radius_x) ** 2 + ((y + 0.5 - center_y) / radius_y) ** 2 < 1
+        }
+        for x, y in cells:
+            tones[y][x] = (SOIL, BASE if (x, y - 1) in cells else LIGHT)
+        for x, y in cells:
+            if (x, y + 1) not in cells and y + 1 < height:
+                tones[y + 1][x] = (SOIL, DARK)
+    # Rubble stones apart from each other, the large ones rolled down to the foot
+    placed = []
+    for _ in range(width * height // 25):
+        y = random_source.randrange(height - 4)
+        large = y > height - 12 and random_source.random() < 0.6
+        shape = random_source.choice(LARGE_STONES if large else SMALL_STONES)
+        x = random_source.randrange(width - len(shape[0]))
+        if any(abs(x - other_x) < 5 and abs(y - other_y) < 4 for other_x, other_y in placed):
+            continue
+        placed.append((x, y))
+        shift = random_source.choice((-1, 0, 0, 1))
+        for offset_y, row in enumerate(shape):
+            for offset_x, mark in enumerate(row):
+                if mark != ".":
+                    tones[y + offset_y][x + offset_x] = (RUBBLE, STONE_TONES[mark] + shift)
+        # The stone casts a shadow on the soil under it
+        for offset_x, mark in enumerate(shape[-1]):
+            if mark != ".":
+                tones[y + len(shape)][x + offset_x] = (SOIL, DARKEST)
+    return tones
+
+
+def dump(center, peak, width):
+    """Height of one dump of spoil in every column: a rounded top and a slope that flattens towards the foot."""
+    reach = peak / HEAP_SLOPE * HEAP_FOOT
+    heights = []
+    for x in range(width):
+        distance = min(1, abs(x - center) / reach)
+        # The hyperbola rounds the top, the power flattens the foot
+        rounded = (math.hypot(distance, 0.15) - 0.15) / (math.hypot(1, 0.15) - 0.15)
+        heights.append(peak * (1 - rounded) ** 1.3)
+    return heights
+
+
+def pour(heights, dumps, factor):
+    """Heights after the dumps, each one scaled by the factor, the heap below stays where a dump is lower."""
+    width = len(heights)
+    for center, size in dumps:
+        # A dump stays inside the frame -> its foot ends at the nearer edge at most
+        cap = min(center, width - 1 - center) * HEAP_SLOPE / HEAP_FOOT
+        heights = [max(old, new) for old, new in zip(heights, dump(center, min(cap, factor * size), width))]
+    return heights
+
+
+def heap_stages(random_source, width):
+    """Heights of the heap at every stage, a stage keeps the heap before it and adds dumps up to its share of the area."""
+    center = (width - 1) / 2
+    full = sum(dump(center, HEAP_PEAK, width))
+    stages = [[0.0] * width]
+    for stage in range(1, HEAP_STAGES + 1):
+        # Dumps near the top at random -> the top stays uneven
+        dumps = [(center + random_source.uniform(-1, 1) * 14, random_source.uniform(0.7, 1.0)) for _ in range(3)]
+        # Bisection for the factor that gives the stage its area, the same for every stage
+        low, high = 0.0, 2.0 * HEAP_PEAK
+        for _ in range(30):
+            middle = (low + high) / 2
+            if sum(pour(stages[-1], dumps, middle)) < full * stage / HEAP_STAGES:
+                low = middle
+            else:
+                high = middle
+        stages.append(pour(stages[-1], dumps, high))
+    return stages
+
+
+def heap_frame(heights, tones, bumps):
+    """One stage of the heap cut out of the spoil, the side facing the light lit like the buildings."""
+    height = len(tones)
+    image = Image.new("RGBA", (len(heights), height))
+    pixels = image.load()
+    columns = [max(0, round(column + bump * min(1, column / 4))) for column, bump in zip(heights, bumps)]
+    for x, column in enumerate(columns):
+        # The light comes from the upper left: a surface rising to the right is lit, a falling one in shade, dithered between
+        rise = columns[min(len(columns) - 1, x + 2)] - columns[max(0, x - 2)]
+        for y in range(height - column, height):
+            ramp, shade = tones[y][x]
+            checker = (x + y) % 2
+            if rise > 2 or (rise > 0 and checker):
+                shade += 1
+            elif rise < -2 or (rise < 0 and checker):
+                shade -= 1
+            # The surface right under the outline catches the light on the lit side
+            if y == height - column + 1 and rise > 0:
+                shade += 1
+            pixels[x, y] = tone(ramp, shade)
+    return outline(image)
+
+
+def spoil_heap():
+    """Frames of the spoil heap from the empty one to the biggest, 8 blocks wide and 3 high."""
+    width, height = 8 * SIZE, 3 * SIZE
+    random_source = random.Random("SpoilHeap")
+    tones = spoil(random_source, width, height)
+    # A random walk across the columns makes the slopes a little uneven, the same in every stage
+    bumps = []
+    level = 0.0
+    for _ in range(width):
+        level = max(-1.0, min(1.0, level + random_source.uniform(-0.5, 0.5)))
+        bumps.append(level)
+    # Seed of the dumps the team picked, another one pours another shape
+    return [heap_frame(heights, tones, bumps) for heights in heap_stages(random.Random("A"), width)]
+
+
 def build():
     """Renders every sheet, returns {file name: frames}."""
     buildings = {"Warehouse": warehouse(), "ContractBoard": contract_board(), "Shop": shop()}
-    return {name: [building, highlight(building)] for name, building in buildings.items()}
+    return {name: [building, highlight(building)] for name, building in buildings.items()} | {"SpoilHeap": spoil_heap()}
 
 
 def save(sheets):
@@ -350,7 +487,7 @@ def save(sheets):
 
 
 def preview(sheets, rocks):
-    """Each building on the sky without and with its highlight, then the camera view at the buildings, all at the game's 3x scale."""
+    """Buildings and heap stages on the sky, then the camera view at the buildings, all at the game's 3x scale."""
     scale = 3
     label_width = 150
     font = ImageFont.load_default(14)
@@ -359,18 +496,22 @@ def preview(sheets, rocks):
     foundation_tiles = blocks.build_foundation()
     grass_tiles = blocks.build_grass()
 
-    def on_foundation(frames, lit):
-        """Building on a row of foundation with a block of sky around it, its highlight on when lit."""
-        building, ring = frames
-        image = Image.new("RGBA", (building.width + 2 * SIZE, building.height + 2 * SIZE), sky)
+    def on_foundation(*layers):
+        """Layers over each other on a row of foundation with a block of sky around them."""
+        image = Image.new("RGBA", (layers[0].width + 2 * SIZE, layers[0].height + 2 * SIZE), sky)
         for x in range(image.width // SIZE):
             image.alpha_composite(foundation_tiles[x % blocks.VARIANTS], (x * SIZE, image.height - SIZE))
-        image.alpha_composite(building, (SIZE, SIZE))
-        if lit:
-            image.alpha_composite(ring, (SIZE, SIZE))
+        for layer in layers:
+            image.alpha_composite(layer, (SIZE, SIZE))
         return image.resize((image.width * scale, image.height * scale), Image.NEAREST)
 
-    rows = [(name, [on_foundation(frames, False), on_foundation(frames, True)]) for name, frames in sheets.items()]
+    rows = [
+        (name, [on_foundation(sheets[name][0]), on_foundation(*sheets[name])])
+        for name in ("Warehouse", "ContractBoard", "Shop")
+    ]
+    # The empty stage shows nothing
+    stages = [on_foundation(stage) for stage in sheets["SpoilHeap"][1:]]
+    rows += [("SpoilHeap 1-4", stages[:4]), ("SpoilHeap 5-7", stages[4:])]
     catalog = Image.new(
         "RGB",
         (
@@ -390,29 +531,31 @@ def preview(sheets, rocks):
         top += images[0].height + 16
 
     # Camera view 40 x 22.5 blocks as in GDD chapter 6, the surface 11.25 blocks above the bottom edge
-    # Buildings stand on the foundation 2 blocks apart, the gap at blocks 7 to 9 is for the spoil heap
+    # The foundation at blocks 3 to 36, the biggest heap at 5 to 12, the buildings 1 block after it and 2 blocks apart
     ground = 180
     layers = ["Soil"] * 8 + ["Sandstone"] * 4
     view = Image.new("RGBA", (40 * SIZE, ground + len(layers) * SIZE), sky)
     random_source = random.Random(5)
     for row, layer in enumerate(layers):
         for x in range(40):
-            if 5 <= x < 35 and row < 3:
+            if 3 <= x < 37 and row < 3:
                 tiles = foundation_tiles
             elif row == 0:
                 tiles = grass_tiles
             else:
                 tiles = rocks[layer][0]
             view.alpha_composite(tiles[random_source.randrange(blocks.VARIANTS)], (x * SIZE, ground + row * SIZE))
-    for name, x in (("Warehouse", 12), ("ContractBoard", 22), ("Shop", 27)):
+    heap = sheets["SpoilHeap"][-1]
+    view.alpha_composite(heap, (5 * SIZE, ground - heap.height))
+    for name, x in (("Warehouse", 14), ("ContractBoard", 24), ("Shop", 29)):
         building, ring = sheets[name]
         view.alpha_composite(building, (x * SIZE, ground - building.height))
         if name == "Warehouse":
             view.alpha_composite(ring, (x * SIZE, ground - building.height))
     # The miner stands in front of the warehouse, so its highlight is on, a miner cell starts a block left of his column
     pose = miner.POSES["Idle"][0]
-    view.alpha_composite(miner.legs(pose), (16 * SIZE, ground - 3 * SIZE))
-    view.alpha_composite(miner.body(pose, 1), (16 * SIZE, ground - 3 * SIZE))
+    view.alpha_composite(miner.legs(pose), (18 * SIZE, ground - 3 * SIZE))
+    view.alpha_composite(miner.body(pose, 1), (18 * SIZE, ground - 3 * SIZE))
     view = view.crop((0, 0, 40 * SIZE, 360))
     view = view.resize((view.width * scale, view.height * scale), Image.NEAREST).convert("RGB")
 

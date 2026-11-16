@@ -36,8 +36,8 @@ namespace MeineMine
         [SerializeField] private int _fallDamagePerBlock = 10;
         [Tooltip("Seconds, how long the body takes to rise by the 1 block of a step")]
         [SerializeField] private float _stepUpTime = 0.15f;
-        [Tooltip("Column where the miner starts on the surface, in front of the warehouse")]
-        [SerializeField] private int _spawnColumn = 60;
+        [Tooltip("Column where the miner starts on the surface, next to the contract board on its left")]
+        [SerializeField] private int _spawnColumn = 67;
 
         // Row of the feet, the body takes it and the row above.
         // While stepping up or falling the feet are less than 1 block under the floor of this row.

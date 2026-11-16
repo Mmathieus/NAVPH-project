@@ -19,7 +19,7 @@ namespace MeineMine
         [SerializeField] private float _oreDensity = 0.07f;
         [SerializeField] private BlockType _foundation;
         [Tooltip("Blocks, centered in the world under the buildings")]
-        [SerializeField] private int _foundationWidth = 30;
+        [SerializeField] private int _foundationWidth = 34;
         [Tooltip("Blocks from the surface")]
         [SerializeField] private int _foundationDepth = 3;
 

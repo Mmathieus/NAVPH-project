@@ -9,8 +9,8 @@ namespace MeineMine
         [SerializeField] private Warehouse _warehouse;
         [Tooltip("From the empty heap to the biggest, the empty one may have no sprite")]
         [SerializeField] private Sprite[] _stages;
-        [Tooltip("Pieces of spoil for each next stage, one starting basket")]
-        [SerializeField] private int _piecesPerStage = 20;
+        [Tooltip("Pieces of spoil for each next stage")]
+        [SerializeField] private int _piecesPerStage = 6;
 
         private SpriteRenderer _renderer;
 

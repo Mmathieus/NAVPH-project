@@ -1,4 +1,4 @@
-% Camera view at the buildings, they stand 2 blocks apart on one foundation
+% Camera view at the buildings on one foundation, they stand 2 blocks apart and the heap 1 block before the warehouse
 % The view is 22.5 blocks high, a quarter of a block shows at the top and bottom
 \begin{tikzpicture}[x=1.6mm,y=1.6mm]
   \begin{scope}
@@ -6,21 +6,22 @@
     \fill[sandstone] (0,-0.25) rectangle (40,3);
     \fill[soil] (0,3) rectangle (40,11);
     % Spoil heap, warehouse, order board and shop, the foundation reaches 2 blocks past both ends
-    \fill[foundation] (5,8) rectangle (35,11);
+    \fill[foundation] (3,8) rectangle (37,11);
     % Soil has the grid colour, a darker grid keeps its blocks visible
     \draw[blockgrid,draw=accent!70] (0,-1) grid (40,11);
-    \fill[rubble] (7,11) -- (8.5,12.5) -- (10,11) -- cycle;
-    \fill[building] (12,11) rectangle +(8,5);
-    \foreach \post in {22.5,24} {\fill[building] (\post,11) rectangle +(0.5,2);}
-    \fill[building] (22,13) rectangle (25,15);
-    \fill[building] (27,11) rectangle +(6,4);
+    % The biggest heap of the game sprite, from the foot at both sides to its top
+    \fill[rubble] (5.2,11) -- (8.7,13.25) -- (12.6,11) -- cycle;
+    \fill[building] (14,11) rectangle +(8,5);
+    \foreach \post in {24.5,26} {\fill[building] (\post,11) rectangle +(0.5,2);}
+    \fill[building] (24,13) rectangle (27,15);
+    \fill[building] (29,11) rectangle +(6,4);
   \end{scope}
   \draw[viewframe] (0,-0.25) rectangle (40,22.25);
   % Every label sits right above its building
-  \node[schemelabel,anchor=south] at (8.5,12.8) {halda};
-  \node[schemelabel,anchor=south] at (16,16.3) {sklad};
-  \node[schemelabel,anchor=south] at (23.5,15.3) {zákazky};
-  \node[schemelabel,anchor=south] at (30,15.3) {obchod};
+  \node[schemelabel,anchor=south] at (8.7,13.55) {halda};
+  \node[schemelabel,anchor=south] at (18,16.3) {sklad};
+  \node[schemelabel,anchor=south] at (25.5,15.3) {zákazky};
+  \node[schemelabel,anchor=south] at (32,15.3) {obchod};
   \node[schemelabel] at (20,9.5) {základ};
   \node[schemelabel] at (20,5.5) {hlina};
   % Empty margin on the right, the world section below has its ore ranges right of the frame, so both frames share one centre

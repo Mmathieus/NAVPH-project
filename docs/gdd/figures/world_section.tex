@@ -8,13 +8,13 @@
   \fill[limestone] plot[domain=0:128,samples=129] (\x,{-35-2*sin(5*\x)+sin(13*\x)}) -- (128,-100) -- (0,-100) -- cycle;
   \fill[granite] plot[domain=0:128,samples=129] (\x,{-65+2*sin(6*\x)-sin(11*\x)}) -- (128,-100) -- (0,-100) -- cycle;
   % Spoil heap, buildings and their foundation as in the camera view above, which the dashed frame marks
-  \fill[foundation] (49,-3) rectangle (79,0);
+  \fill[foundation] (47,-3) rectangle (81,0);
   \draw[viewframe] (0,-100) rectangle (128,0);
-  \fill[rubble] (51,0) -- (52.5,1.5) -- (54,0) -- cycle;
-  \fill[building] (56,0) rectangle +(8,5);
-  \foreach \post in {66.5,68} {\fill[building] (\post,0) rectangle +(0.5,2);}
-  \fill[building] (66,2) rectangle (69,4);
-  \fill[building] (71,0) rectangle +(6,4);
+  \fill[rubble] (49.2,0) -- (52.7,2.25) -- (56.6,0) -- cycle;
+  \fill[building] (58,0) rectangle +(8,5);
+  \foreach \post in {68.5,70} {\fill[building] (\post,0) rectangle +(0.5,2);}
+  \fill[building] (68,2) rectangle (71,4);
+  \fill[building] (73,0) rectangle +(6,4);
   \draw[viewframe,dashed] (44,-11.25) rectangle (84,11.25);
   \node[schemelabel,anchor=south] at (64,11.25) {záber kamery};
   % Depth axis at the layer boundaries
