@@ -4,7 +4,7 @@ Key image of the GDD, a slice of the mine under the surface built from the game 
 Run from the repo root: python art/key_image.py
 Writes docs/gdd/figures/key_image.png, scaled up by a whole number so the pixels stay sharp in the PDF.
 The miner took the stairs down from the surface and digs copper at the end of a tunnel, its ceiling cracks.
-Buildings have no sprites yet, so the slice lies beside them.
+The slice lies beside the buildings, the stairs start past the foundation, which cannot be dug.
 The light model and its numbers come from lighting_preview.py, daylight is added here.
 """
 import heapq
