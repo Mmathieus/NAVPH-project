@@ -21,6 +21,8 @@ namespace MeineMine
             _pixelPerfectCamera = GetComponent<PixelPerfectCamera>();
             // Cursor.SetCursor wants RGBA32 without mipmaps when the texture comes from code
             _enlarged = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            // A texture made by code filters bilinearly -> the pointer blurs whenever Unity scales or shifts it
+            _enlarged.filterMode = FilterMode.Point;
         }
 
         private void LateUpdate()
