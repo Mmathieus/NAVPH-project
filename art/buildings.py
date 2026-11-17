@@ -210,37 +210,37 @@ def warehouse():
 
 
 def contract_board():
-    """Notice board on two posts under a small metal roof, light notes pinned to it."""
-    image = Image.new("RGBA", (3 * SIZE, 4 * SIZE))
+    """Notice board between two posts that carry a small metal roof, light notes pinned to it."""
+    image = Image.new("RGBA", (3 * SIZE, 3 * SIZE))
     draw = ImageDraw.Draw(image)
     pixels = image.load()
     width, height = image.size
     random_source = random.Random("ContractBoard")
 
-    for left in (9, width - 14):
-        for x, shade in zip(range(left, left + 5), (LIGHT, BASE, BASE, DARK, DARKEST)):
-            draw.line((x, 36, x, height - 1), fill=WOOD[shade])
+    # Posts from under the roof to the ground, mirrored -> the outline covers the light outer column of both and they match
+    for left, shades in ((4, (LIGHT, BASE, DARK, DARKEST)), (width - 8, (DARKEST, DARK, BASE, LIGHT))):
+        for x, shade in zip(range(left, left + 4), shades):
+            draw.line((x, gable_row(x, width, 3) + 3, x, height - 1), fill=WOOD[shade])
 
-    # Gable of horizontal boards under the roof, the framed cork board under it
-    for x in range(4, width - 4):
+    # Gable of horizontal boards between the posts, the framed cork board under it reaches from the miner's waist above his helmet
+    for x in range(8, width - 8):
         for y in range(gable_row(x, width, 3) + 3, 12):
             pixels[x, y] = WOOD[DARKEST if y % 3 == 0 else DARK]
-    draw.rectangle((4, 12, width - 5, 37), fill=WOOD[BASE])
-    draw.line((4, 12, width - 5, 12), fill=WOOD[LIGHT])
-    draw.line((4, 37, width - 5, 37), fill=WOOD[DARK])
-    draw.rectangle((6, 14, width - 7, 35), fill=CORK[BASE])
-    draw.line((6, 14, width - 7, 14), fill=CORK[DARKEST])
+    draw.rectangle((8, 12, width - 9, 34), fill=WOOD[BASE])
+    draw.line((8, 12, width - 9, 12), fill=WOOD[LIGHT])
+    draw.line((8, 34, width - 9, 34), fill=WOOD[DARK])
+    draw.rectangle((10, 14, width - 11, 32), fill=CORK[BASE])
+    draw.line((10, 14, width - 11, 14), fill=CORK[DARKEST])
     for _ in range(40):
-        x, y = random_source.randint(6, width - 7), random_source.randint(15, 35)
+        x, y = random_source.randint(10, width - 11), random_source.randint(15, 32)
         pixels[x, y] = CORK[random_source.choice((DARK, LIGHT))]
 
     # Notes with lines of text that cannot be read, a drop shadow on the cork and a pin at the top
     for left, top, right, bottom, pin in (
-        (8, 16, 16, 26, BRASS[LIGHT]),
-        (19, 15, 26, 23, STEEL[LIGHT]),
-        (29, 17, 38, 28, PAINT[LIGHT]),
-        (19, 26, 27, 33, STEEL[LIGHT]),
-        (9, 29, 15, 33, BRASS[LIGHT]),
+        (12, 16, 18, 24, BRASS[LIGHT]),
+        (20, 15, 25, 22, STEEL[LIGHT]),
+        (28, 17, 35, 26, PAINT[LIGHT]),
+        (20, 24, 26, 30, STEEL[LIGHT]),
     ):
         draw.rectangle((left + 1, top + 1, right + 1, bottom + 1), fill=CORK[DARKEST])
         draw.rectangle((left, top, right, bottom), fill=PAPER[BASE])
