@@ -9,12 +9,14 @@ namespace MeineMine
     {
         [Tooltip("Turns to the highlight color when the contract can be completed")]
         [SerializeField] private Image _background;
-        [Tooltip("Resource of each item on its own line, the main item bold")]
+        [Tooltip("Resource of each item on its own line, the items after the main one in the item color")]
         [SerializeField] private TMP_Text _resources;
         [Tooltip("Pieces in the warehouse and pieces needed on each line, for example 4/10")]
         [SerializeField] private TMP_Text _counts;
         [Tooltip("Accent of the GDD sketches, the final look comes with the interface elements")]
         [SerializeField] private Color _completableColor = new Color32(0x8B, 0x45, 0x13, 0xFF);
+        [Tooltip("Resources of the items after the main one, the main item keeps the color of the text")]
+        [SerializeField] private Color _itemColor = new Color32(0xB4, 0xB4, 0xB4, 0xFF);
 
         // The background as set in the scene, a contract that cannot be completed keeps it
         private Color _color;
@@ -32,8 +34,10 @@ namespace MeineMine
             for (int i = 0; i < contract.Items.Count; i++)
             {
                 ContractItem item = contract.Items[i];
-                // The main item names the contract -> bold as in the sketches of GDD chapter 7
-                resources[i] = i == 0 ? $"<b>{item.Resource.DisplayName}</b>" : item.Resource.DisplayName;
+                // The main item names the contract -> the others are dimmer, bold would blur the letters of the pixel font
+                resources[i] = i == 0
+                    ? item.Resource.DisplayName
+                    : $"<color=#{ColorUtility.ToHtmlStringRGB(_itemColor)}>{item.Resource.DisplayName}</color>";
                 counts[i] = $"{warehouse.CountOf(item.Resource)}/{item.Count}";
             }
             _resources.text = string.Join("\n", resources);
