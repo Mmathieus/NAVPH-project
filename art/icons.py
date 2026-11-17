@@ -1,0 +1,418 @@
+"""
+Icons of Meine Mine for the HUD and the shop, with a preview.
+
+Run from the repo root: python art/icons.py
+Every icon is 16 x 16 px and shown at the scale of the game like the font, a pixel of an icon is a pixel of the game.
+HUD: coin, carrier on a trip, idle and idle without a route, arrows of its direction, support, torch, ladder, first aid kit.
+Shop: a frame for every tier of the pickaxe, lamp and basket, the carrier is the one on a trip in the HUD.
+Support, torch and ladder come from the sprites of art/supplies.py, the pickaxe from its template in art/miner.py.
+Sheets go to MeineMine/Assets/Sprites/Icons/, frames side by side, tiers from the first.
+The preview goes to art/previews/icons.png: every icon, then the HUD and the shop at the game's 3x scale.
+"""
+from typing import NamedTuple
+
+from PIL import Image, ImageDraw, ImageFont
+
+import blocks
+import miner
+import palette
+import sprites
+import supplies
+from palette import BASE, DARK, LIGHT, LIGHTEST
+
+SIZE = sprites.SIZE
+SPRITES = sprites.SPRITES / "Icons"
+FONT = sprites.REPOSITORY / "MeineMine" / "Assets" / "Fonts" / "VT323.ttf"
+
+# Colours outside the GDD palette are picked for the icons here (assets.md 2).
+# Red belongs to warnings in the HUD, so the first aid kit is green with a white cross.
+OUTLINE = miner.OUTLINE
+COIN = palette.ramp("E8B23A")
+FIRST_AID = palette.ramp("2F8F4E")
+CROSS = (240, 236, 226, 255)
+CAP = palette.ramp("6A5A4A")
+JACKET = palette.ramp("707A4A")
+TROUSERS = palette.ramp("5A5A62")
+WOOD = palette.ramp(palette.WOOD)
+WARNING = palette.ramp(palette.WARNING)
+
+# Letters of the carrier as a ramp and its tone, Z is the leather strap, digits are tones of the wicker basket and x, n, g its ore
+CARRIER_MARKS = {
+    "C": (CAP, BASE),
+    "c": (CAP, LIGHT),
+    "H": (miner.HAIR, BASE),
+    "S": (miner.SKIN, BASE),
+    "s": (miner.SKIN, DARK),
+    "J": (JACKET, BASE),
+    "j": (JACKET, DARK),
+    "B": (TROUSERS, BASE),
+    "T": (miner.BOOTS, BASE),
+    "Z": (miner.BOOTS, DARK),
+    "x": (palette.ramp(palette.COAL), LIGHT),
+    "n": (palette.ramp(palette.IRON), BASE),
+    "g": (palette.ramp(palette.GOLD), BASE),
+    **{str(tone): (WOOD, tone) for tone in range(5)},
+}
+
+# Walks to the right with a basket of ore on the back, the basket reaches over the head and a strap goes over the shoulder.
+# A cloth cap instead of the helmet tells the carrier from the miner.
+CARRIER = (
+    "..OOOO..........",
+    ".OnxgnO.........",
+    ".O4344O..OOOO...",
+    ".O2222O.OccccO..",
+    ".O3232O.OCCCCCCO",
+    ".O2323OOHSSSSO..",
+    ".O3232OOHSSESO..",
+    ".O2323OOHSSSSSO.",
+    ".O3232OOOssssO..",
+    "..O323OjZJJJO...",
+    "..O232OZjJJJsO..",
+    "..O323OZjJJJsO..",
+    "...OOOOOBBBBOO..",
+    ".......OBBOOBBO.",
+    "......OTTO.OTTO.",
+    "......OOOO.OOOO.",
+)
+
+# Idle carrier without the basket, the figure stays where it is on a trip -> it does not jump when the frame changes
+CARRIER_IDLE = (
+    "................",
+    "................",
+    ".........OOOO...",
+    "........OccccO..",
+    "........OCCCCCCO",
+    ".......OHSSSSO..",
+    ".......OHSSESO..",
+    ".......OHSSSSSO.",
+    ".......OOssssO..",
+    "......OjJJJJO...",
+    "......OjJJJJsO..",
+    "......OjJJJJsO..",
+    ".......OBBBBOO..",
+    ".......OBBOOBBO.",
+    "......OTTO.OTTO.",
+    "......OOOO.OOOO.",
+)
+
+# Green case with a handle, the bottom row a tone darker
+FIRST_AID_KIT = (
+    "................",
+    "................",
+    ".....OOOOOO.....",
+    ".....O....O.....",
+    ".OOOOOOOOOOOOOO.",
+    ".O333333333333O.",
+    ".O22222WW22222O.",
+    ".O22222WW22222O.",
+    ".O222WWWWWW222O.",
+    ".O222WWWWWW222O.",
+    ".O22222WW22222O.",
+    ".O22222WW22222O.",
+    ".O111111111111O.",
+    ".OOOOOOOOOOOOOO.",
+    "................",
+    "................",
+)
+
+# Direction of a carrier before the countdown, drawn up and turned for down.
+# White with strokes of 1 px like a letter of the font, Unity tints it to the colour of the text.
+ARROW = (
+    "...W...",
+    "..WWW..",
+    ".W.W.W.",
+    "W..W..W",
+    "...W...",
+    "...W...",
+    "...W...",
+)
+
+# Lamp seen from the side, the body, a bezel and the lens L the light comes out of
+LAMP_HOUSING = (
+    ".....OOO",
+    ".OOOOO4L",
+    "O3333O3L",
+    "O2222O3L",
+    "O2222O2L",
+    "O1111O2L",
+    ".OOOOO1L",
+    ".....OOO",
+)
+
+
+class LampTier(NamedTuple):
+    light: str
+    beam: int  # columns of light in front of the lens
+
+
+# A better lamp lights further, the 3rd is electric and white (GDD 5.2)
+LAMPS = {
+    1: LampTier(palette.LAMP, 2),
+    2: LampTier(palette.LAMP, 4),
+    3: LampTier(palette.ELECTRIC_LAMP, 6),
+}
+
+# Width of the body under the rim, height of the basket and of the heap of ore over it, a bigger basket carries more
+BASKETS = {1: (8, 9, 3), 2: (10, 10, 4), 3: (12, 11, 5)}
+
+# Ores in the heap of the basket, coal twice as often as the others
+ORES = (palette.COAL, palette.IRON, palette.COAL, palette.GOLD)
+
+# Rows of the round coin from the top
+COIN_ROWS = (4, 8, 10, 10, 12, 12, 12, 12, 10, 10, 8, 4)
+
+
+def colors_of(marks):
+    return {"O": OUTLINE, "E": OUTLINE} | {mark: ramp[tone] for mark, (ramp, tone) in marks.items()}
+
+
+def inside(cells):
+    """Cells whose four neighbours are cells too."""
+    return {(x, y) for x, y in cells if {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)} <= cells}
+
+
+def centered(image):
+    """Image in the middle of an icon."""
+    icon = Image.new("RGBA", (SIZE, SIZE))
+    icon.alpha_composite(image, ((SIZE - image.width) // 2, (SIZE - image.height) // 2))
+    return icon
+
+
+def coin():
+    """Round coin with a rim, lit from the top left, and a ring stamped into its face."""
+    size = max(COIN_ROWS)
+    face = {(x, y) for y, width in enumerate(COIN_ROWS) for x in range((size - width) // 2, (size + width) // 2)}
+    rim = inside(face)
+    field = inside(rim)
+    stamp = field - inside(inside(field))
+    image = Image.new("RGBA", (size, size))
+    for x, y in face:
+        # The diagonal through the middle splits the lit half from the shaded one
+        lit = x + y < size - 1
+        if (x, y) not in rim:
+            color = OUTLINE
+        elif (x, y) not in field:
+            color = COIN[LIGHTEST if lit else DARK]
+        elif (x, y) not in stamp:
+            color = COIN[BASE]
+        else:
+            # A stamped ring is shaded the other way round than the rim that stands out
+            color = COIN[DARK if lit else LIGHT]
+        image.putpixel((x, y), color)
+    return centered(image)
+
+
+def carriers():
+    """Carrier on a trip with the basket, idle without it and idle crossed out when no route leads to the miner (game.md 9)."""
+    idle = miner.template_image(CARRIER_IDLE, colors_of(CARRIER_MARKS))
+    return [miner.template_image(CARRIER, colors_of(CARRIER_MARKS)), idle, crossed(idle)]
+
+
+def crossed(icon):
+    """Icon crossed out from the top left to the bottom right in the red of warnings."""
+    image = icon.copy()
+    for y in range(1, SIZE - 1):
+        for x in range(1, SIZE - 1):
+            if x - y in (0, 1):
+                image.putpixel((x, y), WARNING[BASE])
+            elif x - y in (-1, 2):
+                image.putpixel((x, y), OUTLINE)
+    return image
+
+
+def arrows():
+    """Arrow up to the warehouse and down back to the miner, as tall as a capital letter of the font."""
+    return [centered(miner.template_image(rows, {"W": (255, 255, 255, 255)})) for rows in (ARROW, ARROW[::-1])]
+
+
+def support():
+    """Support 1 block tall, the bottom block of its 3 blocks tall frame."""
+    return supplies.support(1).crop((0, 2 * SIZE, SIZE, 3 * SIZE))
+
+
+def torch():
+    return supplies.torch(supplies.FLAMES[0])
+
+
+def ladder():
+    """Ladder with its rungs in the middle of the icon, outlined under each rung and at the ends of the rails."""
+    rails_end = ".OOOO......OOOO."
+    rung_bottom = ".O32OOOOOOOO32O."
+    # Shifted by 2 rows, the rungs move from the bottom edge into the icon
+    rows = list(supplies.LADDER[2:] + supplies.LADDER[:2])
+    rows[0] = rows[-1] = rails_end
+    rows[6] = rows[14] = rung_bottom
+    return miner.template_image(rows, supplies.COLORS)
+
+
+def first_aid_kit():
+    return miner.template_image(FIRST_AID_KIT, {"O": OUTLINE, "W": CROSS} | {str(tone): FIRST_AID[tone] for tone in range(5)})
+
+
+def pickaxe(tier):
+    """Template of the pickaxe in the miner's hand, upright."""
+    template = miner.PICKAXES[tier]
+    return centered(miner.template_image(template.rows, miner.pickaxe_colors(template)))
+
+
+def lamp(tier):
+    """Lamp from the side with a cone of light, the light darkens from the lens towards its end."""
+    light, beam = LAMPS[tier]
+    light_ramp = palette.ramp(light)
+    # The body has the metal of the pickaxe of the same tier
+    metal = palette.ramp(miner.PICKAXES[tier].metal)
+    colors = {"O": OUTLINE, "L": light_ramp[LIGHTEST]} | {str(tone): color for tone, color in enumerate(metal)}
+    housing = miner.template_image(LAMP_HOUSING, colors)
+    image = Image.new("RGBA", (SIZE, SIZE))
+    left, top = 1, (SIZE - housing.height) // 2
+    image.alpha_composite(housing, (left, top))
+    for step in range(beam):
+        # The cone widens by a pixel up and down every 2 columns
+        spread = step // 2
+        tone = (LIGHTEST, LIGHT, BASE)[step * 3 // max(beam, 3)]
+        for y in range(top + 1 - spread, top + housing.height - 1 + spread):
+            image.putpixel((left + housing.width + step, y), light_ramp[tone])
+    return image
+
+
+def basket(tier, ore=True):
+    """Basket heaped with ore, a rim of twisted willow over a body narrowing to the bottom, the weave in the tones of wood."""
+    width, height, heap = BASKETS[tier]
+    heap = heap if ore else 0
+    image = Image.new("RGBA", (width + 2, heap + height))
+    # Lumps of 2 x 2 px in a dome over the rim, every 2 rows a lump narrower on both sides
+    lumps = {(x, y) for y in range(heap) for x in range(1 + 2 * ((heap - 1 - y) // 2), width + 1 - 2 * ((heap - 1 - y) // 2))}
+    for x, y in lumps:
+        ore = palette.ramp(ORES[(x // 2 * 3 + (heap - 1 - y) // 2 * 2 + tier) % len(ORES)])
+        if not {(x - 1, y), (x + 1, y), (x, y - 1)} <= lumps:
+            color = OUTLINE
+        else:
+            # A lump is lit on its top left pixel
+            color = ore[LIGHT if x % 2 == 1 and y % 2 == heap % 2 else BASE]
+        image.putpixel((x, y), color)
+    # The rim stands out by a pixel on each side, its bottom outline is the top of the body
+    cells = {(x, y) for y in range(3) for x in range(width + 2)}
+    for y in range(2, height):
+        # The body narrows by a pixel on each side in its lower half
+        inset = 1 + (y - 2) * 2 // (height - 2)
+        cells |= {(x, y) for x in range(inset, width + 2 - inset)}
+    filled = inside(cells)
+    for x, y in cells:
+        if (x, y) not in filled or y == 2:
+            color = OUTLINE
+        elif y == 1:
+            # Strands of the rim run slantwise
+            color = WOOD[(LIGHTEST, LIGHT)[(x + y) // 2 % 2]]
+        elif x % 3 == 1:
+            # Upright stakes the willow is woven around
+            color = WOOD[DARK]
+        else:
+            # Every 2 rows the willow goes over the stake it went under before
+            color = WOOD[(LIGHT, BASE)[(x // 3 + y // 2) % 2]]
+        image.putpixel((x, heap + y), color)
+    return centered(image)
+
+
+def build():
+    """Renders every sheet, returns {file name: frames}."""
+    return {
+        "CoinIcon": [coin()],
+        "CarrierIcon": carriers(),
+        "ArrowIcon": arrows(),
+        "SupportIcon": [support()],
+        "TorchIcon": [torch()],
+        "LadderIcon": [ladder()],
+        "FirstAidKitIcon": [first_aid_kit()],
+        "PickaxeIcon": [pickaxe(tier) for tier in miner.PICKAXES],
+        "LampIcon": [lamp(tier) for tier in LAMPS],
+        "BasketIcon": [basket(tier) for tier in BASKETS],
+    }
+
+
+def save(sheets):
+    SPRITES.mkdir(parents=True, exist_ok=True)
+    for name, frames in sheets.items():
+        sprites.save_sprite(sprites.sheet(frames), SPRITES / f"{name}.png")
+
+
+def preview(sheets):
+    """Every icon enlarged, then the HUD over the darkness and the shop at the game's 3x scale, with the font of the game."""
+    scale = 6
+    label_width = 170
+    gap = 8
+    background = (24, 22, 26)
+    # Stand-in for the window of the screens and the HUD, until it is drawn (TODO V)
+    window = (46, 40, 38)
+    text = (220, 214, 204)
+    label_font = ImageFont.load_default(14)
+
+    cell = SIZE * scale
+    # The basket without ore only for comparison, until the basket is decided (TODO H)
+    shown = sheets | {"BasketIcon without ore": [basket(tier, False) for tier in BASKETS]}
+    catalog = Image.new("RGB", (label_width + 4 * (cell + gap), gap + len(shown) * (cell + gap)), background)
+    draw = ImageDraw.Draw(catalog)
+    for row, (name, frames) in enumerate(shown.items()):
+        top = gap + row * (cell + gap)
+        draw.text((16, top + cell // 2 - 8), name, font=label_font, fill=text)
+        for column, frame in enumerate(frames):
+            tile = Image.new("RGBA", (SIZE, SIZE), window + (255,))
+            tile.alpha_composite(frame)
+            catalog.paste(tile.resize((cell, cell), Image.NEAREST), (label_width + column * (cell + gap), top))
+
+    # VT323 at the size of the game (game.md 10), smoothed like TextMeshPro draws it
+    font = ImageFont.truetype(str(FONT), 12.5)
+    game = Image.new("RGBA", (360, 200))
+    darkness = blocks.build_darkness()
+    for y in range(game.height // SIZE + 1):
+        for x in range(game.width // SIZE + 1):
+            game.paste(darkness[(x + y) % blocks.VARIANTS], (x * SIZE, y * SIZE))
+    draw = ImageDraw.Draw(game)
+
+    def slot(left, top, width, icon, label, key="", end=None):
+        """Panel with an icon on the left, a text after it and a key or another icon on the right."""
+        draw.rectangle((left, top, left + width - 1, top + SIZE + 3), fill=window)
+        game.alpha_composite(icon, (left + 2, top + 2))
+        draw.text((left + SIZE + 5, top + 3), label, font=font, fill=text)
+        if key:
+            draw.text((left + width - 3, top + 3), key, font=font, fill=(160, 152, 140), anchor="ra")
+        if end:
+            # The icon on the right ends where a key would, without its empty columns
+            game.alpha_composite(end, (left + width - 3 - end.getbbox()[2], top + 2))
+
+    # HUD: carriers in the middle at the top, money on the right, supplies with their keys at the bottom
+    # A carrier on a trip has the countdown after the icon and the direction on the right like the key of a supply
+    on_trip, idle, no_route = sheets["CarrierIcon"]
+    up, down = sheets["ArrowIcon"]
+    carrier_slots = ((idle, "voľný", None), (on_trip, "12 s", up), (on_trip, "5 s", down), (no_route, "voľný", None))
+    for column, (icon, label, direction) in enumerate(carrier_slots):
+        slot(8 + column * 64, 8, 60, icon, label, end=direction)
+    slot(280, 8, 72, sheets["CoinIcon"][0], "260")
+    # The support is placed by the right mouse button, its key does not fit as a letter
+    supply_slots = (("TorchIcon", "5", "F"), ("SupportIcon", "8", ""), ("LadderIcon", "14", "R"), ("FirstAidKitIcon", "1", "Q"))
+    for column, (name, count, key) in enumerate(supply_slots):
+        slot(8 + column * 76, 40, 72, sheets[name][0], count, key)
+
+    # Shop: every tier in a row with its price, the carrier and supplies under them
+    shop = (
+        [(sheets["PickaxeIcon"][tier - 1], f"Krompáč {tier}", price) for tier, price in ((1, ""), (2, "50"), (3, "150"), (4, "300"))],
+        [(sheets["LampIcon"][tier - 1], f"Lampa {tier}", price) for tier, price in ((1, ""), (2, "80"), (3, "200"))]
+        + [(sheets["CarrierIcon"][0], "Dopravca", "20")],
+        [(sheets["BasketIcon"][tier - 1], f"Kôš {tier}", price) for tier, price in ((1, ""), (2, "50"), (3, "120"))]
+        + [(sheets["FirstAidKitIcon"][0], "Lekárnička", "75")],
+    )
+    for column, rows in enumerate(shop):
+        for row, (icon, label, price) in enumerate(rows):
+            slot(8 + column * 104, 72 + row * 24, 100, icon, label, price)
+
+    game = game.resize((game.width * 3, game.height * 3), Image.NEAREST).convert("RGB")
+    result = Image.new("RGB", (max(catalog.width, game.width + 2 * gap), catalog.height + game.height + gap), background)
+    result.paste(catalog, (0, 0))
+    result.paste(game, (gap, catalog.height))
+    sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)
+    result.save(sprites.PREVIEWS / "icons.png")
+
+
+if __name__ == "__main__":
+    built = build()
+    save(built)
+    preview(built)
