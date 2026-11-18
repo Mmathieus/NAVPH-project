@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -18,6 +19,9 @@ namespace MeineMine
         // False before the first frame
         private bool _isFollowing;
 
+        // The background moves after it in the same frame, in its own LateUpdate it could run before the camera
+        public event Action Moved;
+
         private void Awake()
         {
             _pixelPerfectCamera = GetComponent<PixelPerfectCamera>();
@@ -37,6 +41,7 @@ namespace MeineMine
             _isFollowing = true;
             // The camera keeps its z, at z = 0 it would not see the world
             transform.position = new Vector3(position.x, position.y, transform.position.z);
+            Moved?.Invoke();
         }
     }
 }

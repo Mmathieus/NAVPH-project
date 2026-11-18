@@ -257,13 +257,13 @@ GRASS = "6FA83A"
 
 
 def grass(random_source):
-    """Soil at the surface under a strip of grass, blade tips stand out against the sky."""
+    """Soil at the surface under a strip of grass, blade tips stand out against the background."""
     soil_colors = palette.ramp(palette.SOIL)
     image = render(soil(random_source), soil_colors)
     colors = palette.ramp(GRASS)
     for x in range(SIZE):
         depth = random_source.choice((3, 4, 4, 5))
-        # A gap between blade tips shows the sky behind
+        # A gap between blade tips shows the background behind
         top = 1 if random_source.random() < 0.4 else 0
         image.putpixel((x, 0), (0, 0, 0, 0))
         # Every column is a blade of its own tone, its tip catches light and its root sits in shadow
