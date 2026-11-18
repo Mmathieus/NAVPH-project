@@ -337,10 +337,11 @@ def view(sheets, front, camera, time, figure, flock_x, gust):
             bob = 1.5 * math.sin(time * 2.2 + phase * 6)
             place(image, sheets["Bird"][frame], flock_x + across - camera * SCROLL["Birds"], GROUND - 150 + up + bob)
     place(image, front, -camera, 0)
-    for layer, x in figure:
-        place(image, layer, x - camera, GROUND - miner.CELL)
+    # Leaves fly in front of the buildings and behind the miner
     for x, height, frame in gust:
         place(image, sheets["Leaf"][frame], x - camera, GROUND - height)
+    for layer, x in figure:
+        place(image, layer, x - camera, GROUND - miner.CELL)
     return image
 
 
@@ -359,12 +360,13 @@ def camera_at(feet):
 
 
 def leaves(time, start):
-    """Leaves of a gust, the wind carries them right with a sway, each tumbles at its own pace."""
+    """Leaves of a gust near the ground, the wind carries them right with a sway, each tumbles at its own pace."""
     random_source = random.Random("Gust")
     gust = []
     for index in range(8):
         speed = random_source.uniform(110, 140)
-        height = random_source.uniform(24, 120)
+        # 1 to 4 blocks above the ground, the leaves do not sink
+        height = random_source.uniform(16, 64)
         delay = index * 0.35
         phase = random_source.uniform(0, 2 * math.pi)
         variant = random_source.randrange(len(LEAVES))
@@ -373,7 +375,7 @@ def leaves(time, start):
             continue
         gust.append((
             camera_at(walk(start)[0]) - 8 + speed * flown,
-            height - 8 * flown + 6 * math.sin(flown * 4 + phase),
+            height + 6 * math.sin(flown * 4 + phase),
             variant * len(LEAF_FRAMES) + int(flown * 9 + phase) % len(LEAF_FRAMES),
         ))
     return gust
