@@ -275,10 +275,9 @@ def lamp(tier):
     return image
 
 
-def basket(tier, ore=True):
+def basket(tier):
     """Basket heaped with ore, a rim of twisted willow over a body narrowing to the bottom, the weave in the tones of wood."""
     width, height, heap = BASKETS[tier]
-    heap = heap if ore else 0
     image = Image.new("RGBA", (width + 2, heap + height))
     # Lumps of 2 x 2 px in a dome over the rim, every 2 rows a lump narrower on both sides
     lumps = {(x, y) for y in range(heap) for x in range(1 + 2 * ((heap - 1 - y) // 2), width + 1 - 2 * ((heap - 1 - y) // 2))}
@@ -347,11 +346,9 @@ def preview(sheets):
     label_font = ImageFont.load_default(14)
 
     cell = SIZE * scale
-    # The basket without ore only for comparison, until the basket is decided (TODO H)
-    shown = sheets | {"BasketIcon without ore": [basket(tier, False) for tier in BASKETS]}
-    catalog = Image.new("RGB", (label_width + 4 * (cell + gap), gap + len(shown) * (cell + gap)), background)
+    catalog = Image.new("RGB", (label_width + 4 * (cell + gap), gap + len(sheets) * (cell + gap)), background)
     draw = ImageDraw.Draw(catalog)
-    for row, (name, frames) in enumerate(shown.items()):
+    for row, (name, frames) in enumerate(sheets.items()):
         top = gap + row * (cell + gap)
         draw.text((16, top + cell // 2 - 8), name, font=label_font, fill=text)
         for column, frame in enumerate(frames):
