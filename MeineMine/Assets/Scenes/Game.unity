@@ -12860,7 +12860,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 007309ccb122aba418c2effe072131ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.Wallet
-  _startMoney: 0
+  _startMoney: 1000
 --- !u!114 &1767921631
 MonoBehaviour:
   m_ObjectHideFlags: 0
