@@ -71,6 +71,25 @@ namespace MeineMine
             }
         }
 
+        /// <summary>Removes the whole support standing on the bottom cell</summary>
+        public void RemoveSupport(Vector2Int bottom)
+        {
+            int height = 0;
+            while (HasSupport(bottom + height * Vector2Int.up))
+            {
+                height++;
+            }
+            // Every cell is cleared before the first event, as in PlaceSupport
+            for (int row = 0; row < height; row++)
+            {
+                _supports[bottom.x, bottom.y + row] = false;
+            }
+            for (int row = 0; row < height; row++)
+            {
+                CellChanged?.Invoke(new Vector2Int(bottom.x, bottom.y + row));
+            }
+        }
+
         /// <summary>Outside the world never, like HasLadder</summary>
         public bool HasSupport(Vector2Int cell)
         {

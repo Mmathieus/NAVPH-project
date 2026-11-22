@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Works out which blocks hold and which crack, collapses the cracking ones and pours loose rubble down</summary>
+    /// <summary>Works out which blocks hold and crack, collapses the cracking ones, pours loose rubble and breaks loose supports</summary>
     public class Ceiling : MonoBehaviour
     {
         // Hang distance of a block that no column reaches through holding blocks
@@ -48,7 +48,11 @@ namespace MeineMine
         private readonly List<Vector2Int> _looseRubble = new List<Vector2Int>();
         // Piles that pour in this frame, a pour finds the loose rubble again -> they are picked before any pours
         private readonly List<Vector2Int> _pouring = new List<Vector2Int>();
-        // Indexed [x, y] as in World, steps sideways to a column down to the bottom, 0 in the column itself
+        // The bottom cell of each support with an empty cell under it
+        private readonly List<Vector2Int> _looseSupports = new List<Vector2Int>();
+        // Supports that break in this frame, a break finds the loose supports again -> they are picked before any breaks
+        private readonly List<Vector2Int> _breaking = new List<Vector2Int>();
+        // Indexed [x, y] as in World, steps sideways to a column down to the bottom or a support, 0 in the column itself
         private int[,] _hangDistances;
         // Indexed the same, false in an empty cell
         private bool[,] _isStable;
@@ -73,6 +77,7 @@ namespace MeineMine
         private void Update()
         {
             PourLooseRubble();
+            BreakLooseSupports();
             // The second stage comes with time, not with a change of the world
             if (Time.time >= _nextFallTime)
             {
@@ -128,6 +133,7 @@ namespace MeineMine
             Recalculate();
             FindCrackingGroups();
             FindLooseRubble();
+            FindLooseSupports();
         }
 
         // Columns first, then the hold spreads from them to the hanging blocks until no block holds better
@@ -136,19 +142,21 @@ namespace MeineMine
             for (int x = 0; x < _world.Width; x++)
             {
                 // The bottom of the world carries the lowest block
-                bool isColumn = true;
+                bool isCarried = true;
                 for (int y = 0; y < _world.Height; y++)
                 {
                     var cell = new Vector2Int(x, y);
                     BlockType block = _world.GetBlock(cell);
                     // An empty cell ends the column
-                    isColumn = block != null && isColumn;
+                    bool isColumn = block != null && isCarried;
                     _hangDistances[x, y] = isColumn ? 0 : Unreachable;
                     _isStable[x, y] = isColumn;
                     if (block != null && !isColumn)
                     {
                         _unsettled.Enqueue(cell);
                     }
+                    // A support carries the block above it like the bottom, its own cells stay empty -> nothing hangs on them
+                    isCarried = isColumn || _world.HasSupport(cell);
                 }
             }
             while (_unsettled.Count > 0)
@@ -333,7 +341,7 @@ namespace MeineMine
                 for (int y = 0; y < _world.Height; y++)
                 {
                     var cell = new Vector2Int(x, y);
-                    if (_world.GetBlock(cell) == _rubble && _world.IsEmpty(cell + Vector2Int.down))
+                    if (_world.GetBlock(cell) == _rubble && CanFallInto(cell + Vector2Int.down))
                     {
                         _looseRubble.Add(cell);
                     }
@@ -365,14 +373,48 @@ namespace MeineMine
             }
         }
 
-        // Rubble falls through empty cells down to a block or the miner, a ladder on the way breaks under it
+        // Rubble falls through empty cells down to a block, a support or the miner, a ladder on the way breaks under it
         private Vector2Int LandingOf(Vector2Int cell)
         {
-            while (_world.IsEmpty(cell + Vector2Int.down) && !_movement.Occupies(cell + Vector2Int.down))
+            while (CanFallInto(cell + Vector2Int.down) && !_movement.Occupies(cell + Vector2Int.down))
             {
                 cell += Vector2Int.down;
             }
             return cell;
+        }
+
+        // A support stands on the floor, the bottom cell is the only one with no support under it
+        private void FindLooseSupports()
+        {
+            _looseSupports.Clear();
+            for (int x = 0; x < _world.Width; x++)
+            {
+                for (int y = 0; y < _world.Height; y++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    if (_world.HasSupport(cell) && CanFallInto(cell + Vector2Int.down))
+                    {
+                        _looseSupports.Add(cell);
+                    }
+                }
+            }
+        }
+
+        // A loose support falls and breaks at once, it waits for nothing as it hurts nothing
+        private void BreakLooseSupports()
+        {
+            _breaking.Clear();
+            _breaking.AddRange(_looseSupports);
+            foreach (Vector2Int bottom in _breaking)
+            {
+                _world.RemoveSupport(bottom);
+            }
+        }
+
+        // Rubble and supports fall only into a cell with no block and no support, the miner is up to the caller
+        private bool CanFallInto(Vector2Int cell)
+        {
+            return _world.IsEmpty(cell) && !_world.HasSupport(cell);
         }
     }
 }

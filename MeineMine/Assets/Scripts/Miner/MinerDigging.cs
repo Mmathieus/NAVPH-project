@@ -46,7 +46,7 @@ namespace MeineMine
             {
                 return;
             }
-            // Out of reach, covered by rubble, no block at all or a full basket -> the digging starts over
+            // Out of reach, covered by rubble, wedged by a support, no block at all or a full basket -> the digging starts over
             if (!CanDig(_target))
             {
                 ResetProgress();
@@ -91,9 +91,15 @@ namespace MeineMine
 
         private bool CanDig(Vector2Int cell)
         {
-            // The foundation under the buildings is the only block that cannot be dug.
+            // The foundation under the buildings cannot be dug.
+            // A support is wedged into the blocks under and above it -> held digging would not lose it by mistake.
             // A full basket takes no more pieces.
-            return HasBlock(cell) && _world.GetBlock(cell).IsDiggable && !_basket.IsFull && _reach.CanReach(_movement.Cell, cell);
+            return HasBlock(cell)
+                && _world.GetBlock(cell).IsDiggable
+                && !_world.HasSupport(cell + Vector2Int.up)
+                && !_world.HasSupport(cell + Vector2Int.down)
+                && !_basket.IsFull
+                && _reach.CanReach(_movement.Cell, cell);
         }
 
         // The cursor can rest past the world edge, on the sky or on a dug cell -> no block there
