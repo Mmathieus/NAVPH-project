@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Works out which blocks of the world hold, how far each hangs from a column down to the bottom and which crack</summary>
+    /// <summary>Works out which blocks hold and which crack, collapses the cracking ones and pours loose rubble down</summary>
     public class Ceiling : MonoBehaviour
     {
         // Hang distance of a block that no column reaches through holding blocks
@@ -21,7 +21,7 @@ namespace MeineMine
         };
 
         [SerializeField] private World _world;
-        [Tooltip("Rubble stops on the body, falling on it hurts")]
+        [Tooltip("Rubble stops on the body, only a collapse onto it hurts")]
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Health _health;
         [Tooltip("Always holds, but a column only when it reaches the bottom like any block")]
@@ -44,6 +44,10 @@ namespace MeineMine
         private readonly List<CrackingGroup> _crackingGroups = new List<CrackingGroup>();
         // Groups that fall in this frame, a collapse finds the groups again -> they are picked before any falls
         private readonly List<CrackingGroup> _falling = new List<CrackingGroup>();
+        // The lowest piece of each loose pile, rubble with an empty cell under it
+        private readonly List<Vector2Int> _looseRubble = new List<Vector2Int>();
+        // Piles that pour in this frame, a pour finds the loose rubble again -> they are picked before any pours
+        private readonly List<Vector2Int> _pouring = new List<Vector2Int>();
         // Indexed [x, y] as in World, steps sideways to a column down to the bottom, 0 in the column itself
         private int[,] _hangDistances;
         // Indexed the same, false in an empty cell
@@ -68,6 +72,7 @@ namespace MeineMine
 
         private void Update()
         {
+            PourLooseRubble();
             // The second stage comes with time, not with a change of the world
             if (Time.time >= _nextFallTime)
             {
@@ -122,6 +127,7 @@ namespace MeineMine
         {
             Recalculate();
             FindCrackingGroups();
+            FindLooseRubble();
         }
 
         // Columns first, then the hold spreads from them to the hanging blocks until no block holds better
@@ -303,21 +309,70 @@ namespace MeineMine
             bool isMinerHit = false;
             foreach (Vector2Int cell in group.Cells)
             {
-                _world.PlaceBlock(cell, _rubble);
-                Vector2Int below = cell + Vector2Int.down;
-                while (_world.IsEmpty(below) && !_movement.Occupies(below))
+                Vector2Int landing = LandingOf(cell);
+                for (Vector2Int filled = cell; filled.y >= landing.y; filled += Vector2Int.down)
                 {
-                    _world.PlaceBlock(below, _rubble);
-                    below += Vector2Int.down;
+                    _world.PlaceBlock(filled, _rubble);
                 }
                 // Only rubble stopped by the body falls on it, a crushed block under the feet leaves the miner standing unhurt
-                isMinerHit |= _movement.Occupies(below);
+                isMinerHit |= _movement.Occupies(landing + Vector2Int.down);
             }
             if (isMinerHit)
             {
                 _health.Damage(_collapseDamage);
             }
             CeilingCollapsed?.Invoke();
+        }
+
+        // Rubble on the miner stays loose -> it pours as soon as the body leaves the cell under it
+        private void FindLooseRubble()
+        {
+            _looseRubble.Clear();
+            for (int x = 0; x < _world.Width; x++)
+            {
+                for (int y = 0; y < _world.Height; y++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    if (_world.GetBlock(cell) == _rubble && _world.IsEmpty(cell + Vector2Int.down))
+                    {
+                        _looseRubble.Add(cell);
+                    }
+                }
+            }
+        }
+
+        // Pouring rubble neither hurts nor warns, only a collapse does
+        private void PourLooseRubble()
+        {
+            _pouring.Clear();
+            _pouring.AddRange(_looseRubble);
+            foreach (Vector2Int lowest in _pouring)
+            {
+                if (!_movement.Occupies(lowest + Vector2Int.down))
+                {
+                    Pour(lowest);
+                }
+            }
+        }
+
+        // The whole pile above the lowest piece falls, piece by piece from the bottom, each onto the one before
+        private void Pour(Vector2Int lowest)
+        {
+            for (Vector2Int cell = lowest; _world.IsInside(cell) && _world.GetBlock(cell) == _rubble; cell += Vector2Int.up)
+            {
+                _world.RemoveBlock(cell);
+                _world.PlaceBlock(LandingOf(cell), _rubble);
+            }
+        }
+
+        // Rubble falls through empty cells down to a block or the miner, a ladder on the way breaks under it
+        private Vector2Int LandingOf(Vector2Int cell)
+        {
+            while (_world.IsEmpty(cell + Vector2Int.down) && !_movement.Occupies(cell + Vector2Int.down))
+            {
+                cell += Vector2Int.down;
+            }
+            return cell;
         }
     }
 }
