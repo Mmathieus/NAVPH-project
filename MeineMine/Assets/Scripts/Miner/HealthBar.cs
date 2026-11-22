@@ -6,6 +6,8 @@ namespace MeineMine
     public class HealthBar : MonoBehaviour
     {
         [SerializeField] private Health _health;
+        [Tooltip("The bar turns red at the health a collapse takes")]
+        [SerializeField] private Ceiling _ceiling;
         [SerializeField] private Bar _bar;
 
         private void OnEnable()
@@ -26,7 +28,8 @@ namespace MeineMine
 
         private void OnHealthChanged()
         {
-            _bar.Show((float)_health.Points / _health.MaxPoints, _health.Points.ToString(), isWarning: false);
+            // Red when the next collapse is an accident
+            _bar.Show((float)_health.Points / _health.MaxPoints, _health.Points.ToString(), _health.Points <= _ceiling.CollapseDamage);
         }
     }
 }

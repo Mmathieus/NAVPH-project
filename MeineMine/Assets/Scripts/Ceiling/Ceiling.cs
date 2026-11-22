@@ -4,24 +4,61 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Works out which blocks of the world hold and how far each hangs from a column down to the bottom</summary>
+    /// <summary>Works out which blocks of the world hold, how far each hangs from a column down to the bottom and which crack</summary>
     public class Ceiling : MonoBehaviour
     {
         // Hang distance of a block that no column reaches through holding blocks
         private const int Unreachable = int.MaxValue;
+        // Time of what has not happened, a block that does not crack has it as its crack start
+        private const float Never = float.PositiveInfinity;
         // The four cells that share a side with a cell
         private static readonly Vector2Int[] Sides = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+        // The eight cells that share a side or a corner with a cell, cracking blocks touching like this fall together
+        private static readonly Vector2Int[] Neighbours =
+        {
+            Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right,
+            new Vector2Int(-1, 1), new Vector2Int(1, 1), new Vector2Int(-1, -1), new Vector2Int(1, -1),
+        };
 
         [SerializeField] private World _world;
+        [Tooltip("Rubble stops on the body, falling on it hurts")]
+        [SerializeField] private MinerMovement _movement;
+        [SerializeField] private Health _health;
         [Tooltip("Always holds, but a column only when it reaches the bottom like any block")]
         [SerializeField] private BlockType _foundation;
+        [Tooltip("Never cracks, it falls loose instead")]
+        [SerializeField] private BlockType _rubble;
+        [Tooltip("The shortest warning counts from the stability of soil")]
+        [SerializeField] private BlockType _soil;
+        [Tooltip("Seconds a cracking group of soil cannot fall, GDD chapter 4")]
+        [SerializeField] private float _shortestWarningInSoil = 5f;
+        [Tooltip("Seconds the shortest warning is shorter for each point of stability above soil, GDD chapter 4")]
+        [SerializeField] private float _warningCutPerStability = 1f;
+        [Tooltip("Chance a cracking block falls each second after the shortest warning, GDD chapter 4")]
+        [SerializeField] private float _collapseChancePerBlock = 0.1f;
+        [Tooltip("Points of health rubble takes when it falls on the miner, GDD chapter 4")]
+        [SerializeField] private int _collapseDamage = 40;
 
         // Blocks to settle again, kept for every recalculation
         private readonly Queue<Vector2Int> _unsettled = new Queue<Vector2Int>();
+        private readonly List<CrackingGroup> _crackingGroups = new List<CrackingGroup>();
+        // Groups that fall in this frame, a collapse finds the groups again -> they are picked before any falls
+        private readonly List<CrackingGroup> _falling = new List<CrackingGroup>();
         // Indexed [x, y] as in World, steps sideways to a column down to the bottom, 0 in the column itself
         private int[,] _hangDistances;
         // Indexed the same, false in an empty cell
         private bool[,] _isStable;
+        // Indexed the same, when the group of the block started to crack, Never when it does not crack
+        private float[,] _crackStartTimes;
+        // Indexed the same, the block is in a group already while the groups are found
+        private bool[,] _isGrouped;
+        // The soonest end of a warning still to come, then the cracks of that group grow
+        private float _nextFallTime = Never;
+
+        public IReadOnlyList<CrackingGroup> CrackingGroups => _crackingGroups;
+        public int CollapseDamage => _collapseDamage;
+        public event Action CracksChanged;
+        public event Action CeilingCollapsed;
 
         private void OnEnable()
         {
@@ -29,42 +66,33 @@ namespace MeineMine
             _world.CellChanged += OnCellChanged;
         }
 
+        private void Update()
+        {
+            // The second stage comes with time, not with a change of the world
+            if (Time.time >= _nextFallTime)
+            {
+                _nextFallTime = NextFallTime();
+                CracksChanged?.Invoke();
+            }
+            _falling.Clear();
+            foreach (CrackingGroup group in _crackingGroups)
+            {
+                if (RollsToFall(group))
+                {
+                    _falling.Add(group);
+                }
+            }
+            foreach (CrackingGroup group in _falling)
+            {
+                Collapse(group);
+            }
+        }
+
         private void OnDisable()
         {
             _world.Filled -= OnFilled;
             _world.CellChanged -= OnCellChanged;
         }
-
-#if UNITY_EDITOR
-        // Temporary check in Play mode until TODO A: red over each block that does not hold, its hang distance on each hanging one
-        private void OnDrawGizmos()
-        {
-            // Outside Play mode the world is not filled
-            if (_isStable == null)
-            {
-                return;
-            }
-            Gizmos.color = new Color(1f, 0f, 0f, 0.5f);
-            var style = new GUIStyle { normal = { textColor = Color.white } };
-            for (int x = 0; x < _world.Width; x++)
-            {
-                for (int y = 0; y < _world.Height; y++)
-                {
-                    int distance = _hangDistances[x, y];
-                    if (_world.IsEmpty(new Vector2Int(x, y)) || distance == 0)
-                    {
-                        continue;
-                    }
-                    if (!_isStable[x, y])
-                    {
-                        Gizmos.DrawCube(new Vector3(x + 0.5f, y + 0.5f), Vector3.one);
-                    }
-                    // The label hangs from its top left corner -> the top left corner of the cell
-                    UnityEditor.Handles.Label(new Vector3(x, y + 1f), distance == Unreachable ? "-" : $"{distance}", style);
-                }
-            }
-        }
-#endif
 
         /// <summary>Whether the block holds, never in an empty cell</summary>
         public bool IsStable(Vector2Int cell)
@@ -76,13 +104,24 @@ namespace MeineMine
         {
             _hangDistances = new int[_world.Width, _world.Height];
             _isStable = new bool[_world.Width, _world.Height];
+            _crackStartTimes = new float[_world.Width, _world.Height];
+            _isGrouped = new bool[_world.Width, _world.Height];
+            for (int x = 0; x < _world.Width; x++)
+            {
+                for (int y = 0; y < _world.Height; y++)
+                {
+                    _crackStartTimes[x, y] = Never;
+                }
+            }
             Recalculate();
+            FindCrackingGroups();
         }
 
         // A dug block can take the hold from blocks far away -> the whole world again, it takes a fraction of a millisecond
         private void OnCellChanged(Vector2Int cell)
         {
             Recalculate();
+            FindCrackingGroups();
         }
 
         // Columns first, then the hold spreads from them to the hanging blocks until no block holds better
@@ -160,6 +199,125 @@ namespace MeineMine
                 return cell.y < _world.Height ? 0 : Unreachable;
             }
             return _isStable[cell.x, cell.y] ? _hangDistances[cell.x, cell.y] : Unreachable;
+        }
+
+        // A block cracks when it does not hold and has room under it, a block that keeps cracking keeps its start
+        private void FindCrackingGroups()
+        {
+            for (int x = 0; x < _world.Width; x++)
+            {
+                for (int y = 0; y < _world.Height; y++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    BlockType block = _world.GetBlock(cell);
+                    bool cracks = block != null && block != _rubble && !_isStable[x, y] && _world.IsEmpty(cell + Vector2Int.down);
+                    _crackStartTimes[x, y] = cracks ? Mathf.Min(_crackStartTimes[x, y], Time.time) : Never;
+                    _isGrouped[x, y] = false;
+                }
+            }
+            _crackingGroups.Clear();
+            for (int x = 0; x < _world.Width; x++)
+            {
+                for (int y = 0; y < _world.Height; y++)
+                {
+                    var cell = new Vector2Int(x, y);
+                    if (IsCracking(cell) && !_isGrouped[x, y])
+                    {
+                        _crackingGroups.Add(GroupFrom(cell));
+                    }
+                }
+            }
+            _nextFallTime = NextFallTime();
+            CracksChanged?.Invoke();
+        }
+
+        // Every cracking block the first one touches through others, the group takes the oldest start and the shortest warning
+        private CrackingGroup GroupFrom(Vector2Int first)
+        {
+            var cells = new List<Vector2Int> { first };
+            _isGrouped[first.x, first.y] = true;
+            float startTime = _crackStartTimes[first.x, first.y];
+            float warning = WarningOf(_world.GetBlock(first));
+            // The list grows while it is read, every added block gets its neighbours looked at too
+            for (int index = 0; index < cells.Count; index++)
+            {
+                Vector2Int cell = cells[index];
+                startTime = Mathf.Min(startTime, _crackStartTimes[cell.x, cell.y]);
+                warning = Mathf.Min(warning, WarningOf(_world.GetBlock(cell)));
+                foreach (Vector2Int direction in Neighbours)
+                {
+                    Vector2Int neighbour = cell + direction;
+                    if (_world.IsInside(neighbour) && IsCracking(neighbour) && !_isGrouped[neighbour.x, neighbour.y])
+                    {
+                        _isGrouped[neighbour.x, neighbour.y] = true;
+                        cells.Add(neighbour);
+                    }
+                }
+            }
+            // A support that splits the group later leaves both parts their start
+            foreach (Vector2Int cell in cells)
+            {
+                _crackStartTimes[cell.x, cell.y] = startTime;
+            }
+            return new CrackingGroup(cells, startTime, warning);
+        }
+
+        private bool IsCracking(Vector2Int cell)
+        {
+            return _crackStartTimes[cell.x, cell.y] != Never;
+        }
+
+        // Seconds, soft rock crumbles for long, hard rock cracks all at once
+        private float WarningOf(BlockType block)
+        {
+            return _shortestWarningInSoil - _warningCutPerStability * (block.Stability - _soil.Stability);
+        }
+
+        // Never when no group still waits for the end of its warning
+        private float NextFallTime()
+        {
+            float next = Never;
+            foreach (CrackingGroup group in _crackingGroups)
+            {
+                if (!group.CanFall)
+                {
+                    next = Mathf.Min(next, group.FallTime);
+                }
+            }
+            return next;
+        }
+
+        // A roll each whole second from the end of the warning, every block rolls on its own and one falling block is enough
+        private bool RollsToFall(CrackingGroup group)
+        {
+            // Only the frame that crosses the second rolls, counted from FallTime -> new groups after a dig keep the beat
+            float sinceFall = Time.time - group.FallTime;
+            bool rolls = group.CanFall && Mathf.Floor(sinceFall) > Mathf.Floor(sinceFall - Time.deltaTime);
+            // 1 minus the chance that no block falls
+            return rolls && UnityEngine.Random.value < 1f - Mathf.Pow(1f - _collapseChancePerBlock, group.Cells.Count);
+        }
+
+        // Every block of the group crushes into rubble, which fills the room under it down to a block or the miner
+        private void Collapse(CrackingGroup group)
+        {
+            bool isMinerHit = false;
+            foreach (Vector2Int cell in group.Cells)
+            {
+                _world.PlaceBlock(cell, _rubble);
+                Vector2Int below = cell + Vector2Int.down;
+                while (_world.IsEmpty(below) && !_movement.Occupies(below))
+                {
+                    _world.PlaceBlock(below, _rubble);
+                    below += Vector2Int.down;
+                }
+                // Only rubble stopped by the body falls on it, a crushed block under the feet leaves the miner standing unhurt
+                isMinerHit |= _movement.Occupies(below);
+            }
+            if (isMinerHit)
+            {
+                _health.Damage(_collapseDamage);
+            }
+            CeilingCollapsed?.Invoke();
         }
     }
 }

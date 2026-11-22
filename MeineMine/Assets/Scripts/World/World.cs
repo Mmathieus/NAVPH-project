@@ -33,6 +33,14 @@ namespace MeineMine
             CellChanged?.Invoke(cell);
         }
 
+        /// <summary>The caller checks that the cell is empty and inside the world, a ladder there breaks under the block</summary>
+        public void PlaceBlock(Vector2Int cell, BlockType block)
+        {
+            _blocks[cell.x, cell.y] = block;
+            _ladders[cell.x, cell.y] = false;
+            CellChanged?.Invoke(cell);
+        }
+
         /// <summary>The caller checks that the cell is empty and inside the world</summary>
         public void PlaceLadder(Vector2Int cell)
         {

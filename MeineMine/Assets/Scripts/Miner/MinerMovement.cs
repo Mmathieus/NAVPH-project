@@ -126,6 +126,14 @@ namespace MeineMine
             _climbDirection = direction;
         }
 
+        /// <summary>Whether the body reaches into the cell, also beside the column under its middle and between rows</summary>
+        public bool Occupies(Vector2Int cell)
+        {
+            Vector2 feet = transform.position;
+            return cell.x >= Mathf.FloorToInt(feet.x - BodyHalfWidth) && cell.x < feet.x + BodyHalfWidth
+                && cell.y >= Mathf.FloorToInt(feet.y) && cell.y < feet.y + 2f;
+        }
+
         private void OnFilled()
         {
             // The top row of the world is the surface -> the miner stands in the row above it.
