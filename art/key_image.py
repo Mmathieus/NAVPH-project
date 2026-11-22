@@ -48,6 +48,8 @@ SUPPORTS = ((3, 3, 3), (6, 6, 3), (9, 9, 3), (14, 14, 3), (19, 19, 3), (22, 21, 
 TORCH_CELLS = ((5, 4), (12, 11), (19, 18))
 # Feet of the miner, the body covers this cell and the one above
 MINER_CELL = (28, 21)
+# The GDD was submitted with an earlier swing than the game's, kept here -> the figure stays as submitted
+MINER_POSE = miner.Pose(0, 0, 88, 205, 1)
 # The tunnel is 6 blocks wide past the last support, its two middle ceiling blocks crack and shed dust
 CRACKED = ((25, 19), (26, 19))
 DUST = ((25, 20, 9, 3), (26, 20, 4, 9), (25, 21, 12, 1), (26, 21, 7, 12))
@@ -167,7 +169,7 @@ def objects(image):
     # Miner frames are 48 px wide with the feet at the bottom centre, so a frame starts a block left of its column
     corner = ((MINER_CELL[0] - 1) * SIZE, (SKY_ROWS + MINER_CELL[1] - 2) * SIZE)
     image.alpha_composite(miner.legs(miner.POSES["Idle"][0]), corner)
-    image.alpha_composite(miner.body(miner.POSES["Dig"][1], 1), corner)
+    image.alpha_composite(miner.body(MINER_POSE, 1), corner)
     # Dust is a particle effect in Unity, a few specks of rubble here
     dust = palette.ramp(palette.RUBBLE)[palette.LIGHT]
     for column, depth, x, y in DUST:

@@ -6,9 +6,11 @@ The miner is 1 x 2 blocks, built from rigid parts turned in their joints, and fa
 Legs and body are separate sprites, so the legs can walk while the body digs.
 Every animation is a sheet of 48 x 48 frames in MeineMine/Assets/Sprites/Miner/, the feet stand at the bottom centre.
 Body sheets that show the pickaxe come once for every pickaxe tier.
+Dig is the swing to the side and DigDown the swing at a block below the feet.
 The preview goes to art/previews/miner.png, GIFs of the animations next to it.
 """
 import math
+from itertools import groupby
 from typing import NamedTuple
 
 from PIL import Image, ImageDraw, ImageFont
@@ -226,6 +228,9 @@ UPPER_BODY = (16, 17)  # top left corner of the head and torso templates
 SHOULDER_HEIGHT = 8
 SHIN_LENGTH = 6.5
 ARM_LENGTH = 6.0  # from the shoulder to the grip
+SEGMENT_LENGTH = ARM_LENGTH / 2  # upper arm and forearm of the bent arm in a swing
+GRIP = 13.5  # row of the pickaxe template in the hand
+TORSO_BEND = 5  # upper rows of the torso that shift in a swing
 FOOT_TILT = 0.2  # the foot turns by a fifth of the leg angle, so it stays almost level
 
 
@@ -238,9 +243,19 @@ class Pose(NamedTuple):
     lean: float = 0  # torso turned in the hip, the head stays
 
 
-# Pickaxe against the arm: carried on the shoulder, swung head first or flung up in a fall
+class Swing(NamedTuple):
+    """Dig frame: the grip from the shoulder in pixels and the direction of the head from it, 0 down and 90 forward."""
+    hand: tuple
+    direction: float
+    lean: int = 0  # upper torso, in pixels forward
+    head_lean: int = 0
+    bob: int = 0  # crouch in pixels
+    grip: float = GRIP
+    bend: int = 1  # elbow down, -1 behind
+
+
+# Pickaxe against the arm: carried on the shoulder or flung up in a fall
 CARRIED = -75
-SWUNG = 205  # head first, the wrist keeps the handle bent 25 degrees forward
 FLUNG = 165
 
 
@@ -253,10 +268,16 @@ def walk_pose(index):
 POSES = {
     "Idle": [Pose(0, 0, 22, CARRIED), Pose(0, 0, 18, CARRIED)],
     "Walk": [walk_pose(index) for index in range(8)],
-    # Short swing under the ceiling of a 2 block tunnel, from the arm up forward down below the chest
-    "Dig": [Pose(0, 0, 108, SWUNG, -3), Pose(0, 0, 88, SWUNG, 1), Pose(0, 0, 45, SWUNG, 4)],
     "Fall": [Pose(12, -8, 160, FLUNG)],
 }
+# Both swings share 2 frames: cocked behind the head, then over it.
+# The pickaxe turns only by multiples of 45 degrees, so its handle stays a straight pixel line.
+COCKED = Swing((-3.5, -2), 225, -1, -1, bend=-1)
+OVERHEAD = Swing((3, -4), 135)
+SIDE_STRIKE = Swing((4.5, 1.5), 90, 1, 1, 1, grip=11)  # the grip choked up
+DOWN_STRIKE = Swing((2, 2), 45, 1, 2, 1)  # the highest hand, down_strike lowers it
+# Milliseconds of the 3 frames, a slow wind up and a quick swing make the strike readable
+DIG_DURATIONS = (180, 80, 160)
 # Ladder steps seen from behind, 1 lifts the right leg and the left arm, -1 the other pair, 0 is between
 CLIMB_STEPS = (1, 0, -1, 0)
 
@@ -314,6 +335,8 @@ FRONT_FOOT = part(LEG[6:], FRONT)
 BACK_SHIN = part(LEG[:7], BEHIND)
 BACK_FOOT = part(LEG[6:], BEHIND)
 ARM_PART = part(ARM, FRONT)
+UPPER_ARM = part(ARM[:4], FRONT)
+FOREARM = part(ARM[3:], FRONT)
 TORSO_PART = part(TORSO, FRONT)
 PICKAXE_PARTS = {tier: part(pickaxe.rows, pickaxe_colors(pickaxe)) for tier, pickaxe in PICKAXES.items()}
 
@@ -371,9 +394,50 @@ def body(pose, tier):
     shoulder = (hip[0] + SHOULDER_HEIGHT * math.sin(lean), hip[1] - SHOULDER_HEIGHT * math.cos(lean))
     grip = (shoulder[0] + ARM_LENGTH * math.sin(arm), shoulder[1] + ARM_LENGTH * math.cos(arm))
     pickaxe = PICKAXE_PARTS[tier]
-    stamp(cell, pickaxe, (pickaxe.width / UPSCALE / 2, 13.5), grip, pose.arm + pose.pickaxe)
+    stamp(cell, pickaxe, (pickaxe.width / UPSCALE / 2, GRIP), grip, pose.arm + pose.pickaxe)
     stamp(cell, ARM_PART, (2, 0.5), shoulder, pose.arm)
     return cell
+
+
+def bent_arm(cell, shoulder, hand, bend):
+    """Upper arm and forearm from the shoulder to the hand."""
+    offset = (hand[0] - shoulder[0], hand[1] - shoulder[1])
+    distance = min(math.hypot(*offset), 2 * SEGMENT_LENGTH - 0.01)
+    upper = math.atan2(*offset) - bend * math.acos(distance / (2 * SEGMENT_LENGTH))
+    elbow = (shoulder[0] + SEGMENT_LENGTH * math.sin(upper), shoulder[1] + SEGMENT_LENGTH * math.cos(upper))
+    stamp(cell, UPPER_ARM, (2, 0.5), shoulder, math.degrees(upper))
+    stamp(cell, FOREARM, (2, 0.5), elbow, math.degrees(math.atan2(hand[0] - elbow[0], hand[1] - elbow[1])))
+
+
+def swinging_body(swing, tier):
+    """Body of a dig frame, the torso shifts by whole pixels instead of turning."""
+    cell = Image.new("RGBA", (CELL, CELL))
+    left, top = UPPER_BODY[0], UPPER_BODY[1] + swing.bob
+    torso = template_image(TORSO, FRONT)
+    cell.alpha_composite(torso.crop((0, TORSO_BEND, torso.width, torso.height)), (left, top + len(HEAD) + TORSO_BEND))
+    cell.alpha_composite(torso.crop((0, 0, torso.width, TORSO_BEND)), (left + swing.lean, top + len(HEAD)))
+    cell.alpha_composite(template_image(HEAD, FRONT), (left + swing.head_lean, top))
+    shoulder = (HIP[0] + swing.lean, HIP[1] + swing.bob - SHOULDER_HEIGHT)
+    # The hand in a pixel centre -> the handle runs through whole pixels
+    hand = (math.floor(shoulder[0] + swing.hand[0]) + 0.5, math.floor(shoulder[1] + swing.hand[1]) + 0.5)
+    pickaxe = PICKAXE_PARTS[tier]
+    stamp(cell, pickaxe, (pickaxe.width / UPSCALE / 2, swing.grip), hand, swing.direction - 180)
+    bent_arm(cell, shoulder, hand, swing.bend)
+    return cell
+
+
+def down_strike(tier):
+    """The hand sinks by whole pixels until the tip touches the floor, a shorter head needs it lower."""
+    x, highest = DOWN_STRIKE.hand
+    lowered = (swinging_body(DOWN_STRIKE._replace(hand=(x, y)), tier) for y in range(highest, math.ceil(ARM_LENGTH)))
+    # The first touch wins, a hand any lower would cut the tip off at the frame's edge
+    return next(frame for frame in lowered if frame.getbbox()[3] == CELL)
+
+
+def dig_frames(tier):
+    """Frames of both swings."""
+    shared = [swinging_body(COCKED, tier), swinging_body(OVERHEAD, tier)]
+    return {"Dig": shared + [swinging_body(SIDE_STRIKE, tier)], "DigDown": shared + [down_strike(tier)]}
 
 
 def climbing_legs(step):
@@ -407,6 +471,8 @@ def build():
     for tier in PICKAXES:
         for animation, poses in POSES.items():
             sheets[f"MinerBody{animation}Pickaxe{tier}"] = [body(pose, tier) for pose in poses]
+        for animation, frames in dig_frames(tier).items():
+            sheets[f"MinerBody{animation}Pickaxe{tier}"] = frames
     return sheets
 
 
@@ -441,14 +507,20 @@ def preview(sheets, rocks):
         ("idle", [frame(standing, body_frame) for body_frame in sheets["MinerBodyIdlePickaxe1"]]),
         ("walk", [frame(*pair) for pair in zip(walking, sheets["MinerBodyWalkPickaxe1"])]),
         ("dig", [frame(standing, body_frame) for body_frame in sheets["MinerBodyDigPickaxe1"]]),
+        ("dig down", [frame(standing, body_frame) for body_frame in sheets["MinerBodyDigDownPickaxe1"]]),
         ("climb", [frame(*pair) for pair in zip(sheets["MinerLegsClimb"], sheets["MinerBodyClimb"])]),
         ("fall", [frame(sheets["MinerLegsFall"][0], sheets["MinerBodyFallPickaxe1"][0])]),
         ("walk + dig", [frame(legs_frame, sheets["MinerBodyDigPickaxe1"][index % 3]) for index, legs_frame in enumerate(walking)]),
+        (
+            "walk + dig down",
+            [frame(legs_frame, sheets["MinerBodyDigDownPickaxe1"][index % 3]) for index, legs_frame in enumerate(walking)]
+        ),
     ]
     for tier, pickaxe in PICKAXES.items():
         alone = Image.new("RGBA", (CELL, CELL))
         alone.alpha_composite(template_image(pickaxe.rows, pickaxe_colors(pickaxe)), ((CELL - len(pickaxe.rows[0])) // 2, 16))
         bodies = sheets[f"MinerBodyIdlePickaxe{tier}"][:1] + sheets[f"MinerBodyDigPickaxe{tier}"]
+        bodies += sheets[f"MinerBodyDigDownPickaxe{tier}"][2:]
         rows.append((f"pickaxe {tier}", [frame(alone)] + [frame(standing, body_frame) for body_frame in bodies]))
 
     frame_width, frame_height = CELL * scale, (CELL + SIZE) * scale
@@ -462,12 +534,20 @@ def preview(sheets, rocks):
     sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)
     image.save(sprites.PREVIEWS / "miner.png")
 
-    # Walk and dig together run on ticks of 30 ms, a walk frame lasts 3 ticks and a dig frame 4
+    # Browsers play a GIF frame of 10 ms as 100 ms -> walk and dig together run on ticks of 20 ms.
+    # A walk frame lasts 90 ms on average and 12 swings fit 7 walk cycles.
+    dig_ticks = [index for index, duration in enumerate(DIG_DURATIONS) for _ in range(duration // 20)]
+    together = groupby((20 * tick // 90 % len(walking), dig_ticks[tick % len(dig_ticks)]) for tick in range(12 * len(dig_ticks)))
+    steps = [(pair, 20 * len(list(ticks))) for pair, ticks in together]
     animations = {
         "walk": ([frame(*pair) for pair in zip(walking, sheets["MinerBodyWalkPickaxe1"])], 90),
-        "dig": ([frame(standing, body_frame) for body_frame in sheets["MinerBodyDigPickaxe1"]], 130),
+        "dig": ([frame(standing, body_frame) for body_frame in sheets["MinerBodyDigPickaxe1"]], DIG_DURATIONS),
+        "dig_down": ([frame(standing, body_frame) for body_frame in sheets["MinerBodyDigDownPickaxe1"]], DIG_DURATIONS),
         "climb": ([frame(*pair) for pair in zip(sheets["MinerLegsClimb"], sheets["MinerBodyClimb"])], 170),
-        "walk_dig": ([frame(walking[tick // 3], sheets["MinerBodyDigPickaxe1"][tick // 4 % 3]) for tick in range(24)], 30),
+        "walk_dig": (
+            [frame(walking[leg], sheets["MinerBodyDigPickaxe1"][dig]) for (leg, dig), _ in steps],
+            [duration for _, duration in steps]
+        ),
     }
     for name, (frames, duration) in animations.items():
         frames = [picture.convert("RGB").quantize(255) for picture in frames]
