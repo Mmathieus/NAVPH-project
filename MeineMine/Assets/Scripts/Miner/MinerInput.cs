@@ -12,6 +12,8 @@ namespace MeineMine
         [SerializeField] private InputActionReference _point;
         [Tooltip("Miner/Dig, the left mouse button")]
         [SerializeField] private InputActionReference _dig;
+        [Tooltip("Miner/PlaceSupport, the right mouse button")]
+        [SerializeField] private InputActionReference _placeSupport;
         [Tooltip("Miner/PlaceLadder, R")]
         [SerializeField] private InputActionReference _placeLadder;
         [Tooltip("Miner/UseFirstAidKit, Q")]
@@ -40,9 +42,14 @@ namespace MeineMine
             {
                 _digging.StopDigging();
             }
+            // One supply at a time, the ladder first -> two held keys do not take turns at placing
             if (_placeLadder.action.IsPressed())
             {
                 _placing.PlaceLadder(CursorCell);
+            }
+            else if (_placeSupport.action.IsPressed())
+            {
+                _placing.PlaceSupport(CursorCell);
             }
             else
             {

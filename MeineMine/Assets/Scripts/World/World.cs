@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Holds which block lies in each cell of the world grid, the rock of the layer there and the ladders</summary>
+    /// <summary>Holds which block lies in each cell of the world grid, the rock of the layer there, the ladders and the supports</summary>
     public class World : MonoBehaviour
     {
         // Indexed [x, y], y = 0 is the bottom row, null is an empty cell
@@ -12,6 +12,8 @@ namespace MeineMine
         private BlockType[,] _rocks;
         // Indexed the same, a cell with a ladder stays empty for walking and digging
         private bool[,] _ladders;
+        // Indexed the same, every cell a support fills from the floor to the ceiling, it stays empty like a ladder
+        private bool[,] _supports;
 
         public int Width => _blocks.GetLength(0);
         public int Height => _blocks.GetLength(1);
@@ -24,6 +26,7 @@ namespace MeineMine
             _blocks = blocks;
             _rocks = rocks;
             _ladders = new bool[Width, Height];
+            _supports = new bool[Width, Height];
             Filled?.Invoke();
         }
 
@@ -52,6 +55,26 @@ namespace MeineMine
         public bool HasLadder(Vector2Int cell)
         {
             return IsInside(cell) && _ladders[cell.x, cell.y];
+        }
+
+        /// <summary>The caller checks that the cells from the bottom up are empty and inside the world, with a ceiling above them</summary>
+        public void PlaceSupport(Vector2Int bottom, int height)
+        {
+            // Every cell is marked before the first event -> a listener sees the whole support at once
+            for (int row = 0; row < height; row++)
+            {
+                _supports[bottom.x, bottom.y + row] = true;
+            }
+            for (int row = 0; row < height; row++)
+            {
+                CellChanged?.Invoke(new Vector2Int(bottom.x, bottom.y + row));
+            }
+        }
+
+        /// <summary>Outside the world never, like HasLadder</summary>
+        public bool HasSupport(Vector2Int cell)
+        {
+            return IsInside(cell) && _supports[cell.x, cell.y];
         }
 
         public BlockType GetBlock(Vector2Int cell)

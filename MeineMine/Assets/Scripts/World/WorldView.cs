@@ -3,7 +3,7 @@ using UnityEngine.Tilemaps;
 
 namespace MeineMine
 {
-    /// <summary>Draws World on tilemaps: blocks, back walls of dug cells, ores over their rock, edges and ladders on their own</summary>
+    /// <summary>Draws World on tilemaps: blocks, back walls of dug cells, ores over their rock, edges, ladders and supports</summary>
     public class WorldView : MonoBehaviour
     {
         // Bit order of the edge sheets from art/blocks.py, a frame index is the sum of the bits of its sides
@@ -15,8 +15,10 @@ namespace MeineMine
         [SerializeField] private Tilemap _ores;
         [Tooltip("Back wall shadows and rock edges, its renderer sorts above Ores and under Ladders")]
         [SerializeField] private Tilemap _edges;
-        [Tooltip("Only ladders, its renderer sorts under the miner")]
+        [Tooltip("Only ladders, its renderer sorts under Supports")]
         [SerializeField] private Tilemap _ladders;
+        [Tooltip("Only supports, its renderer sorts under the miner, its tile anchor is at the bottom of the cell")]
+        [SerializeField] private Tilemap _supports;
         [Tooltip("Soil in the top row is drawn as grass")]
         [SerializeField] private BlockType _soil;
         [SerializeField] private TileBase _grass;
@@ -25,14 +27,18 @@ namespace MeineMine
         [SerializeField] private Sprite[] _backWallShadows;
         [Tooltip("16 frames in the order of the sheet, RockEdge_0 first")]
         [SerializeField] private Sprite[] _rockEdges;
+        [Tooltip("3 frames for a support 1 to 3 blocks tall, Support_0 first")]
+        [SerializeField] private Sprite[] _supportSprites;
 
         private Tile[] _backWallShadowTiles;
         private Tile[] _rockEdgeTiles;
+        private Tile[] _supportTiles;
 
         private void Awake()
         {
             _backWallShadowTiles = TilesOf(_backWallShadows);
             _rockEdgeTiles = TilesOf(_rockEdges);
+            _supportTiles = TilesOf(_supportSprites);
         }
 
         private void OnEnable()
@@ -78,6 +84,7 @@ namespace MeineMine
             _ores.SetTile((Vector3Int)cell, OreTileOf(cell));
             _edges.SetTile((Vector3Int)cell, EdgeTileOf(cell));
             _ladders.SetTile((Vector3Int)cell, _world.HasLadder(cell) ? _ladder : null);
+            _supports.SetTile((Vector3Int)cell, SupportTileOf(cell));
         }
 
         private TileBase BlockTileOf(Vector2Int cell)
@@ -102,6 +109,21 @@ namespace MeineMine
         {
             BlockType block = _world.GetBlock(cell);
             return block != null && block.IsOre ? block.Tile : null;
+        }
+
+        // A whole support is one sprite standing in its bottom cell, the cells above it get no tile
+        private TileBase SupportTileOf(Vector2Int cell)
+        {
+            if (!_world.HasSupport(cell) || _world.HasSupport(cell + Vector2Int.down))
+            {
+                return null;
+            }
+            int height = 1;
+            while (_world.HasSupport(cell + height * Vector2Int.up))
+            {
+                height++;
+            }
+            return _supportTiles[height - 1];
         }
 
         /// <summary>Shadow on the back wall of a dug cell along its solid sides, or the edge of a block along its dug sides</summary>

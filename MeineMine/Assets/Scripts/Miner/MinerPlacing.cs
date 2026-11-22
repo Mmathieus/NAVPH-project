@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Places supplies from the inventory into empty cells within reach, so far only the ladder</summary>
+    /// <summary>Places supplies from the inventory into empty cells within reach, so far the ladder and the support</summary>
     public class MinerPlacing : MonoBehaviour
     {
         [SerializeField] private World _world;
@@ -12,13 +12,18 @@ namespace MeineMine
         [SerializeField] private MinerDigging _digging;
         [SerializeField] private Inventory _inventory;
         [SerializeField] private SupplyType _ladder;
+        [SerializeField] private SupplyType _support;
+        [Tooltip("Blocks from the floor to the ceiling, a higher room takes no support, GDD chapter 4")]
+        [SerializeField] private int _maxSupportHeight = 3;
 
         private Reach _reach;
         private Vector2Int _target;
-        // The target cannot take a ladder and it was already reported
+        // The supply of the held key, another key aims anew
+        private SupplyType _targetSupply;
+        // The target cannot take the supply and it was already reported
         private bool _isRejected;
 
-        /// <summary>The held key aims at a cell that cannot take a ladder, once until the target or the key changes</summary>
+        /// <summary>The held key aims at a cell that cannot take its supply, once until the target or the key changes</summary>
         public event Action ActionRejected;
         public event Action<Vector2Int, SupplyType> SupplyPlaced;
 
@@ -30,11 +35,7 @@ namespace MeineMine
         /// <summary>Called every frame while the player holds the ladder key, dragging the cursor places more</summary>
         public void PlaceLadder(Vector2Int cell)
         {
-            if (cell != _target)
-            {
-                _target = cell;
-                _isRejected = false;
-            }
+            Aim(cell, _ladder);
             // A ladder already there is nothing to do -> dragging along a ladder does not flash
             if (_world.HasLadder(cell))
             {
@@ -50,10 +51,41 @@ namespace MeineMine
             SupplyPlaced?.Invoke(cell, _ladder);
         }
 
-        /// <summary>Called every frame while the ladder key is up</summary>
+        /// <summary>Called every frame while the support button is held, a support fills the room from floor to ceiling</summary>
+        public void PlaceSupport(Vector2Int cell)
+        {
+            Aim(cell, _support);
+            // A support already there is nothing to do -> dragging along supports does not flash
+            if (_world.HasSupport(cell))
+            {
+                return;
+            }
+            if (!CanPlaceSupport(cell))
+            {
+                Reject();
+                return;
+            }
+            Vector2Int bottom = BottomOf(cell);
+            _inventory.Take(_support);
+            _world.PlaceSupport(bottom, RoomHeightFrom(bottom));
+            SupplyPlaced?.Invoke(bottom, _support);
+        }
+
+        /// <summary>Called every frame while no placing key is held</summary>
         public void StopPlacing()
         {
             _isRejected = false;
+        }
+
+        // Another cell or another key is a new target, rejected anew
+        private void Aim(Vector2Int cell, SupplyType supply)
+        {
+            if (cell != _target || supply != _targetSupply)
+            {
+                _target = cell;
+                _targetSupply = supply;
+                _isRejected = false;
+            }
         }
 
         private bool CanPlaceLadder(Vector2Int cell)
@@ -61,6 +93,39 @@ namespace MeineMine
             // Held during a fall, the key would place a ladder along the fall and the miner would catch it at once.
             // A ladder hangs on the back wall -> none in the sky above the surface.
             return _inventory.Has(_ladder) && !_movement.IsFalling && _world.IsInside(cell) && _reach.CanReachEmpty(_movement.Cell, cell);
+        }
+
+        // The sky has no ceiling -> it is too high for a support, no check of its own
+        private bool CanPlaceSupport(Vector2Int cell)
+        {
+            return _inventory.Has(_support)
+                && _reach.CanReachEmpty(_movement.Cell, cell)
+                && RoomHeightFrom(BottomOf(cell)) <= _maxSupportHeight;
+        }
+
+        // The lowest empty cell under the cell, the support stands on the floor under it
+        private Vector2Int BottomOf(Vector2Int cell)
+        {
+            while (_world.IsEmpty(cell + Vector2Int.down))
+            {
+                cell += Vector2Int.down;
+            }
+            return cell;
+        }
+
+        // Empty cells from the bottom up to the ceiling, a room open to the sky has no ceiling and is higher than any support
+        private int RoomHeightFrom(Vector2Int bottom)
+        {
+            int height = 0;
+            for (Vector2Int cell = bottom; _world.IsEmpty(cell); cell += Vector2Int.up)
+            {
+                if (!_world.IsInside(cell))
+                {
+                    return int.MaxValue;
+                }
+                height++;
+            }
+            return height;
         }
 
         private void Reject()
@@ -71,13 +136,13 @@ namespace MeineMine
             }
             _isRejected = true;
             // An empty supply is the reason even when the cell is wrong too -> the HUD shows it, not the cursor
-            if (_inventory.Has(_ladder))
+            if (_inventory.Has(_targetSupply))
             {
                 ActionRejected?.Invoke();
             }
             else
             {
-                _inventory.Reject(_ladder);
+                _inventory.Reject(_targetSupply);
             }
         }
     }

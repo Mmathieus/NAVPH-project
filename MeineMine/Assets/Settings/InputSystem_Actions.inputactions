@@ -27,6 +27,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "PlaceSupport",
+                    "type": "Button",
+                    "id": "d2584667-c3e1-4ed3-a0ff-f19c08e0e465",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "Point",
                     "type": "Value",
                     "id": "8d751dd2-821e-47f4-95bf-4f86c112306e",
@@ -175,6 +185,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Interact",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3ce1cf31-53a2-4aa6-9599-bfff37be175d",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "PlaceSupport",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
