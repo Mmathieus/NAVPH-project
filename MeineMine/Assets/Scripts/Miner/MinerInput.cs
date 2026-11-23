@@ -42,12 +42,13 @@ namespace MeineMine
             {
                 _digging.StopDigging();
             }
-            // One supply at a time, the ladder first -> two held keys do not take turns at placing
+            // One supply at a time, the ladder first -> two held keys do not take turns at placing.
+            // A support only on a click, supports side by side are never needed, GDD 3.2.
             if (_placeLadder.action.IsPressed())
             {
                 _placing.PlaceLadder(CursorCell);
             }
-            else if (_placeSupport.action.IsPressed())
+            else if (_placeSupport.action.WasPressedThisFrame())
             {
                 _placing.PlaceSupport(CursorCell);
             }
