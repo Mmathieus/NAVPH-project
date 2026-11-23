@@ -16,7 +16,8 @@ namespace MeineMine
         [SerializeField] private MinerMovement _miner;
         [SerializeField] private Upgrades _upgrades;
         [SerializeField] private UpgradeType _lamp;
-        [Tooltip("Blocks from the torch to where full light ends, GDD chapter 4")]
+        [SerializeField] private Torches _torches;
+        [Tooltip("Blocks from a torch that is not fading to where full light ends, GDD chapter 4")]
         [SerializeField] private float _torchRadius = 4f;
         [Tooltip("Sprite light at the origin of the grid, every lit sprite is multiplied by its texture")]
         [SerializeField] private Light2D _light;
@@ -72,7 +73,7 @@ namespace MeineMine
             AddLight(CenterOf(_miner.Cell + Vector2Int.up), _upgrades.ValueOf(_lamp));
             foreach (Vector2Int torch in _world.TorchCells)
             {
-                AddLight(CenterOf(torch), _torchRadius);
+                AddLight(CenterOf(torch), _torchRadius * _torches.RadiusShareOf(torch));
             }
             Draw();
         }

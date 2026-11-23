@@ -109,6 +109,12 @@ namespace MeineMine
             CellChanged?.Invoke(cell);
         }
 
+        public void RemoveTorch(Vector2Int cell)
+        {
+            _torches.Remove(cell);
+            CellChanged?.Invoke(cell);
+        }
+
         /// <summary>Outside the world never, no torch is placed there</summary>
         public bool HasTorch(Vector2Int cell)
         {

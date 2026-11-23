@@ -8562,6 +8562,7 @@ MonoBehaviour:
   _miner: {fileID: 1767921623}
   _upgrades: {fileID: 1767921631}
   _lamp: {fileID: 11400000, guid: b91c07bdbaa6c3e47b395b7a156094bd, type: 2}
+  _torches: {fileID: 1528158309}
   _torchRadius: 4
   _light: {fileID: 1104621194}
   _darkness: {fileID: 1388625591}
@@ -13304,6 +13305,55 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &1528158308
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1528158310}
+  - component: {fileID: 1528158309}
+  m_Layer: 0
+  m_Name: Torches
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1528158309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1528158308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d2e4e1b22605f241b201de71cc8644a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.Torches
+  _world: {fileID: 1472607029}
+  _placing: {fileID: 1767921627}
+  _torch: {fileID: 11400000, guid: ba1b13ddfd14e7540b1d9301f0b63e01, type: 2}
+  _burnTime: 300
+  _fadeTime: 60
+--- !u!4 &1528158310
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1528158308}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 960, y: 540, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1568431436
 GameObject:
   m_ObjectHideFlags: 0
@@ -20846,3 +20896,4 @@ SceneRoots:
   - {fileID: 1877830077}
   - {fileID: 1799254675}
   - {fileID: 1104621195}
+  - {fileID: 1528158310}
