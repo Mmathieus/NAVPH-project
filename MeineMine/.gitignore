@@ -37,6 +37,9 @@
 # Visual Studio cache directory
 .vs/
 
+# Workload hint written by the Visual Studio Editor package
+.vsconfig
+
 # Gradle cache directory
 .gradle/
 
