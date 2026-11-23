@@ -79,7 +79,8 @@ namespace MeineMine
             _camera.Moved -= OnMoved;
         }
 
-        // Moved comes every frame -> the flock moves after the camera like the clouds
+        // Moved comes every frame -> the flock moves after the camera like the clouds.
+        // Unscaled time like the clouds -> birds fly on behind an open screen too.
         private void OnMoved()
         {
             if (_isFlying)
@@ -87,7 +88,7 @@ namespace MeineMine
                 Fly();
                 return;
             }
-            _waitLeft -= Time.deltaTime;
+            _waitLeft -= Time.unscaledDeltaTime;
             if (_waitLeft <= 0f)
             {
                 StartFlight();
@@ -116,17 +117,17 @@ namespace MeineMine
 
         private void Fly()
         {
-            _place += _direction * _speed * Time.deltaTime;
+            _place += _direction * _speed * Time.unscaledDeltaTime;
             float cameraX = _camera.transform.position.x;
             float x = cameraX * (1f - _scroll) + _place;
             transform.position = new Vector3(x, transform.position.y, transform.position.z);
             for (int i = 0; i < _birds.Length; i++)
             {
                 // Where the bird is in its cycle, from 0 to 1, it flaps at the start and glides for the rest
-                float beat = Mathf.Repeat(Time.time / BeatCycle + _phases[i], 1f);
-                int flap = (int)(Time.time * FlapRate + _phases[i] * FlapFrames.Length) % FlapFrames.Length;
+                float beat = Mathf.Repeat(Time.unscaledTime / BeatCycle + _phases[i], 1f);
+                int flap = (int)(Time.unscaledTime * FlapRate + _phases[i] * FlapFrames.Length) % FlapFrames.Length;
                 _birds[i].sprite = _frames[beat < FlapShare ? FlapFrames[flap] : GlideFrame];
-                float bob = BobHeight * Mathf.Sin(Time.time * BobSpeed + _phases[i] * 2f * Mathf.PI);
+                float bob = BobHeight * Mathf.Sin(Time.unscaledTime * BobSpeed + _phases[i] * 2f * Mathf.PI);
                 _birds[i].transform.localPosition = _offsets[i] + Vector3.up * bob;
             }
             // Past the edge on the far side, or left behind when the camera moves away faster than the flock flies
