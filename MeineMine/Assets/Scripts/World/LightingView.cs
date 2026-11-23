@@ -10,15 +10,31 @@ namespace MeineMine
     {
         // Sky rows of the light texture above the surface, more than the camera ever shows above the miner
         private const int SkyRows = 24;
+        // Noise row of the lamp flicker, below the rows of all torches
+        private const float LampFlickerRow = -1f;
         private static readonly Vector2Int[] Sides = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
         [SerializeField] private World _world;
         [SerializeField] private MinerMovement _miner;
         [SerializeField] private Upgrades _upgrades;
         [SerializeField] private UpgradeType _lamp;
+        [Tooltip("Lamp tier from which the lamp is electric, white and steady, GDD 5.2")]
+        [SerializeField] private int _electricLampTier = 3;
+        [Tooltip("Lamp before the electric one, GDD chapter 8")]
+        [SerializeField] private Color _lampColor = new Color32(0xFF, 0xD2, 0x7A, 0xFF);
+        [Tooltip("Share of the way from white light to the lamp color")]
+        [SerializeField] private float _lampTint = 0.22f;
         [SerializeField] private Torches _torches;
         [Tooltip("Blocks from a torch that is not fading to where full light ends, GDD chapter 4")]
         [SerializeField] private float _torchRadius = 4f;
+        [Tooltip("GDD chapter 8")]
+        [SerializeField] private Color _torchColor = new Color32(0xFF, 0x9E, 0x3D, 0xFF);
+        [Tooltip("Share of the way from white light to the torch color")]
+        [SerializeField] private float _torchTint = 0.35f;
+        [Tooltip("Share of brightness a torch or a lamp before the electric one loses at the deepest flicker")]
+        [SerializeField] private float _flickerDepth = 0.07f;
+        [Tooltip("Speed of the flicker, higher flickers faster")]
+        [SerializeField] private float _flickerSpeed = 8f;
         [Tooltip("Sprite light at the origin of the grid, every lit sprite is multiplied by its texture")]
         [SerializeField] private Light2D _light;
         [Tooltip("Only darkness, Sprite-Unlit-Default material, its renderer sorts above the miner and under the cursor")]
@@ -37,6 +53,8 @@ namespace MeineMine
 
         // Indexed [x, y] like World, with the sky rows on top
         private float[,] _brightness;
+        // Indexed the same, the tint of the strongest light in the cell
+        private Color[,] _tints;
         // Alpha of the darkness block in each cell of the world, only a change is drawn
         private float[,] _drawnDarkness;
         private Texture2D _texture;
@@ -67,13 +85,26 @@ namespace MeineMine
                 for (int y = 0; y < _brightness.GetLength(1); y++)
                 {
                     _brightness[x, y] = DaylightAt(new Vector2Int(x, y));
+                    _tints[x, y] = Color.white;
                 }
             }
             // The lamp is on the helmet, in the cell above the feet
-            AddLight(CenterOf(_miner.Cell + Vector2Int.up), _upgrades.ValueOf(_lamp));
+            bool isElectric = _upgrades.TierOf(_lamp) >= _electricLampTier;
+            AddLight(
+                CenterOf(_miner.Cell + Vector2Int.up),
+                _upgrades.ValueOf(_lamp),
+                isElectric ? 1f : FlickerOf(LampFlickerRow),
+                isElectric ? Color.white : Color.Lerp(Color.white, _lampColor, _lampTint)
+            );
             foreach (Vector2Int torch in _world.TorchCells)
             {
-                AddLight(CenterOf(torch), _torchRadius * _torches.RadiusShareOf(torch));
+                // Noise rows more than 1 apart barely match -> torches side by side flicker on their own
+                AddLight(
+                    CenterOf(torch),
+                    _torchRadius * _torches.RadiusShareOf(torch),
+                    FlickerOf(torch.x * 1.7f + torch.y * 2.9f),
+                    Color.Lerp(Color.white, _torchColor, _torchTint)
+                );
             }
             Draw();
         }
@@ -86,6 +117,7 @@ namespace MeineMine
         private void OnFilled()
         {
             _brightness = new float[_world.Width, _world.Height + SkyRows];
+            _tints = new Color[_world.Width, _world.Height + SkyRows];
             _drawnDarkness = new float[_world.Width, _world.Height];
             // Without mipmaps and filtering each pixel stays one sharp cell.
             // An sRGB texture like the sprites -> brightness 0.5 halves their color as in the preview.
@@ -126,8 +158,8 @@ namespace MeineMine
             return step < _brightnessThroughRock.Length ? _brightnessThroughRock[step] : 0f;
         }
 
-        /// <summary>Raises the brightness of every cell the light reaches, by its distance and the rock blocks on the way</summary>
-        private void AddLight(Vector2 center, float radius)
+        /// <summary>Raises the brightness of each cell the light reaches by distance, rock blocks on the way and flicker</summary>
+        private void AddLight(Vector2 center, float radius, float flicker, Color tint)
         {
             // Search in layers by rock blocks on the way: first every cell reached through dug cells only, then behind 1 block.
             // A cell found again behind fewer blocks moves to the lower layer, its entry in the higher one is skipped.
@@ -145,7 +177,13 @@ namespace MeineMine
                         continue;
                     }
                     float step = Vector2.Distance(CenterOf(cell), center) <= radius ? 1f : _falloffBrightness;
-                    _brightness[cell.x, cell.y] = Mathf.Max(_brightness[cell.x, cell.y], step * _brightnessThroughRock[depth]);
+                    float brightness = step * _brightnessThroughRock[depth] * flicker;
+                    // The strongest light gives the cell its brightness and tint, lights do not add up
+                    if (brightness > _brightness[cell.x, cell.y])
+                    {
+                        _brightness[cell.x, cell.y] = brightness;
+                        _tints[cell.x, cell.y] = tint;
+                    }
                     // The cell itself does not dim its own light, only the cells behind it
                     int nextDepth = depth + (_world.IsEmpty(cell) ? 0 : 1);
                     if (nextDepth == _layers.Length)
@@ -177,8 +215,9 @@ namespace MeineMine
             {
                 for (int y = 0; y < _texture.height; y++)
                 {
-                    var value = (byte)Mathf.RoundToInt(_brightness[x, y] * 255);
-                    _pixels[y * _texture.width + x] = new Color32(value, value, value, 255);
+                    // Color converts to Color32 on its own, each channel rounded to 0 to 255
+                    Color color = _tints[x, y] * _brightness[x, y];
+                    _pixels[y * _texture.width + x] = new Color(color.r, color.g, color.b, 1f);
                     // The sky rows have no darkness block
                     if (y >= _world.Height)
                     {
@@ -194,6 +233,12 @@ namespace MeineMine
             }
             _texture.SetPixels32(_pixels);
             _texture.Apply();
+        }
+
+        // Only brightness flickers, the radius stays -> the edges of the steps of light stand still
+        private float FlickerOf(float noiseRow)
+        {
+            return 1f - _flickerDepth * Mathf.PerlinNoise(Time.time * _flickerSpeed, noiseRow);
         }
 
         private static Vector2 CenterOf(Vector2Int cell)
