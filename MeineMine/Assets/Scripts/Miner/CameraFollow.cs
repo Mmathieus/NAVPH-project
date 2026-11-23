@@ -36,8 +36,11 @@ namespace MeineMine
             Vector2 target = (Vector2)_miner.position + Vector2.up;
             // The view never reaches past the sides and the bottom of the world, above the surface is only sky
             target = new Vector2(Mathf.Clamp(target.x, halfWidth, _world.Width - halfWidth), Mathf.Max(target.y, halfHeight));
-            // The first frame jumps straight onto the miner -> the game does not start with the camera flying in
-            Vector2 position = _isFollowing ? Vector2.SmoothDamp(transform.position, target, ref _velocity, _smoothTime) : target;
+            // The first frame jumps straight onto the miner -> the game does not start with the camera flying in.
+            // Unscaled time -> behind an open screen the camera settles on the miner and does not catch up after it closes.
+            Vector2 position = _isFollowing
+                ? Vector2.SmoothDamp(transform.position, target, ref _velocity, _smoothTime, Mathf.Infinity, Time.unscaledDeltaTime)
+                : target;
             _isFollowing = true;
             // The camera keeps its z, at z = 0 it would not see the world
             transform.position = new Vector3(position.x, position.y, transform.position.z);

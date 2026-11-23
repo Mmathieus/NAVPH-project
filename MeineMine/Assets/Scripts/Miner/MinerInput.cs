@@ -8,7 +8,7 @@ namespace MeineMine
     {
         [Tooltip("Miner/Move, A and D walk, W and S climb a ladder")]
         [SerializeField] private InputActionReference _move;
-        [Tooltip("Miner/Point, the mouse on the screen in pixels")]
+        [Tooltip("UI/Point, the mouse on the screen in pixels, the UI map stays on behind a screen -> the cursor never loses the mouse")]
         [SerializeField] private InputActionReference _point;
         [Tooltip("Miner/Dig, the left mouse button")]
         [SerializeField] private InputActionReference _dig;
@@ -42,12 +42,13 @@ namespace MeineMine
             {
                 _digging.StopDigging();
             }
-            // One supply at a time, the ladder first -> two held keys do not take turns at placing
+            // One supply at a time, the ladder first -> two held keys do not take turns at placing.
+            // A support only on a click, supports side by side are never needed, GDD 3.2.
             if (_placeLadder.action.IsPressed())
             {
                 _placing.PlaceLadder(CursorCell);
             }
-            else if (_placeSupport.action.IsPressed())
+            else if (_placeSupport.action.WasPressedThisFrame())
             {
                 _placing.PlaceSupport(CursorCell);
             }

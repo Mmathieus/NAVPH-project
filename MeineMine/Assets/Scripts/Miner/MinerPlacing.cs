@@ -51,15 +51,10 @@ namespace MeineMine
             SupplyPlaced?.Invoke(cell, _ladder);
         }
 
-        /// <summary>Called every frame while the support button is held, a support fills the room from floor to ceiling</summary>
+        /// <summary>Called on a click of the support button, a support fills the room from floor to ceiling</summary>
         public void PlaceSupport(Vector2Int cell)
         {
             Aim(cell, _support);
-            // A support already there is nothing to do -> dragging along supports does not flash
-            if (_world.HasSupport(cell))
-            {
-                return;
-            }
             if (!CanPlaceSupport(cell))
             {
                 Reject();
@@ -71,7 +66,7 @@ namespace MeineMine
             SupplyPlaced?.Invoke(bottom, _support);
         }
 
-        /// <summary>Called every frame while no placing key is held</summary>
+        /// <summary>Called every frame without a held ladder key or a click of the support button</summary>
         public void StopPlacing()
         {
             _isRejected = false;
@@ -99,6 +94,7 @@ namespace MeineMine
         private bool CanPlaceSupport(Vector2Int cell)
         {
             return _inventory.Has(_support)
+                && !_world.HasSupport(cell)
                 && _reach.CanReachEmpty(_movement.Cell, cell)
                 && RoomHeightFrom(BottomOf(cell)) <= _maxSupportHeight;
         }

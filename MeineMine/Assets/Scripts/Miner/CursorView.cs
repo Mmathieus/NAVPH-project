@@ -34,7 +34,7 @@ namespace MeineMine
 
         private void LateUpdate()
         {
-            // An open screen turns off the mouse of the game -> the cell under it would be wrong
+            // An open screen turns off the controls of the game -> the frame would mark a cell for an action that cannot happen
             _renderer.enabled = !_screens.IsOpen;
             // The pivot of the sprite is in its middle, the cell starts at its bottom left corner
             transform.position = _input.CursorCell + new Vector2(0.5f, 0.5f);

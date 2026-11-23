@@ -38,14 +38,15 @@ namespace MeineMine
             _camera.Moved -= OnMoved;
         }
 
-        // Moved comes every frame, even when the camera stands -> the wind carries the clouds all the time
+        // Moved comes every frame, even when the camera stands -> the wind carries the clouds all the time.
+        // Unscaled time -> the wind blows on behind an open screen too, the background is not the game.
         private void OnMoved()
         {
             float cameraX = _camera.transform.position.x;
             for (int i = 0; i < _clouds.Length; i++)
             {
                 // The wind carries the cloud along the loop, the camera passes it by _scroll of its movement
-                float place = Mathf.Repeat(_starts[i] + _windSpeed * Time.time - _scroll * cameraX, _loop);
+                float place = Mathf.Repeat(_starts[i] + _windSpeed * Time.unscaledTime - _scroll * cameraX, _loop);
                 // The loop is centred on the camera -> a cloud jumps round it out of sight
                 _clouds[i].position = new Vector3(cameraX - _loop / 2 + place, _clouds[i].position.y, _clouds[i].position.z);
             }
