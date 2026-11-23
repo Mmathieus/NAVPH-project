@@ -1,9 +1,10 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Holds which block lies in each cell of the world grid, the rock of the layer there, the ladders and the supports</summary>
+    /// <summary>Holds the block in each cell of the world grid, the rock of the layer there, the ladders, supports and torches</summary>
     public class World : MonoBehaviour
     {
         // Indexed [x, y], y = 0 is the bottom row, null is an empty cell
@@ -14,9 +15,12 @@ namespace MeineMine
         private bool[,] _ladders;
         // Indexed the same, every cell a support fills from the floor to the ceiling, it stays empty like a ladder
         private bool[,] _supports;
+        // Cells with a torch, a set and not a grid -> the lighting goes through the torches without searching the whole world
+        private HashSet<Vector2Int> _torches;
 
         public int Width => _blocks.GetLength(0);
         public int Height => _blocks.GetLength(1);
+        public IReadOnlyCollection<Vector2Int> TorchCells => _torches;
 
         public event Action Filled;
         public event Action<Vector2Int> CellChanged;
@@ -27,6 +31,7 @@ namespace MeineMine
             _rocks = rocks;
             _ladders = new bool[Width, Height];
             _supports = new bool[Width, Height];
+            _torches = new HashSet<Vector2Int>();
             Filled?.Invoke();
         }
 
@@ -36,11 +41,12 @@ namespace MeineMine
             CellChanged?.Invoke(cell);
         }
 
-        /// <summary>The caller checks that the cell is empty and inside the world, a ladder there breaks under the block</summary>
+        /// <summary>The caller checks that the cell is empty and inside the world, a ladder or torch there breaks under the block</summary>
         public void PlaceBlock(Vector2Int cell, BlockType block)
         {
             _blocks[cell.x, cell.y] = block;
             _ladders[cell.x, cell.y] = false;
+            _torches.Remove(cell);
             CellChanged?.Invoke(cell);
         }
 
@@ -94,6 +100,19 @@ namespace MeineMine
         public bool HasSupport(Vector2Int cell)
         {
             return IsInside(cell) && _supports[cell.x, cell.y];
+        }
+
+        /// <summary>The caller checks that the cell is empty and inside the world, a torch already there is replaced</summary>
+        public void PlaceTorch(Vector2Int cell)
+        {
+            _torches.Add(cell);
+            CellChanged?.Invoke(cell);
+        }
+
+        /// <summary>Outside the world never, no torch is placed there</summary>
+        public bool HasTorch(Vector2Int cell)
+        {
+            return _torches.Contains(cell);
         }
 
         public BlockType GetBlock(Vector2Int cell)

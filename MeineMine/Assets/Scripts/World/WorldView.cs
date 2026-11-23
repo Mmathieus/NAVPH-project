@@ -3,7 +3,7 @@ using UnityEngine.Tilemaps;
 
 namespace MeineMine
 {
-    /// <summary>Draws World on tilemaps: blocks, back walls of dug cells, ores over their rock, edges, ladders and supports</summary>
+    /// <summary>Draws World on tilemaps: blocks, back walls of dug cells, ores over their rock, edges and placed supplies</summary>
     public class WorldView : MonoBehaviour
     {
         // Bit order of the edge sheets from art/blocks.py, a frame index is the sum of the bits of its sides
@@ -17,12 +17,16 @@ namespace MeineMine
         [SerializeField] private Tilemap _edges;
         [Tooltip("Only ladders, its renderer sorts under Supports")]
         [SerializeField] private Tilemap _ladders;
-        [Tooltip("Only supports, its renderer sorts under the miner, its tile anchor is at the bottom of the cell")]
+        [Tooltip("Only supports, its renderer sorts under Torches, its tile anchor is at the bottom of the cell")]
         [SerializeField] private Tilemap _supports;
+        [Tooltip("Only torches, its renderer sorts under the miner, a torch hangs on a support")]
+        [SerializeField] private Tilemap _torches;
         [Tooltip("Soil in the top row is drawn as grass")]
         [SerializeField] private BlockType _soil;
         [SerializeField] private TileBase _grass;
         [SerializeField] private TileBase _ladder;
+        [Tooltip("Animated tile with the 4 frames of the flame")]
+        [SerializeField] private TileBase _torch;
         [Tooltip("16 frames in the order of the sheet, BackWallShadow_0 first")]
         [SerializeField] private Sprite[] _backWallShadows;
         [Tooltip("16 frames in the order of the sheet, RockEdge_0 first")]
@@ -85,6 +89,7 @@ namespace MeineMine
             _edges.SetTile((Vector3Int)cell, EdgeTileOf(cell));
             _ladders.SetTile((Vector3Int)cell, _world.HasLadder(cell) ? _ladder : null);
             _supports.SetTile((Vector3Int)cell, SupportTileOf(cell));
+            _torches.SetTile((Vector3Int)cell, _world.HasTorch(cell) ? _torch : null);
         }
 
         private TileBase BlockTileOf(Vector2Int cell)

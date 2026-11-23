@@ -5,7 +5,7 @@ using UnityEngine.Tilemaps;
 
 namespace MeineMine
 {
-    /// <summary>Lights the world by whole cells from daylight and the lamp, an unlit cell shows the darkness block</summary>
+    /// <summary>Lights the world by whole cells from daylight, the lamp and the torches, an unlit cell shows the darkness block</summary>
     public class LightingView : MonoBehaviour
     {
         // Sky rows of the light texture above the surface, more than the camera ever shows above the miner
@@ -16,6 +16,8 @@ namespace MeineMine
         [SerializeField] private MinerMovement _miner;
         [SerializeField] private Upgrades _upgrades;
         [SerializeField] private UpgradeType _lamp;
+        [Tooltip("Blocks from the torch to where full light ends, GDD chapter 4")]
+        [SerializeField] private float _torchRadius = 4f;
         [Tooltip("Sprite light at the origin of the grid, every lit sprite is multiplied by its texture")]
         [SerializeField] private Light2D _light;
         [Tooltip("Only darkness, Sprite-Unlit-Default material, its renderer sorts above the miner and under the cursor")]
@@ -68,6 +70,10 @@ namespace MeineMine
             }
             // The lamp is on the helmet, in the cell above the feet
             AddLight(CenterOf(_miner.Cell + Vector2Int.up), _upgrades.ValueOf(_lamp));
+            foreach (Vector2Int torch in _world.TorchCells)
+            {
+                AddLight(CenterOf(torch), _torchRadius);
+            }
             Draw();
         }
 

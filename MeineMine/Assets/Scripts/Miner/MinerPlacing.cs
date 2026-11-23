@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Places supplies from the inventory into empty cells within reach, so far the ladder and the support</summary>
+    /// <summary>Places supplies from the inventory into empty cells within reach: the ladder, the support and the torch</summary>
     public class MinerPlacing : MonoBehaviour
     {
         [SerializeField] private World _world;
@@ -13,6 +13,7 @@ namespace MeineMine
         [SerializeField] private Inventory _inventory;
         [SerializeField] private SupplyType _ladder;
         [SerializeField] private SupplyType _support;
+        [SerializeField] private SupplyType _torch;
         [Tooltip("Blocks from the floor to the ceiling, a higher room takes no support, GDD chapter 4")]
         [SerializeField] private int _maxSupportHeight = 3;
 
@@ -66,7 +67,21 @@ namespace MeineMine
             SupplyPlaced?.Invoke(bottom, _support);
         }
 
-        /// <summary>Called every frame without a held ladder key or a click of the support button</summary>
+        /// <summary>Called on a press of the torch key, a new torch replaces the one in the cell</summary>
+        public void PlaceTorch(Vector2Int cell)
+        {
+            Aim(cell, _torch);
+            if (!CanPlaceTorch(cell))
+            {
+                Reject();
+                return;
+            }
+            _inventory.Take(_torch);
+            _world.PlaceTorch(cell);
+            SupplyPlaced?.Invoke(cell, _torch);
+        }
+
+        /// <summary>Called every frame without a held ladder key, a click of the support button or a press of the torch key</summary>
         public void StopPlacing()
         {
             _isRejected = false;
@@ -97,6 +112,12 @@ namespace MeineMine
                 && !_world.HasSupport(cell)
                 && _reach.CanReachEmpty(_movement.Cell, cell)
                 && RoomHeightFrom(BottomOf(cell)) <= _maxSupportHeight;
+        }
+
+        // A torch hangs on the back wall like a ladder -> none in the sky above the surface
+        private bool CanPlaceTorch(Vector2Int cell)
+        {
+            return _inventory.Has(_torch) && _world.IsInside(cell) && _reach.CanReachEmpty(_movement.Cell, cell);
         }
 
         // The lowest empty cell under the cell, the support stands on the floor under it
