@@ -14000,7 +14000,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.MinerInput
   _move: {fileID: -1680190386980627800, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
-  _point: {fileID: -3912886712046172177, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  _point: {fileID: -1654692200621890270, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _dig: {fileID: -4537515238452248358, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _placeSupport: {fileID: -7689421082488288209, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _placeLadder: {fileID: 1494972031528518989, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

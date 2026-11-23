@@ -37,16 +37,6 @@
                     "priority": 0
                 },
                 {
-                    "name": "Point",
-                    "type": "Value",
-                    "id": "8d751dd2-821e-47f4-95bf-4f86c112306e",
-                    "expectedControlType": "Vector2",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": true,
-                    "priority": 0
-                },
-                {
                     "name": "PlaceLadder",
                     "type": "Button",
                     "id": "15b3e783-2e3a-4dd3-9445-08522525f1fb",
@@ -141,17 +131,6 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Dig",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "079caef2-5a9d-4595-a922-e14952ec39fc",
-                    "path": "<Mouse>/position",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "Point",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

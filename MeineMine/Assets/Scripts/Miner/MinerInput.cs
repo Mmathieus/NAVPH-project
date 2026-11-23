@@ -8,7 +8,7 @@ namespace MeineMine
     {
         [Tooltip("Miner/Move, A and D walk, W and S climb a ladder")]
         [SerializeField] private InputActionReference _move;
-        [Tooltip("Miner/Point, the mouse on the screen in pixels")]
+        [Tooltip("UI/Point, the mouse on the screen in pixels, the UI map stays on behind a screen -> the cursor never loses the mouse")]
         [SerializeField] private InputActionReference _point;
         [Tooltip("Miner/Dig, the left mouse button")]
         [SerializeField] private InputActionReference _dig;
