@@ -8564,11 +8564,11 @@ MonoBehaviour:
   _lamp: {fileID: 11400000, guid: b91c07bdbaa6c3e47b395b7a156094bd, type: 2}
   _electricLampTier: 3
   _lampColor: {r: 1, g: 0.8235294, b: 0.47843137, a: 1}
-  _lampTint: 0.22
+  _lampTint: 0.3
   _torches: {fileID: 1528158309}
   _torchRadius: 4
   _torchColor: {r: 1, g: 0.8235294, b: 0.47843137, a: 1}
-  _torchTint: 0.35
+  _torchTint: 0.3
   _flickerDepth: 0.07
   _flickerSpeed: 4
   _light: {fileID: 1104621194}
