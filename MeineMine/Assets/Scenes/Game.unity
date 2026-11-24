@@ -14924,6 +14924,7 @@ MonoBehaviour:
   _movement: {fileID: 1767921623}
   _basket: {fileID: 1767921625}
   _upgrades: {fileID: 1767921631}
+  _ceiling: {fileID: 1799254674}
   _pickaxe: {fileID: 11400000, guid: 3b2d835c8fcf2764490fc798b2a68047, type: 2}
   _digReach: 3
 --- !u!114 &1767921625

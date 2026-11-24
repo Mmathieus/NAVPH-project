@@ -10,6 +10,8 @@ namespace MeineMine
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Basket _basket;
         [SerializeField] private Upgrades _upgrades;
+        [Tooltip("A block the foundation needs to hold cannot be dug")]
+        [SerializeField] private Ceiling _ceiling;
         [Tooltip("The pickaxe upgrade, its owned tier sets the seconds per point of hardness")]
         [SerializeField] private UpgradeType _pickaxe;
         [Tooltip("Blocks, from the middle of the miner to the middle of the block")]
@@ -46,7 +48,8 @@ namespace MeineMine
             {
                 return;
             }
-            // Out of reach, covered by rubble, wedged by a support, no block at all or a full basket -> the digging starts over
+            // Out of reach, covered by rubble, wedged by a support, needed by the foundation, no block at all or a full basket.
+            // The digging then starts over.
             if (!CanDig(_target))
             {
                 ResetProgress();
@@ -94,12 +97,14 @@ namespace MeineMine
             // The foundation under the buildings cannot be dug.
             // A support is wedged into the blocks under and above it -> held digging would not lose it by mistake.
             // A full basket takes no more pieces.
+            // The foundation never falls -> a block it needs to hold stays until a support takes over, the costliest check last.
             return HasBlock(cell)
                 && _world.GetBlock(cell).IsDiggable
                 && !_world.HasSupport(cell + Vector2Int.up)
                 && !_world.HasSupport(cell + Vector2Int.down)
                 && !_basket.IsFull
-                && _reach.CanReach(_movement.Cell, cell);
+                && _reach.CanReach(_movement.Cell, cell)
+                && _ceiling.HoldsFoundationWithout(cell);
         }
 
         // The cursor can rest past the world edge, on the sky or on a dug cell -> no block there
