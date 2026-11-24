@@ -12913,6 +12913,11 @@ MonoBehaviour:
     _bottomDepth: 100
   _boundaryWave: 3
   _boundaryWaveLength: 24
+  _minCaveCount: 6
+  _maxCaveCount: 10
+  _minCaveHeight: 3
+  _maxCaveHeight: 5
+  _caveSpacing: 5
   _oreRanges:
   - _ore: {fileID: 11400000, guid: 71ac7789db4e4724da27b62be0281e20, type: 2}
     _topDepth: 8
@@ -12929,10 +12934,20 @@ MonoBehaviour:
   - _ore: {fileID: 11400000, guid: e12aa6aea722ed7459078c7436423551, type: 2}
     _topDepth: 65
     _bottomDepth: 95
-  - _ore: {fileID: 11400000, guid: fd27e475d815c9640bf2238d597c8e69, type: 2}
+  _oreDensity: 0.07
+  _minVeinLength: 3
+  _maxVeinLength: 8
+  _diamondRange:
+    _ore: {fileID: 11400000, guid: fd27e475d815c9640bf2238d597c8e69, type: 2}
     _topDepth: 95
     _bottomDepth: 100
-  _oreDensity: 0.07
+  _diamondCount: 15
+  _guaranteedCoalRange:
+    _ore: {fileID: 11400000, guid: 71ac7789db4e4724da27b62be0281e20, type: 2}
+    _topDepth: 8
+    _bottomDepth: 12
+  _guaranteedCoalCount: 10
+  _guaranteedCoalWidth: 12
   _foundation: {fileID: 11400000, guid: 19e564b28990f8e43a207b6f6d5fa13f, type: 2}
   _foundationWidth: 34
   _foundationDepth: 3
