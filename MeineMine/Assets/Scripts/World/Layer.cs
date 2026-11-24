@@ -8,7 +8,7 @@ namespace MeineMine
     public struct Layer
     {
         [SerializeField] private BlockType _rock;
-        [Tooltip("Blocks from the surface, the layer ends just above this depth")]
+        [Tooltip("Blocks from the surface, the layer ends just above this depth, its boundary waves around it")]
         [SerializeField] private int _bottomDepth;
 
         public BlockType Rock => _rock;

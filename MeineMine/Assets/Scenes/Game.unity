@@ -12911,6 +12911,8 @@ MonoBehaviour:
     _bottomDepth: 65
   - _rock: {fileID: 11400000, guid: 0b01ca8b803e31b45a48dc58ff9fba0a, type: 2}
     _bottomDepth: 100
+  _boundaryWave: 3
+  _boundaryWaveLength: 24
   _oreRanges:
   - _ore: {fileID: 11400000, guid: 71ac7789db4e4724da27b62be0281e20, type: 2}
     _topDepth: 8
