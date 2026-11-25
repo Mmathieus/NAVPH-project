@@ -2,7 +2,7 @@
 UI elements of Meine Mine for the HUD and the screens, with a preview.
 
 Run from the repo root: python art/ui.py
-Panel: the window of the HUD and of every screen, long boards of dark wood in an iron strip with a rivet in every corner.
+Panel: the window of the HUD, long boards of dark wood in an iron strip with a rivet in every corner.
 Unity keeps a border of 3 px as it is and tiles the wood in Tiled mode, so a panel of any size has the same pixels as the game.
 Button: two styles in the preview until one is chosen, a plain yellow face or a dark enamel sign with a yellow line.
 Sprites go to MeineMine/Assets/Sprites/UI/, buttons only once their style is chosen.
