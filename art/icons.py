@@ -18,6 +18,7 @@ import miner
 import palette
 import sprites
 import supplies
+import ui
 from palette import BASE, DARK, LIGHT, LIGHTEST
 
 SIZE = sprites.SIZE
@@ -340,8 +341,6 @@ def preview(sheets):
     label_width = 170
     gap = 8
     background = (24, 22, 26)
-    # Stand-in for the window of the screens and the HUD, until it is drawn (TODO V)
-    window = (46, 40, 38)
     text = (220, 214, 204)
     label_font = ImageFont.load_default(14)
 
@@ -352,7 +351,8 @@ def preview(sheets):
         top = gap + row * (cell + gap)
         draw.text((16, top + cell // 2 - 8), name, font=label_font, fill=text)
         for column, frame in enumerate(frames):
-            tile = Image.new("RGBA", (SIZE, SIZE), window + (255,))
+            # An icon lies on the wood of the panel
+            tile = Image.new("RGBA", (SIZE, SIZE), ui.WOOD[BASE])
             tile.alpha_composite(frame)
             catalog.paste(tile.resize((cell, cell), Image.NEAREST), (label_width + column * (cell + gap), top))
 
@@ -367,14 +367,15 @@ def preview(sheets):
 
     def slot(left, top, width, icon, label, key="", end=None):
         """Panel with an icon on the left, a text after it and a key or another icon on the right."""
-        draw.rectangle((left, top, left + width - 1, top + SIZE + 3), fill=window)
+        game.alpha_composite(ui.panel(width, SIZE + 4), (left, top))
         game.alpha_composite(icon, (left + 2, top + 2))
         draw.text((left + SIZE + 5, top + 3), label, font=font, fill=text)
+        # A key and the icon on the right keep clear of the iron strip of the panel
         if key:
-            draw.text((left + width - 3, top + 3), key, font=font, fill=(160, 152, 140), anchor="ra")
+            draw.text((left + width - 4, top + 3), key, font=font, fill=(160, 152, 140), anchor="ra")
         if end:
             # The icon on the right ends where a key would, without its empty columns
-            game.alpha_composite(end, (left + width - 3 - end.getbbox()[2], top + 2))
+            game.alpha_composite(end, (left + width - 4 - end.getbbox()[2], top + 2))
 
     # HUD: carriers in the middle at the top, money on the right, supplies with their keys at the bottom
     # A carrier on a trip has the countdown after the icon and the direction on the right like the key of a supply

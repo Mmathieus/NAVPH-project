@@ -13,6 +13,7 @@ import blocks
 import miner
 import palette
 import sprites
+import ui
 
 SIZE = sprites.SIZE
 SPRITES = sprites.SPRITES / "Cursor"
@@ -53,8 +54,8 @@ def backgrounds():
     rocks = blocks.build()
     darkness = blocks.build_darkness()
     sky = Image.new("RGBA", (SIZE, SIZE), palette.hex_to_rgb(palette.SKY) + (255,))
-    # Stand-ins for the window and the button of the screens, until they are drawn (TODO V)
-    window = Image.new("RGBA", (3 * SIZE, 3 * SIZE), (46, 40, 38, 255))
+    window = ui.panel(3 * SIZE, 3 * SIZE)
+    # Stand-in for the button of the screens, until it is drawn (TODO V)
     button = window.copy()
     ImageDraw.Draw(button).rectangle((4, 14, 3 * SIZE - 5, 3 * SIZE - 15), fill=(120, 104, 92, 255), outline=miner.OUTLINE)
 
