@@ -1,14 +1,13 @@
 """
-Sketch of the HUD in Meine Mine: one layout in several styles of its panels, over the surface and in the mine.
+Sketch of the HUD in Meine Mine: one layout with its panels in the chosen style F2, over the surface and in the mine.
 
 Run from the repo root: python art/hud.py
-Only a preview to choose the style by (TODO V), no sprites yet.
+Only a preview, the panel is not written as a sprite yet (TODO V).
 The layout is the HUD of the game with what game.md 9 adds: carriers next to the basket, depth under the money, the torch.
 A panel is drawn the way Unity draws a sliced sprite: the corners stay, the fill repeats as a tile.
 The preview goes to art/previews/hud.png: a row for every style, the surface on the left and the mine on the right, at 2x.
 """
 import random
-from collections.abc import Callable
 from typing import NamedTuple
 
 from PIL import Image, ImageDraw, ImageFont
@@ -36,51 +35,67 @@ KEY = (160, 152, 140, 255)
 BAR = TEXT
 # A contract that can be completed, the yellow of the lamp
 HIGHLIGHT = palette.ramp(palette.LAMP)[BASE]
-DARK_WOOD = palette.ramp("4A3428", 0.6)
 # Iron of the warehouse in art/buildings.py
 IRON = palette.ramp("5B6272")
-# Iron straps reach this many pixels from a corner along each side
-STRAP_LENGTH = 7
+# The widest panel is 120 px, so a board never repeats inside one panel
+BOARDS_WIDTH = 128
+BOARDS_ROWS = 4
+
+
+class Wood(NamedTuple):
+    """Look of the wood fill, steps of tone are steps of palette.shade."""
+    color: str
+    contrast: float = 0.6
+    board: int = 6  # height of a board with its joint
 
 
 class Style(NamedTuple):
     name: str
     tones: list  # ramp of the fill, boxes sunk into the panel are its darkest tone
-    panel: Callable  # panel of a given width and height
+    tile: Image.Image  # fill repeated over the panel
 
 
-def planks():
-    """Tile of two rows of boards 5 px tall with dark joints, the lower row shifted by half a board, a few streaks of grain."""
-    width, board = 32, 6
-    random_source = random.Random("Planks")
-    tile = Image.new("RGBA", (width, 2 * board), DARK_WOOD[BASE])
-    for row in range(2):
-        top = row * board
-        joint = row * width // 2
-        for x in range(width):
-            tile.putpixel((x, top + board - 1), DARK_WOOD[DARKEST])
-        for y in range(top, top + board - 1):
-            tile.putpixel((joint, y), DARK_WOOD[DARKEST])
-        for _ in range(3):
-            x, y = random_source.randrange(width), top + random_source.randrange(board - 1)
-            tone = random_source.choice((DARK, LIGHT))
-            # A streak wraps round the tile, so the repeated fill has no seam
-            for step in range(random_source.randint(3, 7)):
-                if (x + step) % width != joint:
-                    tile.putpixel(((x + step) % width, y), DARK_WOOD[tone])
+def boards(wood):
+    """
+    Tile of long boards with grain along them, seamless both ways.
+    A board has at most one butt joint, so the fill does not read as bricks.
+    The same seed gives every wood the same boards, woods differ only in colour.
+    """
+    random_source = random.Random("Boards")
+    width = BOARDS_WIDTH
+    tile = Image.new("RGBA", (width, BOARDS_ROWS * wood.board))
+    draw = ImageDraw.Draw(tile)
+
+    def tone(step):
+        return palette.shade(wood.color, step, wood.contrast)
+
+    for row in range(BOARDS_ROWS):
+        top = row * wood.board
+        # Last row of wood, the joint is under it
+        bottom = top + wood.board - 2
+        draw.rectangle((0, top, width - 1, bottom), fill=tone(0))
+        # The rounded top of a board catches the light
+        draw.line(((0, top), (width - 1, top)), fill=tone(0.15))
+        draw.line(((0, bottom + 1), (width - 1, bottom + 1)), fill=tone(-2))
+        # Grain runs a long way along the board and steps a row now and then
+        for _ in range(5):
+            x, y = random_source.randrange(width), random_source.randint(top + 1, bottom)
+            color = tone(random_source.choice((-1.3, -1.3, 0.4)))
+            for offset in range(random_source.randint(20, 70)):
+                if random_source.random() < 0.06:
+                    y = min(bottom, max(top + 1, y + random_source.choice((-1, 1))))
+                # Rare gaps break the line up like real grain, a line wraps round the tile so the fill has no seam
+                if random_source.random() > 0.04:
+                    tile.putpixel(((x + offset) % width, y), color)
+        if random_source.random() < 0.6:
+            joint = random_source.randrange(width)
+            draw.line(((joint, top), (joint, bottom)), fill=tone(-2))
+            draw.point((joint + 1, top), fill=tone(0.5))
     return tile
 
 
-def plates():
-    """Tile of steel plates 24 px wide, a dark joint and the lit edge of the next plate."""
-    tile = Image.new("RGBA", (24, 1), IRON[BASE])
-    tile.putpixel((0, 0), IRON[DARKEST])
-    tile.putpixel((1, 0), IRON[LIGHT])
-    return tile
-
-
-PLANKS = planks()
-PLATES = plates()
+def styled(name, wood):
+    return Style(name, palette.ramp(wood.color, wood.contrast), boards(wood))
 
 
 def filled(tile, width, height):
@@ -98,121 +113,30 @@ def cut(image):
         image.putpixel(corner, (0, 0, 0, 0))
 
 
-def edged(image, tones):
-    """Lit top and shaded bottom edge, a dark outline with cut corners."""
-    width, height = image.size
-    draw = ImageDraw.Draw(image)
-    draw.line(((1, 1), (width - 2, 1)), fill=tones[LIGHT])
-    draw.line(((1, height - 2), (width - 2, height - 2)), fill=tones[DARK])
-    draw.rectangle((0, 0, width - 1, height - 1), outline=OUTLINE)
-    cut(image)
-    return image
-
-
-def spaced(first, last, step):
-    """Positions from first to last, both included, as evenly spaced as the step allows."""
-    count = max(1, round((last - first) / step))
-    return [first + round(index * (last - first) / count) for index in range(count + 1)]
-
-
 def rivet(image, x, y, tones):
     """Rivet of 2 x 2 px lit from the top left, its own shadow on the bottom right pixel."""
     for (right, down), tone in (((0, 0), LIGHTEST), ((1, 0), LIGHT), ((0, 1), LIGHT), ((1, 1), DARKEST)):
         image.putpixel((x + right, y + down), tones[tone])
 
 
-def banded(image):
-    """Iron band 2 px wide inside the outline with a rivet about every 8 px."""
-    width, height = image.size
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((1, 1, width - 2, height - 2), outline=IRON[BASE], width=2)
-    draw.line(((1, 1), (width - 2, 1)), fill=IRON[LIGHT])
-    draw.line(((1, 1), (1, height - 2)), fill=IRON[LIGHT])
-    draw.line(((1, height - 2), (width - 2, height - 2)), fill=IRON[DARK])
-    draw.line(((width - 2, 1), (width - 2, height - 2)), fill=IRON[DARK])
-    draw.rectangle((0, 0, width - 1, height - 1), outline=OUTLINE)
-    places = [(x, y) for x in spaced(1, width - 3, 8) for y in (1, height - 3)]
-    # Sides get rivets between the corners only on panels taller than a slot
-    if height > 24:
-        places += [(x, y) for y in spaced(1, height - 3, 8)[1:-1] for x in (1, width - 3)]
-    for x, y in places:
-        rivet(image, x, y, IRON)
-    cut(image)
-    return image
-
-
-def corner_rivets(image):
-    """A rivet in every corner inside the outline."""
-    for x in (1, image.width - 3):
-        for y in (1, image.height - 3):
-            rivet(image, x, y, IRON)
-
-
-def wood(width, height):
-    return edged(filled(PLANKS, width, height), DARK_WOOD)
-
-
-def riveted_plates(width, height):
-    """Steel plates with a rivet right of every joint at the top and the bottom, and in the corners."""
-    image = edged(filled(PLATES, width, height), IRON)
-    for x in [3] + list(range(PLATES.width + 3, width - 6, PLATES.width)) + [width - 5]:
-        for y in (3, height - 5):
-            rivet(image, x, y, IRON)
-    return image
-
-
-def ironbound_wood(width, height):
-    return banded(filled(PLANKS, width, height))
-
-
-def thin_bound_wood(width, height):
-    """Dark wood with an iron strip 1 px wide inside the outline, a rivet only in the corners."""
-    image = filled(PLANKS, width, height)
+def thin_bound_wood(tile, width, height):
+    """Wood with an iron strip 1 px wide inside the outline, a rivet only in the corners, style F2."""
+    image = filled(tile, width, height)
     draw = ImageDraw.Draw(image)
     draw.rectangle((1, 1, width - 2, height - 2), outline=IRON[BASE])
     draw.line(((1, 1), (width - 2, 1)), fill=IRON[LIGHT])
     draw.line(((1, height - 2), (width - 2, height - 2)), fill=IRON[DARK])
     draw.rectangle((0, 0, width - 1, height - 1), outline=OUTLINE)
-    corner_rivets(image)
+    for x in (1, width - 3):
+        for y in (1, height - 3):
+            rivet(image, x, y, IRON)
     cut(image)
     return image
 
 
-def strapped_wood(width, height):
-    """Dark wood with an iron strap 2 px wide round every corner, a rivet where its arms meet, like an ironbound chest."""
-    image = wood(width, height)
-    # Arms of the strap in the coordinates of its corner, the outer row and column are 1, next to the outline
-    strap = (
-        {(x, y) for x in range(1, STRAP_LENGTH + 1) for y in (1, 2)}
-        | {(x, y) for x in (1, 2) for y in range(1, STRAP_LENGTH + 1)}
-    )
-    # Dark pixels round the inner sides and the ends of the arms part the iron from the wood
-    border = {
-        (x + right, y + down) for x, y in strap for right, down in ((1, 0), (0, 1), (-1, 0), (0, -1))
-    } - strap - {(x, 0) for x in range(STRAP_LENGTH + 2)} - {(0, y) for y in range(STRAP_LENGTH + 2)}
-    for left in (True, False):
-        for top in (True, False):
-            for x, y in strap | border:
-                if (x, y) in border:
-                    color = OUTLINE
-                # Lit from the top left: the outer row of a top arm and the outer column of a left arm are lit, the others shaded
-                elif (top and y == 1) or (left and x == 1):
-                    color = IRON[LIGHT]
-                elif y == 1 or x == 1:
-                    color = IRON[DARK]
-                else:
-                    color = IRON[BASE]
-                image.putpixel((x if left else width - 1 - x, y if top else height - 1 - y), color)
-    corner_rivets(image)
-    return image
-
-
+# Style F2 with long boards of dark wood, white text reads on it at about 8 : 1
 STYLES = (
-    Style("A  dark wood", DARK_WOOD, wood),
-    Style("E  riveted steel plates", IRON, riveted_plates),
-    Style("F  dark wood, iron band with rivets", DARK_WOOD, ironbound_wood),
-    Style("F2  dark wood, thin iron strip, rivets in the corners", DARK_WOOD, thin_bound_wood),
-    Style("F3  dark wood, iron straps round the corners", DARK_WOOD, strapped_wood),
+    styled("F2a  long boards of dark wood 4A3428", Wood("4A3428")),
 )
 
 
@@ -235,7 +159,7 @@ def hud(view, style, sheets):
     draw = ImageDraw.Draw(image)
 
     def put(left, top, width, height):
-        image.alpha_composite(style.panel(width, height), (left, top))
+        image.alpha_composite(thin_bound_wood(style.tile, width, height), (left, top))
 
     def bar(left, top, width, label, value, share):
         put(left, top, width, 26)
