@@ -14,6 +14,8 @@ namespace MeineMine
         [SerializeField] private InputActionReference _dig;
         [Tooltip("Miner/PlaceSupport, the right mouse button")]
         [SerializeField] private InputActionReference _placeSupport;
+        [Tooltip("Miner/PlaceTorch, F")]
+        [SerializeField] private InputActionReference _placeTorch;
         [Tooltip("Miner/PlaceLadder, R")]
         [SerializeField] private InputActionReference _placeLadder;
         [Tooltip("Miner/UseFirstAidKit, Q")]
@@ -44,6 +46,7 @@ namespace MeineMine
             }
             // One supply at a time, the ladder first -> two held keys do not take turns at placing.
             // A support only on a click, supports side by side are never needed, GDD 3.2.
+            // A torch only on a press, a held key would replace the torch every frame and use up the supply.
             if (_placeLadder.action.IsPressed())
             {
                 _placing.PlaceLadder(CursorCell);
@@ -51,6 +54,10 @@ namespace MeineMine
             else if (_placeSupport.action.WasPressedThisFrame())
             {
                 _placing.PlaceSupport(CursorCell);
+            }
+            else if (_placeTorch.action.WasPressedThisFrame())
+            {
+                _placing.PlaceTorch(CursorCell);
             }
             else
             {

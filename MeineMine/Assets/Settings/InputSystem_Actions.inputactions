@@ -37,6 +37,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "PlaceTorch",
+                    "type": "Button",
+                    "id": "632d1c23-188f-439b-a01a-b6a70e11eda2",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "PlaceLadder",
                     "type": "Button",
                     "id": "15b3e783-2e3a-4dd3-9445-08522525f1fb",
@@ -175,6 +185,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "PlaceSupport",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d2fac89f-afdc-4793-a35a-8462156c8aa1",
+                    "path": "<Keyboard>/f",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PlaceTorch",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

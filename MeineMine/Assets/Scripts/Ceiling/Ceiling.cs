@@ -19,12 +19,14 @@ namespace MeineMine
             Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right,
             new Vector2Int(-1, 1), new Vector2Int(1, 1), new Vector2Int(-1, -1), new Vector2Int(1, -1),
         };
+        // Outside the world -> no block counts as dug, the hold of the world as it is
+        private static readonly Vector2Int NoCell = new Vector2Int(-1, -1);
 
         [SerializeField] private World _world;
         [Tooltip("Rubble stops on the body, only a collapse onto it hurts")]
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Health _health;
-        [Tooltip("Always holds, but a column only when it reaches the bottom like any block")]
+        [Tooltip("Hangs like any block but never cracks, the buildings stand on it")]
         [SerializeField] private BlockType _foundation;
         [Tooltip("Never cracks, it falls loose instead")]
         [SerializeField] private BlockType _rubble;
@@ -56,6 +58,9 @@ namespace MeineMine
         private int[,] _hangDistances;
         // Indexed the same, false in an empty cell
         private bool[,] _isStable;
+        // Indexed the same, the hold as if the block the miner digs were gone -> the dig is refused before it takes the hold
+        private int[,] _hangDistancesAfterDig;
+        private bool[,] _isStableAfterDig;
         // Indexed the same, when the group of the block started to crack, Never when it does not crack
         private float[,] _crackStartTimes;
         // Indexed the same, the block is in a group already while the groups are found
@@ -110,10 +115,30 @@ namespace MeineMine
             return _isStable[cell.x, cell.y];
         }
 
+        /// <summary>Whether every foundation block that holds now still holds without the block in the cell</summary>
+        public bool HoldsFoundationWithout(Vector2Int cell)
+        {
+            Recalculate(_hangDistancesAfterDig, _isStableAfterDig, cell);
+            for (int x = 0; x < _world.Width; x++)
+            {
+                for (int y = 0; y < _world.Height; y++)
+                {
+                    // Only the hold the dig takes counts, a foundation that hangs already would refuse every dig
+                    if (_world.GetBlock(new Vector2Int(x, y)) == _foundation && _isStable[x, y] && !_isStableAfterDig[x, y])
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
         private void OnFilled()
         {
             _hangDistances = new int[_world.Width, _world.Height];
             _isStable = new bool[_world.Width, _world.Height];
+            _hangDistancesAfterDig = new int[_world.Width, _world.Height];
+            _isStableAfterDig = new bool[_world.Width, _world.Height];
             _crackStartTimes = new float[_world.Width, _world.Height];
             _isGrouped = new bool[_world.Width, _world.Height];
             for (int x = 0; x < _world.Width; x++)
@@ -123,21 +148,22 @@ namespace MeineMine
                     _crackStartTimes[x, y] = Never;
                 }
             }
-            Recalculate();
+            Recalculate(_hangDistances, _isStable, NoCell);
             FindCrackingGroups();
         }
 
         // A dug block can take the hold from blocks far away -> the whole world again, it takes a fraction of a millisecond
         private void OnCellChanged(Vector2Int cell)
         {
-            Recalculate();
+            Recalculate(_hangDistances, _isStable, NoCell);
             FindCrackingGroups();
             FindLooseRubble();
             FindLooseSupports();
         }
 
-        // Columns first, then the hold spreads from them to the hanging blocks until no block holds better
-        private void Recalculate()
+        // Columns first, then the hold spreads from them to the hanging blocks until no block holds better.
+        // Fills the two arrays, the block in the dug cell counts as gone.
+        private void Recalculate(int[,] hangDistances, bool[,] isStable, Vector2Int dug)
         {
             for (int x = 0; x < _world.Width; x++)
             {
@@ -146,11 +172,11 @@ namespace MeineMine
                 for (int y = 0; y < _world.Height; y++)
                 {
                     var cell = new Vector2Int(x, y);
-                    BlockType block = _world.GetBlock(cell);
+                    BlockType block = BlockAt(cell, dug);
                     // An empty cell ends the column
                     bool isColumn = block != null && isCarried;
-                    _hangDistances[x, y] = isColumn ? 0 : Unreachable;
-                    _isStable[x, y] = isColumn;
+                    hangDistances[x, y] = isColumn ? 0 : Unreachable;
+                    isStable[x, y] = isColumn;
                     if (block != null && !isColumn)
                     {
                         _unsettled.Enqueue(cell);
@@ -162,7 +188,7 @@ namespace MeineMine
             while (_unsettled.Count > 0)
             {
                 Vector2Int cell = _unsettled.Dequeue();
-                if (!Settle(cell))
+                if (!Settle(cell, hangDistances, isStable))
                 {
                     continue;
                 }
@@ -171,7 +197,7 @@ namespace MeineMine
                 {
                     Vector2Int neighbour = cell + side;
                     // A block at distance 0 holds and cannot do better, so neither can a column
-                    if (_world.IsInside(neighbour) && !_world.IsEmpty(neighbour) && _hangDistances[neighbour.x, neighbour.y] != 0)
+                    if (_world.IsInside(neighbour) && BlockAt(neighbour, dug) != null && hangDistances[neighbour.x, neighbour.y] != 0)
                     {
                         _unsettled.Enqueue(neighbour);
                     }
@@ -180,12 +206,12 @@ namespace MeineMine
         }
 
         // Takes the shortest hang through holding neighbours, true when the block now holds better than before
-        private bool Settle(Vector2Int cell)
+        private bool Settle(Vector2Int cell, int[,] hangDistances, bool[,] isStable)
         {
             int distance = Unreachable;
             foreach (Vector2Int side in Sides)
             {
-                int through = HangDistanceOf(cell + side);
+                int through = HangDistanceOf(cell + side, hangDistances, isStable);
                 if (through != Unreachable)
                 {
                     // Only the steps sideways count, up and down are free
@@ -194,25 +220,31 @@ namespace MeineMine
             }
             BlockType block = _world.GetBlock(cell);
             // The lowest block is always a column -> a settled block has a cell under it
-            bool isStable = block == _foundation || distance <= block.Stability || IsStable(cell + Vector2Int.down);
-            if (distance == _hangDistances[cell.x, cell.y] && isStable == _isStable[cell.x, cell.y])
+            bool holds = distance <= block.Stability || isStable[cell.x, cell.y - 1];
+            if (distance == hangDistances[cell.x, cell.y] && holds == isStable[cell.x, cell.y])
             {
                 return false;
             }
-            _hangDistances[cell.x, cell.y] = distance;
-            _isStable[cell.x, cell.y] = isStable;
+            hangDistances[cell.x, cell.y] = distance;
+            isStable[cell.x, cell.y] = holds;
             return true;
         }
 
         // Nothing hangs on a block that does not hold
-        private int HangDistanceOf(Vector2Int cell)
+        private int HangDistanceOf(Vector2Int cell, int[,] hangDistances, bool[,] isStable)
         {
             if (!_world.IsInside(cell))
             {
                 // Beside the world is its edge, a column down to the bottom, above it the sky
                 return cell.y < _world.Height ? 0 : Unreachable;
             }
-            return _isStable[cell.x, cell.y] ? _hangDistances[cell.x, cell.y] : Unreachable;
+            return isStable[cell.x, cell.y] ? hangDistances[cell.x, cell.y] : Unreachable;
+        }
+
+        // No block in the dug cell -> it ends its column and is never settled
+        private BlockType BlockAt(Vector2Int cell, Vector2Int dug)
+        {
+            return cell == dug ? null : _world.GetBlock(cell);
         }
 
         // A block cracks when it does not hold and has room under it, a block that keeps cracking keeps its start
@@ -224,7 +256,8 @@ namespace MeineMine
                 {
                     var cell = new Vector2Int(x, y);
                     BlockType block = _world.GetBlock(cell);
-                    bool cracks = block != null && block != _rubble && !_isStable[x, y] && _world.IsEmpty(cell + Vector2Int.down);
+                    bool cracks = block != null && block != _rubble && block != _foundation
+                        && !_isStable[x, y] && _world.IsEmpty(cell + Vector2Int.down);
                     _crackStartTimes[x, y] = cracks ? Mathf.Min(_crackStartTimes[x, y], Time.time) : Never;
                     _isGrouped[x, y] = false;
                 }
