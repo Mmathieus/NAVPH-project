@@ -19,5 +19,7 @@ MonoBehaviour:
   _isSpoil: 1
   _isDiggable: 1
   _isOre: 0
+  _isRubble: 0
   _tile: {fileID: 11400000, guid: 779be69efe2032b46b1d448ae1c47840, type: 2}
   _backWallTile: {fileID: 11400000, guid: ef098baeb86f6a94399df558b2f0749f, type: 2}
+  _rubble: {fileID: 11400000, guid: 6409ccf1d2aef9548b575a52dc56fd9e, type: 2}

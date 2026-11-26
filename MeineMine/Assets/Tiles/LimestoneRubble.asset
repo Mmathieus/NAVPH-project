@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4bdfa468d8bd3d946a882c902a7034d2, type: 3}
-  m_Name: Rubble
+  m_Name: LimestoneRubble
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.VariantTile
   _variants:
-  - {fileID: 8925041302659959871, guid: dd79c7f99efee8a45b7a18827c8593cd, type: 3}
-  - {fileID: -1544700706, guid: dd79c7f99efee8a45b7a18827c8593cd, type: 3}
-  - {fileID: -1442083646, guid: dd79c7f99efee8a45b7a18827c8593cd, type: 3}
+  - {fileID: 5463711006347278812, guid: 58192371f7c9b6747b372ff556ded132, type: 3}
+  - {fileID: 745177834, guid: 58192371f7c9b6747b372ff556ded132, type: 3}
+  - {fileID: -638986661, guid: 58192371f7c9b6747b372ff556ded132, type: 3}

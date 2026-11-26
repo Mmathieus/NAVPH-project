@@ -15763,7 +15763,6 @@ MonoBehaviour:
   _movement: {fileID: 1767921623}
   _health: {fileID: 1767921629}
   _foundation: {fileID: 11400000, guid: 19e564b28990f8e43a207b6f6d5fa13f, type: 2}
-  _rubble: {fileID: 11400000, guid: 6409ccf1d2aef9548b575a52dc56fd9e, type: 2}
   _soil: {fileID: 11400000, guid: f72e764698bc48644b394739214dec4a, type: 2}
   _shortestWarningInSoil: 5
   _warningCutPerStability: 1

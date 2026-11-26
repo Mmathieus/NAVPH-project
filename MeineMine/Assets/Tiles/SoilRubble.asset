@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bdfa468d8bd3d946a882c902a7034d2, type: 3}
+  m_Name: SoilRubble
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.VariantTile
+  _variants:
+  - {fileID: 8925041302659959871, guid: dd79c7f99efee8a45b7a18827c8593cd, type: 3}
+  - {fileID: -1544700706, guid: dd79c7f99efee8a45b7a18827c8593cd, type: 3}
+  - {fileID: -1442083646, guid: dd79c7f99efee8a45b7a18827c8593cd, type: 3}

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: dd79c7f99efee8a45b7a18827c8593cd
+guid: 58192371f7c9b6747b372ff556ded132
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8925041302659959871
-    second: Rubble_0
+      213: 5463711006347278812
+    second: LimestoneRubble_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,7 +102,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Rubble_0
+      name: LimestoneRubble_0
       rect:
         serializedVersion: 2
         x: 0
@@ -117,14 +117,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f3c8cb227cd1cdb70800000000000000
-      internalID: 8925041302659959871
+      spriteID: cd9b8b8563003db40800000000000000
+      internalID: 5463711006347278812
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Rubble_1
+      name: LimestoneRubble_1
       rect:
         serializedVersion: 2
         x: 16
@@ -139,14 +139,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5464a02e3fb0f694c9a20fc30060334c
-      internalID: -1544700706
+      spriteID: 8d715fc31d124724fa94f0ba81d303cc
+      internalID: 745177834
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Rubble_2
+      name: LimestoneRubble_2
       rect:
         serializedVersion: 2
         x: 32
@@ -161,8 +161,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5e553285a7c49544aab9d70e372b4950
-      internalID: -1442083646
+      spriteID: 3d9e4d71e37603140aca77bca853e4d8
+      internalID: -638986661
       vertices: []
       indices: 
       edges: []
@@ -171,7 +171,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 85f972975c009db4eb9ede92314f7351
+    spriteID: 6b7c568c4b0114b4abef8e1181d6e45c
     internalID: 0
     vertices: []
     indices: 
@@ -183,9 +183,9 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":16.0,"y":16.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
-      Rubble_0: 8925041302659959871
-      Rubble_1: -1544700706
-      Rubble_2: -1442083646
+      LimestoneRubble_0: 5463711006347278812
+      LimestoneRubble_1: 745177834
+      LimestoneRubble_2: -638986661
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

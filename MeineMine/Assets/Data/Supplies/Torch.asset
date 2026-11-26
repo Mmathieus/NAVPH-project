@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.SupplyType
   _price: 2
   _limit: 10
-  _startCount: 5
+  _startCount: 100
