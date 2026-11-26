@@ -46,16 +46,10 @@ namespace MeineMine
         // The bottom cell of each support on a block that is no column, in the strict hold it carries once that block holds
         private readonly List<Vector2Int> _hangingSupports = new List<Vector2Int>();
         private readonly List<CrackingGroup> _crackingGroups = new List<CrackingGroup>();
-        // Groups that fall in this frame, a collapse finds the groups again -> they are picked before any falls
-        private readonly List<CrackingGroup> _falling = new List<CrackingGroup>();
         // The lowest piece of each loose pile, rubble with an empty cell under it
         private readonly List<Vector2Int> _looseRubble = new List<Vector2Int>();
-        // Piles that pour in this frame, a pour finds the loose rubble again -> they are picked before any pours
-        private readonly List<Vector2Int> _pouring = new List<Vector2Int>();
         // The bottom cell of each support with an empty cell under it
         private readonly List<Vector2Int> _looseSupports = new List<Vector2Int>();
-        // Supports that break in this frame, a break finds the loose supports again -> they are picked before any breaks
-        private readonly List<Vector2Int> _breaking = new List<Vector2Int>();
         // Indexed [x, y] as in World, steps sideways to a column down to the bottom or a support, 0 in the column itself
         private int[,] _hangDistances;
         // Indexed the same, false in an empty cell
@@ -72,6 +66,12 @@ namespace MeineMine
         private bool[,] _isGrouped;
         // The soonest end of a warning still to come, then the cracks of that group grow
         private float _nextFallTime = Never;
+        // A change of the world only marks the hold outdated, it is worked out once when something reads it
+        private bool _isHoldOutdated;
+        private bool _isStrictHoldOutdated;
+        // The cell of the last foundation check and its answer, NoCell after a change of the world
+        private Vector2Int _checkedCell = NoCell;
+        private bool _holdsWithoutCheckedCell;
 
         public IReadOnlyList<CrackingGroup> CrackingGroups => _crackingGroups;
         public int CollapseDamage => _collapseDamage;
@@ -86,26 +86,31 @@ namespace MeineMine
 
         private void Update()
         {
+            // Each step can change the world -> the next one reads the hold worked out again
+            RefreshHold();
             PourLooseRubble();
+            RefreshHold();
             BreakLooseSupports();
+            RefreshHold();
             // The second stage comes with time, not with a change of the world
             if (Time.time >= _nextFallTime)
             {
                 _nextFallTime = NextFallTime();
                 CracksChanged?.Invoke();
             }
-            _falling.Clear();
             foreach (CrackingGroup group in _crackingGroups)
             {
                 if (RollsToFall(group))
                 {
-                    _falling.Add(group);
+                    Collapse(group);
                 }
             }
-            foreach (CrackingGroup group in _falling)
-            {
-                Collapse(group);
-            }
+        }
+
+        // Changes from the whole frame are worked out before it is drawn -> cracks appear in the frame of the change
+        private void LateUpdate()
+        {
+            RefreshHold();
         }
 
         private void OnDisable()
@@ -114,28 +119,16 @@ namespace MeineMine
             _world.CellChanged -= OnCellChanged;
         }
 
-        /// <summary>Whether the block holds, never in an empty cell</summary>
-        public bool IsStable(Vector2Int cell)
-        {
-            return _isStable[cell.x, cell.y];
-        }
-
         /// <summary>Whether every foundation block that holds now still holds without the block in the cell, by the strict hold</summary>
         public bool HoldsFoundationWithout(Vector2Int cell)
         {
-            Recalculate(_hangDistancesAfterDig, _isStableAfterDig, cell, isStrict: true);
-            for (int x = 0; x < _world.Width; x++)
+            // MinerDigging asks in every frame of a dig -> the answer stays until the target or the world changes
+            if (cell != _checkedCell)
             {
-                for (int y = 0; y < _world.Height; y++)
-                {
-                    // Only the hold the dig takes counts, a foundation that hangs already would refuse every dig
-                    if (_world.GetBlock(new Vector2Int(x, y)) == _foundation && _isStableForFoundation[x, y] && !_isStableAfterDig[x, y])
-                    {
-                        return false;
-                    }
-                }
+                _checkedCell = cell;
+                _holdsWithoutCheckedCell = CheckFoundationWithout(cell);
             }
-            return true;
+            return _holdsWithoutCheckedCell;
         }
 
         private void OnFilled()
@@ -155,19 +148,65 @@ namespace MeineMine
                     _crackStartTimes[x, y] = Never;
                 }
             }
-            Recalculate(_hangDistances, _isStable, NoCell, isStrict: false);
-            Recalculate(_hangDistancesForFoundation, _isStableForFoundation, NoCell, isStrict: true);
-            FindCrackingGroups();
+            MarkOutdated();
         }
 
-        // A dug block can take the hold from blocks far away -> the whole world again, it takes a fraction of a millisecond
+        // A collapse changes dozens of cells at once -> one recalculation for all of them, not one for each.
+        // The lists stay the same while a loop in Update goes through them and changes the world.
         private void OnCellChanged(Vector2Int cell)
         {
+            MarkOutdated();
+        }
+
+        // A dug block can take the hold from blocks far away -> the whole world is worked out again
+        private void MarkOutdated()
+        {
+            _isHoldOutdated = true;
+            _isStrictHoldOutdated = true;
+            _checkedCell = NoCell;
+        }
+
+        // The hold for cracking and all that follows from it, worked out only after a change of the world
+        private void RefreshHold()
+        {
+            if (!_isHoldOutdated)
+            {
+                return;
+            }
+            _isHoldOutdated = false;
             Recalculate(_hangDistances, _isStable, NoCell, isStrict: false);
-            Recalculate(_hangDistancesForFoundation, _isStableForFoundation, NoCell, isStrict: true);
             FindCrackingGroups();
             FindLooseRubble();
             FindLooseSupports();
+        }
+
+        // Only the foundation check reads the strict hold -> a collapse or a pour does not work it out
+        private void RefreshStrictHold()
+        {
+            if (!_isStrictHoldOutdated)
+            {
+                return;
+            }
+            _isStrictHoldOutdated = false;
+            Recalculate(_hangDistancesForFoundation, _isStableForFoundation, NoCell, isStrict: true);
+        }
+
+        private bool CheckFoundationWithout(Vector2Int cell)
+        {
+            RefreshStrictHold();
+            Recalculate(_hangDistancesAfterDig, _isStableAfterDig, cell, isStrict: true);
+            for (int x = 0; x < _world.Width; x++)
+            {
+                for (int y = 0; y < _world.Height; y++)
+                {
+                    // Only the hold the dig takes counts, a foundation that hangs already would refuse every dig
+                    if (_world.GetBlock(new Vector2Int(x, y)) == _foundation && _isStableForFoundation[x, y] && !_isStableAfterDig[x, y])
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
         }
 
         // Columns first, then the hold spreads from them to the hanging blocks until no block holds better.
@@ -456,9 +495,7 @@ namespace MeineMine
         // Pouring rubble neither hurts nor warns, only a collapse does
         private void PourLooseRubble()
         {
-            _pouring.Clear();
-            _pouring.AddRange(_looseRubble);
-            foreach (Vector2Int lowest in _pouring)
+            foreach (Vector2Int lowest in _looseRubble)
             {
                 if (!_movement.Occupies(lowest + Vector2Int.down))
                 {
@@ -507,9 +544,7 @@ namespace MeineMine
         // A loose support falls and breaks at once, it waits for nothing as it hurts nothing
         private void BreakLooseSupports()
         {
-            _breaking.Clear();
-            _breaking.AddRange(_looseSupports);
-            foreach (Vector2Int bottom in _breaking)
+            foreach (Vector2Int bottom in _looseSupports)
             {
                 _world.RemoveSupport(bottom);
             }
