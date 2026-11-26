@@ -68,10 +68,10 @@ SUPPLIES = supplies.build()
 def lights():
     """Centre column, centre depth, radius, colour and tint of every light, the lamp shines from the head of the miner."""
     return tuple(
-        (column + 0.5, depth + 0.5, lighting_preview.TORCH_RADIUS, palette.TORCH, lighting_preview.TORCH_TINT)
+        (column + 0.5, depth + 0.5, lighting_preview.TORCH_RADIUS, palette.LAMP, lighting_preview.WARM_TINT)
         for column, depth in TORCH_CELLS
     ) + (
-        (MINER_CELL[0] + 0.5, MINER_CELL[1] - 0.5, lighting_preview.LAMP_RADIUS, palette.LAMP, lighting_preview.LAMP_TINT),
+        (MINER_CELL[0] + 0.5, MINER_CELL[1] - 0.5, lighting_preview.LAMP_RADIUS, palette.LAMP, lighting_preview.WARM_TINT),
     )
 
 

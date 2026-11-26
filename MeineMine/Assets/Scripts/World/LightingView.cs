@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.Serialization;
 using UnityEngine.Tilemaps;
 
 namespace MeineMine
@@ -20,21 +21,19 @@ namespace MeineMine
         [SerializeField] private UpgradeType _lamp;
         [Tooltip("Lamp tier from which the lamp is electric, white and steady, GDD 5.2")]
         [SerializeField] private int _electricLampTier = 3;
-        [Tooltip("Lamp before the electric one, GDD chapter 8")]
-        [SerializeField] private Color _lampColor = new Color32(0xFF, 0xD2, 0x7A, 0xFF);
-        [Tooltip("Share of the way from white light to the lamp color")]
-        [SerializeField] private float _lampTint = 0.22f;
         [SerializeField] private Torches _torches;
         [Tooltip("Blocks from a torch that is not fading to where full light ends, GDD chapter 4")]
         [SerializeField] private float _torchRadius = 4f;
-        [Tooltip("GDD chapter 8")]
-        [SerializeField] private Color _torchColor = new Color32(0xFF, 0x9E, 0x3D, 0xFF);
-        [Tooltip("Share of the way from white light to the torch color")]
-        [SerializeField] private float _torchTint = 0.35f;
+        [Tooltip("Torch and lamp before the electric one, GDD chapter 8")]
+        [FormerlySerializedAs("_lampColor")]
+        [SerializeField] private Color _warmColor = new Color32(0xFF, 0xD2, 0x7A, 0xFF);
+        [Tooltip("Share of the way from white light to the warm color")]
+        [FormerlySerializedAs("_lampTint")]
+        [SerializeField] private float _warmTint = 0.3f;
         [Tooltip("Share of brightness a torch or a lamp before the electric one loses at the deepest flicker")]
-        [SerializeField] private float _flickerDepth = 0.07f;
+        [SerializeField] private float _flickerDepth = 0.08f;
         [Tooltip("Speed of the flicker, higher flickers faster")]
-        [SerializeField] private float _flickerSpeed = 8f;
+        [SerializeField] private float _flickerSpeed = 4f;
         [Tooltip("Sprite light at the origin of the grid, every lit sprite is multiplied by its texture")]
         [SerializeField] private Light2D _light;
         [Tooltip("Only darkness, Sprite-Unlit-Default material, its renderer sorts above the miner and under the cursor")]
@@ -85,13 +84,15 @@ namespace MeineMine
 
         private void LateUpdate()
         {
+            // One tint for the torches and the lamp -> no edge between two tints where their lights meet
+            Color warm = Color.Lerp(Color.white, _warmColor, _warmTint);
             // The lamp is on the helmet, in the cell above the feet
             bool isElectric = _upgrades.TierOf(_lamp) >= _electricLampTier;
             AddLight(
                 CenterOf(_miner.Cell + Vector2Int.up),
                 _upgrades.ValueOf(_lamp),
                 isElectric ? 1f : FlickerOf(LampFlickerRow),
-                isElectric ? Color.white : Color.Lerp(Color.white, _lampColor, _lampTint)
+                isElectric ? Color.white : warm
             );
             foreach (Vector2Int torch in _world.TorchCells)
             {
@@ -100,7 +101,7 @@ namespace MeineMine
                     CenterOf(torch),
                     _torchRadius * _torches.RadiusShareOf(torch),
                     FlickerOf(torch.x * 1.7f + torch.y * 2.9f),
-                    Color.Lerp(Color.white, _torchColor, _torchTint)
+                    warm
                 );
             }
             Draw();

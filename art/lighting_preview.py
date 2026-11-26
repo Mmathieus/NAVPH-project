@@ -18,7 +18,7 @@ import sprites
 SCALE = 3
 COLUMNS, ROWS = 30, 14
 
-# Radius and falloff in blocks from the GDD chapter 4, the rest are starting values to tune in the game
+# Radius and falloff in blocks from the GDD chapter 4, the rest as tuned in the game
 TORCH_RADIUS = 4
 LAMP_RADIUS = 5
 FALLOFF_BLOCKS = 1
@@ -26,9 +26,9 @@ FALLOFF_LEVEL = 0.5
 # Brightness by rock blocks the light passed through before reaching a cell, past the last level is darkness.
 # An exposed block has none in front of it, a tunnel behind a wall of 1 block has one.
 ROCK_LEVELS = (1.0, 0.55, 0.3)
-TORCH_TINT = 0.35
-LAMP_TINT = 0.22
-FLICKER = 0.07
+# Torch and lamp share one warm tint of the palette LAMP colour, internal/game.md 7
+WARM_TINT = 0.3
+FLICKER = 0.08
 
 
 def tunnel():
@@ -53,8 +53,8 @@ TORCH_CELL = (10, 8)
 MINER_CELL = (21, 9)
 # Centre x, centre y, radius, colour, tint, flicker phase
 LIGHTS = (
-    (TORCH_CELL[0] + 0.5, TORCH_CELL[1] + 0.5, TORCH_RADIUS, palette.TORCH, TORCH_TINT, 0.0),
-    (MINER_CELL[0] + 0.5, MINER_CELL[1] - 0.5, LAMP_RADIUS, palette.LAMP, LAMP_TINT, 1.7),
+    (TORCH_CELL[0] + 0.5, TORCH_CELL[1] + 0.5, TORCH_RADIUS, palette.LAMP, WARM_TINT, 0.0),
+    (MINER_CELL[0] + 0.5, MINER_CELL[1] - 0.5, LAMP_RADIUS, palette.LAMP, WARM_TINT, 1.7),
 )
 
 
