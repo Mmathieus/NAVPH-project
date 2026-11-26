@@ -4,10 +4,11 @@ UI elements of Meine Mine for the HUD and the screens, with a preview.
 Run from the repo root: python art/ui.py
 Panel: the window of the HUD, long boards of dark wood in an iron strip with a rivet in every corner.
 Unity keeps a border of 3 px as it is and tiles the wood in Tiled mode, so a panel of any size has the same pixels as the game.
-Button: two styles in the preview until one is chosen, a plain yellow face or a dark enamel sign with a yellow line.
-Sprites go to MeineMine/Assets/Sprites/UI/, buttons only once their style is chosen.
+Button: a dark enamel sign with a yellow line and yellow letters, a disabled one in muted colours of the enamel.
+Unity keeps its border as it is and stretches the plain middle in Sliced mode, so one small sprite fits a button of any size.
+Sprites go to MeineMine/Assets/Sprites/UI/, Button.png has the button in every state side by side.
 The preview goes to art/previews/ui.png at the game's 3x scale: the sprite and panels of the sizes in the HUD and a screen.
-Under them both button styles in every state, on dark and on light ground.
+Under them the button in every state, on dark and on light ground.
 """
 import random
 
@@ -107,36 +108,34 @@ def panel_sprite():
 PANEL = panel_sprite()
 
 BUTTON_CONTRAST = 0.6
-# Letters are text in Unity, their colours are here for the preview
-BUTTON_STYLES = {
-    "Yellow": {
-        "face": "F2BC24",
-        "line": None,
-        "ink": palette.hex_to_rgb("2A1C0C") + (255,),
-        "disabled_ink": palette.hex_to_rgb("5A5C62") + (255,),
-    },
-    "Enamel": {
-        "face": "2E3440",
-        "line": "F2BC24",
-        "ink": palette.shade("F2BC24", 0.6, BUTTON_CONTRAST),
-        "disabled_ink": palette.hex_to_rgb("B4B6BC") + (255,),
-    },
+BUTTON_FACE = "2E3440"
+BUTTON_LINE = "F2BC24"
+# A disabled button keeps its shape
+DISABLED_FACE = "2D3036"
+# Hover lights the line and letters up like enamel under a lamp, a disabled button has them in dull brass
+LINE_COLORS = {
+    "Hover": palette.shade(BUTTON_LINE, 4, BUTTON_CONTRAST),
+    "Disabled": palette.hex_to_rgb("796D4B") + (255,),
 }
-DISABLED = "8C8F96"
+# Letters are text in Unity, their colours are here for the preview
+BUTTON_INK = palette.shade(BUTTON_LINE, 0.6, BUTTON_CONTRAST)
 BUTTON_STATES = ("Normal", "Hover", "Pressed", "Disabled", "Highlighted")
 # Side of the button under its face, hover raises the face 1 px on a taller side and pressing sinks it into the side
 SIDE = 2
 SINK = {"Hover": -1, "Pressed": 2}
-LIFT = {"Hover": 0.5, "Pressed": -1.8}
+# A pressed face darkens only a little, so a button on dark ground does not vanish
+LIFT = {"Hover": 0.5, "Pressed": -0.9}
 # Ring of lamp light round a highlighted button
 GLOW = 3
 LAMP = palette.ramp(palette.LAMP)
+# Size of the button in its sprite, without the glow margin.
+# Unity keeps 7 px on the sides and 9 px on top and bottom as they are, the middle is one colour in every state.
+BUTTON_SPRITE_SIZE = (26, 20)
 
 
-def button(style, state, width, height):
+def button(state, width, height):
     """Button with its glow margin round it, the label is drawn by Unity."""
-    colors = BUTTON_STYLES[style]
-    face = DISABLED if state == "Disabled" else colors["face"]
+    face = DISABLED_FACE if state == "Disabled" else BUTTON_FACE
     lift = LIFT.get(state, 0)
     sink = SINK.get(state, 0)
 
@@ -158,9 +157,8 @@ def button(style, state, width, height):
         draw.line(((left + 1, top + 1), (right - 1, top + 1)), fill=tone(1.4))
     for row in range(SIDE - sink):
         draw.line(((left + 1, face_bottom + 1 + row), (right - 1, face_bottom + 1 + row)), fill=tone(-1.8 - row * 0.6))
-    if colors["line"]:
-        line = palette.shade(DISABLED, -0.6, BUTTON_CONTRAST) if state == "Disabled" else palette.hex_to_rgb(colors["line"]) + (255,)
-        draw.rectangle((left + 3, top + 3, right - 3, face_bottom - 1), outline=line)
+    line = LINE_COLORS.get(state, palette.hex_to_rgb(BUTTON_LINE) + (255,))
+    draw.rectangle((left + 3, top + 3, right - 3, face_bottom - 1), outline=line)
     outline = LAMP[LIGHTEST] if state == "Highlighted" else miner.OUTLINE
     draw.rectangle((left, top, right, bottom), outline=outline)
     # Corners cut by a diagonal pixel
@@ -209,9 +207,19 @@ def panel(width, height):
     return image
 
 
+def button_sheet():
+    """The button sprite in every state of BUTTON_STATES side by side."""
+    cells = [button(state, *BUTTON_SPRITE_SIZE) for state in BUTTON_STATES]
+    sheet = Image.new("RGBA", (len(cells) * cells[0].width, cells[0].height))
+    for column, cell in enumerate(cells):
+        sheet.paste(cell, (column * cell.width, 0))
+    return sheet
+
+
 def save():
     SPRITES.mkdir(parents=True, exist_ok=True)
     sprites.save_sprite(PANEL, SPRITES / "Panel.png")
+    sprites.save_sprite(button_sheet(), SPRITES / "Button.png")
 
 
 def preview():
@@ -236,7 +244,7 @@ def preview():
         "RGB",
         (
             max(gap + sum(image.width * scale + gap for _, image in items), 80 + len(BUTTON_STATES) * cell),
-            panels_height + 24 + len(BUTTON_STYLES) * len(grounds) * row
+            panels_height + 24 + len(grounds) * row
         ),
         background
     )
@@ -251,24 +259,22 @@ def preview():
         draw.text((80 + column * cell, panels_height + 4), state, font=font, fill=(160, 152, 140))
     label_font = ImageFont.truetype(str(icons.FONT), 12.5)
     top = panels_height + 24
-    for style, colors in BUTTON_STYLES.items():
-        for ground_name, ground in grounds:
-            draw.text((gap, top + 4), style, font=font, fill=(200, 192, 180))
-            draw.text((gap, top + 22), ground_name, font=font, fill=(130, 124, 116))
-            draw.rectangle((80, top, 80 + len(BUTTON_STATES) * cell - 1, top + row - gap * scale - 1), fill=ground)
-            for column, state in enumerate(BUTTON_STATES):
-                image = button(style, state, width, height)
-                # The label goes up and down with the face as Unity will move it
-                ImageDraw.Draw(image).text(
-                    (image.width // 2, GLOW + SINK.get(state, 0) + 3),
-                    label,
-                    font=label_font,
-                    fill=colors["disabled_ink"] if state == "Disabled" else colors["ink"],
-                    anchor="ma"
-                )
-                big = image.resize((image.width * scale, image.height * scale), Image.NEAREST)
-                result.paste(big, (80 + column * cell, top), big)
-            top += row
+    for ground_name, ground in grounds:
+        draw.text((gap, top + 4), ground_name, font=font, fill=(200, 192, 180))
+        draw.rectangle((80, top, 80 + len(BUTTON_STATES) * cell - 1, top + row - gap * scale - 1), fill=ground)
+        for column, state in enumerate(BUTTON_STATES):
+            image = button(state, width, height)
+            # The label goes up and down with the face as Unity will move it
+            ImageDraw.Draw(image).text(
+                (image.width // 2, GLOW + SINK.get(state, 0) + 3),
+                label,
+                font=label_font,
+                fill=LINE_COLORS.get(state, BUTTON_INK),
+                anchor="ma"
+            )
+            big = image.resize((image.width * scale, image.height * scale), Image.NEAREST)
+            result.paste(big, (80 + column * cell, top), big)
+        top += row
     sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)
     result.save(sprites.PREVIEWS / "ui.png")
 
