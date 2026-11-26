@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ddf10ab9202730a40a8d86a291f641d3, type: 3}
-  m_Name: Rubble
+  m_Name: SoilRubble
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.BlockType
   _displayName: 
   _hardness: 1
@@ -19,5 +19,7 @@ MonoBehaviour:
   _isSpoil: 1
   _isDiggable: 1
   _isOre: 0
+  _isRubble: 1
   _tile: {fileID: 11400000, guid: 8e7aef7cd3666b547a46c3eb8650d3e2, type: 2}
   _backWallTile: {fileID: 0}
+  _rubble: {fileID: 0}

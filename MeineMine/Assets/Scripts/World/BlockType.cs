@@ -21,10 +21,14 @@ namespace MeineMine
         [SerializeField] private bool _isDiggable = true;
         [Tooltip("The tile of an ore is a transparent overlay, WorldView draws the rock of the cell under it")]
         [SerializeField] private bool _isOre;
+        [Tooltip("Rubble never cracks, it pours into an empty cell under it")]
+        [SerializeField] private bool _isRubble;
         [Tooltip("How WorldView draws the block")]
         [SerializeField] private TileBase _tile;
         [Tooltip("Only a rock, WorldView draws it in a dug cell of its layer")]
         [SerializeField] private TileBase _backWallTile;
+        [Tooltip("Only a rock, a collapse crushes its block or an ore in it into this rubble")]
+        [SerializeField] private BlockType _rubble;
 
         public string DisplayName => _displayName;
         public int Hardness => _hardness;
@@ -33,7 +37,9 @@ namespace MeineMine
         public bool IsSpoil => _isSpoil;
         public bool IsDiggable => _isDiggable;
         public bool IsOre => _isOre;
+        public bool IsRubble => _isRubble;
         public TileBase Tile => _tile;
         public TileBase BackWallTile => _backWallTile;
+        public BlockType Rubble => _rubble;
     }
 }

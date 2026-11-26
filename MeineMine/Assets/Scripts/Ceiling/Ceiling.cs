@@ -28,8 +28,6 @@ namespace MeineMine
         [SerializeField] private Health _health;
         [Tooltip("Hangs like any block but never cracks, the buildings stand on it")]
         [SerializeField] private BlockType _foundation;
-        [Tooltip("Never cracks, it falls loose instead")]
-        [SerializeField] private BlockType _rubble;
         [Tooltip("The shortest warning counts from the stability of soil")]
         [SerializeField] private BlockType _soil;
         [Tooltip("Seconds a cracking group of soil cannot fall, GDD chapter 4")]
@@ -361,7 +359,7 @@ namespace MeineMine
                 {
                     var cell = new Vector2Int(x, y);
                     BlockType block = _world.GetBlock(cell);
-                    bool cracks = block != null && block != _rubble && block != _foundation
+                    bool cracks = block != null && !block.IsRubble && block != _foundation
                         && !_isStable[x, y] && _world.IsEmpty(cell + Vector2Int.down);
                     _crackStartTimes[x, y] = cracks ? Mathf.Min(_crackStartTimes[x, y], Time.time) : Never;
                     _isGrouped[x, y] = false;
@@ -449,7 +447,7 @@ namespace MeineMine
             return rolls && UnityEngine.Random.value < 1f - Mathf.Pow(1f - _collapseChancePerBlock, group.Cells.Count);
         }
 
-        // Every block of the group crushes into rubble, which fills the room under it down to a block or the miner
+        // Every block of the group crushes into rubble of its rock, which fills the room under it down to a block or the miner
         private void Collapse(CrackingGroup group)
         {
             bool isMinerHit = false;
@@ -458,7 +456,7 @@ namespace MeineMine
                 Vector2Int landing = LandingOf(cell);
                 for (Vector2Int filled = cell; filled.y >= landing.y; filled += Vector2Int.down)
                 {
-                    _world.PlaceBlock(filled, _rubble);
+                    _world.PlaceBlock(filled, _world.GetRock(cell).Rubble);
                 }
                 // A support on the crushed block falls with it, the ceiling above then cracks with its own warning
                 if (_world.HasSupport(cell + Vector2Int.up))
@@ -484,7 +482,7 @@ namespace MeineMine
                 for (int y = 0; y < _world.Height; y++)
                 {
                     var cell = new Vector2Int(x, y);
-                    if (_world.GetBlock(cell) == _rubble && CanFallInto(cell + Vector2Int.down))
+                    if (IsRubble(cell) && CanFallInto(cell + Vector2Int.down))
                     {
                         _looseRubble.Add(cell);
                     }
@@ -504,14 +502,22 @@ namespace MeineMine
             }
         }
 
-        // The whole pile above the lowest piece falls, piece by piece from the bottom, each onto the one before
+        // The whole pile above the lowest piece falls, piece by piece from the bottom, each onto the one before.
+        // Every piece keeps its rock -> the pile keeps the colours it fell with, in the same order.
         private void Pour(Vector2Int lowest)
         {
-            for (Vector2Int cell = lowest; _world.IsInside(cell) && _world.GetBlock(cell) == _rubble; cell += Vector2Int.up)
+            for (Vector2Int cell = lowest; IsRubble(cell); cell += Vector2Int.up)
             {
+                BlockType piece = _world.GetBlock(cell);
                 _world.RemoveBlock(cell);
-                _world.PlaceBlock(LandingOf(cell), _rubble);
+                _world.PlaceBlock(LandingOf(cell), piece);
             }
+        }
+
+        // A pile can reach the top of the world, above it is the sky
+        private bool IsRubble(Vector2Int cell)
+        {
+            return _world.IsInside(cell) && !_world.IsEmpty(cell) && _world.GetBlock(cell).IsRubble;
         }
 
         // Rubble falls through empty cells down to a block, a support or the miner, a ladder on the way breaks under it

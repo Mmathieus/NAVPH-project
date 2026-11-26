@@ -3,14 +3,15 @@ Block sprites of Meine Mine, 16 x 16 px, with a preview.
 
 Run from the repo root: python art/blocks.py
 Sheets go to MeineMine/Assets/Sprites/Blocks/, frames side by side, Unity slices them by 16 x 16.
-Every rock has a sheet of 3 variants and a sheet of its back wall.
-Rubble, foundation, grass and darkness have 3 variants each.
+Every rock has a sheet of 3 variants, a sheet of its back wall and a sheet of its rubble.
+Foundation, grass and darkness have 3 variants each.
 Edge overlays have 16 frames, one for each combination of sides.
 The crack overlay has 3 variants at the first stage of the warning, then the same 3 grown at the second.
 The preview goes to art/previews/blocks.png.
 """
 import math
 import random
+from collections import Counter
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -203,8 +204,12 @@ def build():
     return rocks
 
 
-def rubble(random_source):
-    """Loose broken rock: angular chunks of different sizes as cells of a tiling Voronoi pattern, parted by dark gaps."""
+# Chunks of a rubble tile broken off the rock, the largest ones, the rest stays rubble grey
+ROCK_CHUNKS = 3
+
+
+def rubble_chunks(random_source):
+    """Angular chunks of different sizes as cells of a tiling Voronoi pattern, the chunk of each pixel or None in a gap."""
     chunks = []
     for x, y in spread_points(random_source, 9, 4):
         tone = random_source.choices((DARK, BASE, LIGHT), (25, 50, 25))[0]
@@ -219,24 +224,42 @@ def rubble(random_source):
             )[:2]
             # A pixel almost as close to the second chunk as to the first lies in the gap between them
             owner[(x, y)] = None if second[0] - first[0] < 1.1 else first[1]
-    tones = new_tones(DARKEST)
-    for (x, y), index in owner.items():
-        if index is None:
-            continue
-        # Lit from above like soil clods, the top edge of a chunk catches light and its bottom edge sits in shadow
-        tone = chunks[index][2]
-        if owner[(x, (y - 1) % SIZE)] is None:
-            tone += 1
-        if owner[(x, (y + 1) % SIZE)] is None:
-            tone -= 1
-        tones[y][x] = tone
-    return render(tones, palette.ramp(palette.RUBBLE, 1.3))
+    return chunks, owner
+
+
+def rubble(layout, rock_tones, rock_colors):
+    """Loose broken rock: grey chunks parted by dark gaps, the largest chunks keep the look of the rock they broke off."""
+    chunks, owner = layout
+    rock_chunks = {index for index, _ in Counter(index for index in owner.values() if index is not None).most_common(ROCK_CHUNKS)}
+    grey = palette.ramp(palette.RUBBLE, 1.3)
+    pixels = []
+    for y in range(SIZE):
+        for x in range(SIZE):
+            index = owner[(x, y)]
+            if index is None:
+                pixels.append(grey[DARKEST])
+                continue
+            # Lit from above like soil clods, the top edge of a chunk catches light and its bottom edge sits in shadow
+            shift = (owner[(x, (y - 1) % SIZE)] is None) - (owner[(x, (y + 1) % SIZE)] is None)
+            if index in rock_chunks:
+                pixels.append(rock_colors[min(LIGHTEST, max(DARKEST, rock_tones[y][x] + shift))])
+            else:
+                pixels.append(grey[chunks[index][2] + shift])
+    image = Image.new("RGBA", (SIZE, SIZE))
+    image.putdata(pixels)
+    return image
 
 
 def build_rubble():
-    # Own random source -> a change to rubble leaves the rocks as they are
+    """Rubble of every rock with the same chunks, {rock name: variants}."""
+    # Own random sources -> a change to rubble leaves the rocks as they are
     random_source = random.Random("Rubble")
-    return [rubble(random_source) for _ in range(VARIANTS)]
+    layouts = [rubble_chunks(random_source) for _ in range(VARIANTS)]
+    rubble_of = {}
+    for name, (generate, color) in ROCKS.items():
+        rock_source = random.Random(f"{name}Rubble")
+        rubble_of[name] = [rubble(layout, generate(rock_source), palette.ramp(color)) for layout in layouts]
+    return rubble_of
 
 
 def foundation(random_source):
@@ -404,7 +427,8 @@ def save(rocks):
     for name, (tiles, walls) in rocks.items():
         sprites.save_sprite(sprites.sheet(tiles), SPRITES / f"{name}.png")
         sprites.save_sprite(sprites.sheet(walls), SPRITES / f"{name}BackWall.png")
-    sprites.save_sprite(sprites.sheet(build_rubble()), SPRITES / "Rubble.png")
+    for name, variants in build_rubble().items():
+        sprites.save_sprite(sprites.sheet(variants), SPRITES / f"{name}Rubble.png")
     sprites.save_sprite(sprites.sheet(build_foundation()), SPRITES / "Foundation.png")
     sprites.save_sprite(sprites.sheet(build_grass()), SPRITES / "Grass.png")
     sprites.save_sprite(sprites.sheet(build_darkness()), SPRITES / "Darkness.png")
@@ -429,8 +453,8 @@ def preview(rocks):
         tile = rocks[("Soil", "Limestone", "Granite")[index % VARIANTS]][0][0].copy()
         tile.alpha_composite(crack)
         cracked.append(tile)
-    catalog_rows = list(rocks.items()) + [
-        ("Rubble", (rubble, [])),
+    # Rubble of a rock left of the gap, the rock it broke off right of it
+    catalog_rows = list(rocks.items()) + [(f"{name}Rubble", (rubble[name], tiles)) for name, (tiles, _) in rocks.items()] + [
         ("Foundation", (foundation_tiles, [])),
         ("Grass", (grass_tiles, [])),
         ("Crack", (cracked[:VARIANTS], cracked[VARIANTS:])),
@@ -467,6 +491,11 @@ def preview(rocks):
     columns, rows = 40, 22
     layer_rows = [("Soil", 5), ("Sandstone", 6), ("Limestone", 6), ("Granite", 5)]
     layer_of_row = [name for name, count in layer_rows for _ in range(count)]
+
+    # Right of column 29 the boundary of limestone waves 3 rows up, the ceiling of the upper tunnel lies on it
+    def layer_at(x, y):
+        return "Limestone" if x >= 29 and 8 <= y < 11 else layer_of_row[y]
+
     random_source = random.Random(3)
     dug = set()
     for step in range(16):
@@ -478,16 +507,22 @@ def preview(rocks):
     for x in range(26, 32):
         for y in range(9, 12):
             dug.add((x, y))
-    # Collapse in the lower tunnel, the ceiling block crushed into rubble that fills the tunnel under it
-    collapse = {(x, y) for x in range(27, 30) for y in (15, 16, 17)}
+    # Collapses in both tunnels, a ceiling block crushed into rubble of its rock that fills the tunnel under it.
+    # The lower one fills the tunnel down into granite with limestone rubble.
+    # The upper one falls from both rocks of the boundary, each column from its own block.
+    collapse = {}
+    for span, ceiling, floor in ((range(27, 30), 15, 17), (range(27, 31), 8, 11)):
+        for x in span:
+            for y in range(ceiling, floor + 1):
+                collapse[(x, y)] = layer_at(x, ceiling)
     # Foundation under a building, from the surface down
     under_building = {(x, y) for x in range(28, 38) for y in range(3)}
     world = Image.new("RGBA", (columns * SIZE, (rows + 1) * SIZE), palette.hex_to_rgb(palette.SKY) + (255,))
     for y in range(rows):
         for x in range(columns):
-            tiles, walls = rocks[layer_of_row[y]]
+            tiles, walls = rocks[layer_at(x, y)]
             if (x, y) in collapse:
-                source = rubble
+                source = rubble[collapse[(x, y)]]
             elif (x, y) in under_building:
                 source = foundation_tiles
             elif (x, y) in dug:
