@@ -20,8 +20,9 @@ namespace MeineMine
         private Reach _reach;
         private bool _isDigHeld;
         private Vector2Int _target;
-        // Seconds the target has been dug since the last start
+        // Seconds the target has been dug since the last start and seconds it takes to dig
         private float _digTime;
+        private float _digDuration;
         // The target is a block that cannot be dug and it was already reported
         private bool _isRejected;
 
@@ -30,6 +31,8 @@ namespace MeineMine
         /// <summary>The player holds the dig button, also over a cell with nothing to dig</summary>
         public bool IsDigHeld => _isDigHeld;
         public Vector2Int Target => _target;
+        /// <summary>Seconds until the target is dug, only while IsDigging</summary>
+        public float RemainingDigTime => _digDuration - _digTime;
         public float DigReach => _digReach;
         /// <summary>Progress from 0 to 1, falls to 0 when the digging stops before the block is dug</summary>
         public event Action<Vector2Int, float> DigProgressed;
@@ -59,11 +62,11 @@ namespace MeineMine
             // A block that can be dug again is rejected anew when it goes out of reach
             _isRejected = false;
             BlockType block = _world.GetBlock(_target);
-            float digDuration = block.Hardness * _upgrades.ValueOf(_pickaxe);
+            _digDuration = block.Hardness * _upgrades.ValueOf(_pickaxe);
             _digTime += Time.deltaTime;
-            if (_digTime < digDuration)
+            if (_digTime < _digDuration)
             {
-                DigProgressed?.Invoke(_target, _digTime / digDuration);
+                DigProgressed?.Invoke(_target, _digTime / _digDuration);
                 return;
             }
             _digTime = 0f;
