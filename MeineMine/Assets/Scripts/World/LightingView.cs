@@ -51,14 +51,19 @@ namespace MeineMine
         [Tooltip("Share of the darkness block over a dim cell for each missing brightness, so the steps join the darkness")]
         [SerializeField] private float _darknessBlend = 0.7f;
 
-        // Indexed [x, y] like World, with the sky rows on top
+        // Indexed [x, y] like World, with the sky rows on top, without flicker
         private float[,] _brightness;
-        // Indexed the same, the tint of the strongest light in the cell
+        // Indexed the same, the tint of the strongest light in the cell times its flicker
         private Color[,] _tints;
+        // Indexed the same, daylight never changes -> worked out once, a cell the lights left goes back to it
+        private float[,] _daylight;
         // Alpha of the darkness block in each cell of the world, only a change is drawn
         private float[,] _drawnDarkness;
         private Texture2D _texture;
         private Color32[] _pixels;
+        // Cells the lights raised above daylight this frame and last frame, only these are drawn again
+        private List<Vector2Int> _litCells = new List<Vector2Int>();
+        private List<Vector2Int> _lastLitCells = new List<Vector2Int>();
         // Rock blocks the light passed through before each cell it reached, for the light being added
         private readonly Dictionary<Vector2Int, int> _rockDepths = new Dictionary<Vector2Int, int>();
         // Cells waiting to be searched, one queue for each count of rock blocks
@@ -80,14 +85,6 @@ namespace MeineMine
 
         private void LateUpdate()
         {
-            for (int x = 0; x < _brightness.GetLength(0); x++)
-            {
-                for (int y = 0; y < _brightness.GetLength(1); y++)
-                {
-                    _brightness[x, y] = DaylightAt(new Vector2Int(x, y));
-                    _tints[x, y] = Color.white;
-                }
-            }
             // The lamp is on the helmet, in the cell above the feet
             bool isElectric = _upgrades.TierOf(_lamp) >= _electricLampTier;
             AddLight(
@@ -118,6 +115,16 @@ namespace MeineMine
         {
             _brightness = new float[_world.Width, _world.Height + SkyRows];
             _tints = new Color[_world.Width, _world.Height + SkyRows];
+            _daylight = new float[_world.Width, _world.Height + SkyRows];
+            for (int x = 0; x < _world.Width; x++)
+            {
+                for (int y = 0; y < _world.Height + SkyRows; y++)
+                {
+                    _daylight[x, y] = DaylightAt(new Vector2Int(x, y));
+                    _brightness[x, y] = _daylight[x, y];
+                    _tints[x, y] = Color.white;
+                }
+            }
             _drawnDarkness = new float[_world.Width, _world.Height];
             // Without mipmaps and filtering each pixel stays one sharp cell.
             // An sRGB texture like the sprites -> brightness 0.5 halves their color as in the preview.
@@ -144,6 +151,14 @@ namespace MeineMine
                     _drawnDarkness[x, y] = 1f;
                 }
             }
+            // Daylight never changes -> every cell is drawn once here, later only the cells the lights reach
+            for (int x = 0; x < _texture.width; x++)
+            {
+                for (int y = 0; y < _texture.height; y++)
+                {
+                    DrawCell(x, y);
+                }
+            }
         }
 
         // Daylight goes through rock, only the depth counts, the sky is a negative depth
@@ -158,12 +173,15 @@ namespace MeineMine
             return step < _brightnessThroughRock.Length ? _brightnessThroughRock[step] : 0f;
         }
 
-        /// <summary>Raises the brightness of each cell the light reaches by distance, rock blocks on the way and flicker</summary>
+        /// <summary>Raises the brightness of each cell the light reaches by distance and rock blocks on the way</summary>
         private void AddLight(Vector2 center, float radius, float flicker, Color tint)
         {
             // Search in layers by rock blocks on the way: first every cell reached through dug cells only, then behind 1 block.
             // A cell found again behind fewer blocks moves to the lower layer, its entry in the higher one is skipped.
             _rockDepths.Clear();
+            // The size of a texture is a call into the engine -> read once, not for every cell
+            int width = _texture.width;
+            int height = _texture.height;
             var start = Vector2Int.FloorToInt(center);
             _rockDepths[start] = 0;
             _layers[0].Enqueue(start);
@@ -177,12 +195,14 @@ namespace MeineMine
                         continue;
                     }
                     float step = Vector2.Distance(CenterOf(cell), center) <= radius ? 1f : _falloffBrightness;
-                    float brightness = step * _brightnessThroughRock[depth] * flicker;
+                    float brightness = step * _brightnessThroughRock[depth];
                     // The strongest light gives the cell its brightness and tint, lights do not add up
                     if (brightness > _brightness[cell.x, cell.y])
                     {
                         _brightness[cell.x, cell.y] = brightness;
-                        _tints[cell.x, cell.y] = tint;
+                        // Only the light texture flickers -> the darkness block changes only when a light moves
+                        _tints[cell.x, cell.y] = tint * flicker;
+                        _litCells.Add(cell);
                     }
                     // The cell itself does not dim its own light, only the cells behind it
                     int nextDepth = depth + (_world.IsEmpty(cell) ? 0 : 1);
@@ -193,7 +213,7 @@ namespace MeineMine
                     foreach (Vector2Int side in Sides)
                     {
                         Vector2Int next = cell + side;
-                        bool isOnTexture = next.x >= 0 && next.x < _texture.width && next.y >= 0 && next.y < _texture.height;
+                        bool isOnTexture = next.x >= 0 && next.x < width && next.y >= 0 && next.y < height;
                         if (!isOnTexture || Vector2.Distance(CenterOf(next), center) > radius + _falloffBlocks)
                         {
                             continue;
@@ -208,31 +228,48 @@ namespace MeineMine
             }
         }
 
-        /// <summary>Brightness into the light texture, the darkness block over each cell whose brightness changed</summary>
+        /// <summary>Draws the cells the lights reach now or reached last frame, then puts this frame's cells back to daylight</summary>
         private void Draw()
         {
-            for (int x = 0; x < _texture.width; x++)
+            // Last frame's cells are drawn too -> a cell the light left shows daylight again
+            foreach (Vector2Int cell in _lastLitCells)
             {
-                for (int y = 0; y < _texture.height; y++)
-                {
-                    // Color converts to Color32 on its own, each channel rounded to 0 to 255
-                    Color color = _tints[x, y] * _brightness[x, y];
-                    _pixels[y * _texture.width + x] = new Color(color.r, color.g, color.b, 1f);
-                    // The sky rows have no darkness block
-                    if (y >= _world.Height)
-                    {
-                        continue;
-                    }
-                    float alpha = _brightness[x, y] > 0 ? (1 - _brightness[x, y]) * _darknessBlend : 1f;
-                    if (alpha != _drawnDarkness[x, y])
-                    {
-                        _darkness.SetColor(new Vector3Int(x, y, 0), new Color(1, 1, 1, alpha));
-                        _drawnDarkness[x, y] = alpha;
-                    }
-                }
+                DrawCell(cell.x, cell.y);
+            }
+            foreach (Vector2Int cell in _litCells)
+            {
+                DrawCell(cell.x, cell.y);
             }
             _texture.SetPixels32(_pixels);
             _texture.Apply();
+            // The lights of the next frame start from daylight
+            foreach (Vector2Int cell in _litCells)
+            {
+                _brightness[cell.x, cell.y] = _daylight[cell.x, cell.y];
+                _tints[cell.x, cell.y] = Color.white;
+            }
+            // Swap -> this frame's cells become last frame's, the other list is emptied for the next frame
+            (_litCells, _lastLitCells) = (_lastLitCells, _litCells);
+            _litCells.Clear();
+        }
+
+        /// <summary>Brightness of one cell into the light texture, its darkness block only when its alpha changed</summary>
+        private void DrawCell(int x, int y)
+        {
+            // Color converts to Color32 on its own, each channel rounded to 0 to 255
+            Color color = _tints[x, y] * _brightness[x, y];
+            _pixels[y * _texture.width + x] = new Color(color.r, color.g, color.b, 1f);
+            // The sky rows have no darkness block
+            if (y >= _world.Height)
+            {
+                return;
+            }
+            float alpha = _brightness[x, y] > 0 ? (1 - _brightness[x, y]) * _darknessBlend : 1f;
+            if (alpha != _drawnDarkness[x, y])
+            {
+                _darkness.SetColor(new Vector3Int(x, y, 0), new Color(1, 1, 1, alpha));
+                _drawnDarkness[x, y] = alpha;
+            }
         }
 
         // Only brightness flickers, the radius stays -> the edges of the steps of light stand still
