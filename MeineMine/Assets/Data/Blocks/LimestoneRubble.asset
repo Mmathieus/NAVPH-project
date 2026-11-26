@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LimestoneRubble
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.BlockType
   _displayName: 
-  _hardness: 4
+  _hardness: 12
   _stability: 0
   _value: 0
   _isSpoil: 1
