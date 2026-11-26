@@ -55,9 +55,9 @@ def backgrounds():
     darkness = blocks.build_darkness()
     sky = Image.new("RGBA", (SIZE, SIZE), palette.hex_to_rgb(palette.SKY) + (255,))
     window = ui.panel(3 * SIZE, 3 * SIZE)
-    # Stand-in for the button of the screens, until it is drawn (TODO V)
+    # Button of a screen, lit as hover because the pointer lies over it
     button = window.copy()
-    ImageDraw.Draw(button).rectangle((4, 14, 3 * SIZE - 5, 3 * SIZE - 15), fill=(120, 104, 92, 255), outline=miner.OUTLINE)
+    button.alpha_composite(ui.button("Hover", 3 * SIZE - 8, 20), (4 - ui.GLOW, 14 - ui.GLOW))
 
     def cells(tile_at):
         patch = Image.new("RGBA", (3 * SIZE, 3 * SIZE))

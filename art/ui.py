@@ -2,15 +2,19 @@
 UI elements of Meine Mine for the HUD and the screens, with a preview.
 
 Run from the repo root: python art/ui.py
-Panel: the window of the HUD and of every screen, long boards of dark wood in an iron strip with a rivet in every corner.
+Panel: the window of the HUD, long boards of dark wood in an iron strip with a rivet in every corner.
 Unity keeps a border of 3 px as it is and tiles the wood in Tiled mode, so a panel of any size has the same pixels as the game.
-Sprites go to MeineMine/Assets/Sprites/UI/.
-The preview goes to art/previews/ui.png: the sprite and panels of the sizes in the HUD and a screen, at the game's 3x scale.
+Button: a dark enamel sign with a yellow line and yellow letters, a disabled one in muted colours of the enamel.
+Unity keeps its border as it is and stretches the plain middle in Sliced mode, so one small sprite fits a button of any size.
+Sprites go to MeineMine/Assets/Sprites/UI/, Button.png has the button in every state side by side.
+The preview goes to art/previews/ui.png at the game's 3x scale: the sprite and panels of the sizes in the HUD and a screen.
+Under them the button in every state, on dark and on light ground.
 """
 import random
 
 from PIL import Image, ImageDraw, ImageFont
 
+import buildings
 import miner
 import palette
 import sprites
@@ -103,6 +107,79 @@ def panel_sprite():
 
 PANEL = panel_sprite()
 
+BUTTON_CONTRAST = 0.6
+BUTTON_FACE = "2E3440"
+BUTTON_LINE = "F2BC24"
+# A disabled button keeps its shape
+DISABLED_FACE = "2D3036"
+# Hover lights the line and letters up like enamel under a lamp, a disabled button has them in dull brass
+LINE_COLORS = {
+    "Hover": palette.shade(BUTTON_LINE, 4, BUTTON_CONTRAST),
+    "Disabled": palette.hex_to_rgb("796D4B") + (255,),
+}
+# Letters are text in Unity, their colours are here for the preview
+BUTTON_INK = palette.shade(BUTTON_LINE, 0.6, BUTTON_CONTRAST)
+BUTTON_STATES = ("Normal", "Hover", "Pressed", "Disabled", "Highlighted")
+# Side of the button under its face, hover raises the face 1 px on a taller side and pressing sinks it into the side
+SIDE = 2
+SINK = {"Hover": -1, "Pressed": 2}
+# A pressed face darkens only a little, so a button on dark ground does not vanish
+LIFT = {"Hover": 0.5, "Pressed": -0.9}
+# Ring of lamp light round a highlighted button
+GLOW = 3
+LAMP = palette.ramp(palette.LAMP)
+# Size of the button in its sprite, without the glow margin.
+# Unity keeps 7 px on the sides and 9 px on top and bottom as they are, the middle is one colour in every state.
+BUTTON_SPRITE_SIZE = (26, 20)
+
+
+def button(state, width, height):
+    """Button with its glow margin round it, the label is drawn by Unity."""
+    face = DISABLED_FACE if state == "Disabled" else BUTTON_FACE
+    lift = LIFT.get(state, 0)
+    sink = SINK.get(state, 0)
+
+    def tone(step):
+        return palette.shade(face, lift + step, BUTTON_CONTRAST)
+
+    image = Image.new("RGBA", (width + 2 * GLOW, height + 2 * GLOW))
+    draw = ImageDraw.Draw(image)
+    left, top, right, bottom = GLOW, GLOW + sink, GLOW + width - 1, GLOW + height - 1
+    # Last row of the face, the side fills the rest down to the outline
+    face_bottom = bottom - 1 - (SIDE - sink)
+    draw.rectangle((left + 1, top + 1, right - 1, face_bottom), fill=tone(0))
+    if sink > 0:
+        # A sunk face lies in the shadow of the frame round it, on top and on the left
+        for row in range(3):
+            draw.line(((left + 1, top + 1 + row), (right - 1, top + 1 + row)), fill=tone(-2 + row * 0.8))
+        draw.line(((left + 1, top + 1), (left + 1, face_bottom)), fill=tone(-1.6))
+    else:
+        draw.line(((left + 1, top + 1), (right - 1, top + 1)), fill=tone(1.4))
+    for row in range(SIDE - sink):
+        draw.line(((left + 1, face_bottom + 1 + row), (right - 1, face_bottom + 1 + row)), fill=tone(-1.8 - row * 0.6))
+    line = LINE_COLORS.get(state, palette.hex_to_rgb(BUTTON_LINE) + (255,))
+    draw.rectangle((left + 3, top + 3, right - 3, face_bottom - 1), outline=line)
+    outline = LAMP[LIGHTEST] if state == "Highlighted" else miner.OUTLINE
+    draw.rectangle((left, top, right, bottom), outline=outline)
+    # Corners cut by a diagonal pixel
+    for x, y, inward_x, inward_y in ((left, top, 1, 1), (right, top, -1, 1), (left, bottom, 1, -1), (right, bottom, -1, -1)):
+        for corner in ((x, y), (x + inward_x, y), (x, y + inward_y)):
+            image.putpixel(corner, (0, 0, 0, 0))
+        image.putpixel((x + inward_x, y + inward_y), outline)
+    if state != "Highlighted":
+        return image
+    glow = Image.new("RGBA", image.size)
+    glow_draw = ImageDraw.Draw(glow)
+    # Three rings, the light is strongest at the button
+    for inset, alpha in ((0, 60), (1, 130), (2, 220)):
+        glow_draw.rounded_rectangle(
+            (inset, inset, image.width - 1 - inset, image.height - 1 - inset),
+            GLOW + 1 - inset,
+            fill=LAMP[BASE][:3] + (alpha,)
+        )
+    glow.alpha_composite(image)
+    return glow
+
 
 def source_line(position, size, source_size):
     """
@@ -130,13 +207,26 @@ def panel(width, height):
     return image
 
 
+def button_sheet():
+    """The button sprite in every state of BUTTON_STATES side by side."""
+    cells = [button(state, *BUTTON_SPRITE_SIZE) for state in BUTTON_STATES]
+    sheet = Image.new("RGBA", (len(cells) * cells[0].width, cells[0].height))
+    for column, cell in enumerate(cells):
+        sheet.paste(cell, (column * cell.width, 0))
+    return sheet
+
+
 def save():
     SPRITES.mkdir(parents=True, exist_ok=True)
     sprites.save_sprite(PANEL, SPRITES / "Panel.png")
+    sprites.save_sprite(button_sheet(), SPRITES / "Button.png")
 
 
 def preview():
-    """The sprite, then panels of the HUD and a screen as Unity tiles them, at the game's 3x scale."""
+    """The sprite, panels of the HUD and a screen as Unity tiles them, under them the buttons with a label, at 3x."""
+    # Imported here, icons imports this module for its panels
+    import icons
+
     scale = 3
     gap = 8
     background = (24, 22, 26)
@@ -144,9 +234,18 @@ def preview():
     # Slot of a supply, bar, contract panel and a screen larger than the tile
     sizes = ((60, 20), (120, 26), (100, 139), (300, 160))
     items = [("Panel.png", PANEL)] + [(f"{width} x {height}", panel(width, height)) for width, height in sizes]
+    panels_height = 24 + max(image.height for _, image in items) * scale + gap
+    # The longest label of the pause screen
+    label, width, height = "Pokračovať", 78, 20
+    cell = (width + 2 * GLOW + gap) * scale
+    row = (height + 2 * GLOW + gap) * scale
+    grounds = (("dark", background), ("light", buildings.PLASTER[BASE][:3]))
     result = Image.new(
         "RGB",
-        (gap + sum(image.width * scale + gap for _, image in items), 24 + max(image.height for _, image in items) * scale + gap),
+        (
+            max(gap + sum(image.width * scale + gap for _, image in items), 80 + len(BUTTON_STATES) * cell),
+            panels_height + 24 + len(grounds) * row
+        ),
         background
     )
     draw = ImageDraw.Draw(result)
@@ -156,6 +255,26 @@ def preview():
         big = image.resize((image.width * scale, image.height * scale), Image.NEAREST)
         result.paste(big, (left, 24), big)
         left += big.width + gap
+    for column, state in enumerate(BUTTON_STATES):
+        draw.text((80 + column * cell, panels_height + 4), state, font=font, fill=(160, 152, 140))
+    label_font = ImageFont.truetype(str(icons.FONT), 12.5)
+    top = panels_height + 24
+    for ground_name, ground in grounds:
+        draw.text((gap, top + 4), ground_name, font=font, fill=(200, 192, 180))
+        draw.rectangle((80, top, 80 + len(BUTTON_STATES) * cell - 1, top + row - gap * scale - 1), fill=ground)
+        for column, state in enumerate(BUTTON_STATES):
+            image = button(state, width, height)
+            # The label goes up and down with the face as Unity will move it
+            ImageDraw.Draw(image).text(
+                (image.width // 2, GLOW + SINK.get(state, 0) + 3),
+                label,
+                font=label_font,
+                fill=LINE_COLORS.get(state, BUTTON_INK),
+                anchor="ma"
+            )
+            big = image.resize((image.width * scale, image.height * scale), Image.NEAREST)
+            result.paste(big, (80 + column * cell, top), big)
+        top += row
     sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)
     result.save(sprites.PREVIEWS / "ui.png")
 
