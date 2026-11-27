@@ -167,7 +167,7 @@ def objects(image):
     # Miner frames are 48 px wide with the feet at the bottom centre, so a frame starts a block left of its column
     corner = ((MINER_CELL[0] - 1) * SIZE, (SKY_ROWS + MINER_CELL[1] - 2) * SIZE)
     image.alpha_composite(miner.legs(miner.POSES["Idle"][0]), corner)
-    image.alpha_composite(miner.body(miner.POSES["Dig"][1], 1), corner)
+    image.alpha_composite(miner.body(miner.POSES["DigSide"][1], 1), corner)
     # Dust is a particle effect in Unity, a few specks of rubble here
     dust = palette.ramp(palette.RUBBLE)[palette.LIGHT]
     for column, depth, x, y in DUST:
