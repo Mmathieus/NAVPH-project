@@ -3793,7 +3793,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
   m_UiScaleMode: 1
-  m_ReferencePixelsPerUnit: 100
+  m_ReferencePixelsPerUnit: 16
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 640, y: 360}
   m_ScreenMatchMode: 0
@@ -7970,7 +7970,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
   m_UiScaleMode: 1
-  m_ReferencePixelsPerUnit: 100
+  m_ReferencePixelsPerUnit: 16
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 640, y: 360}
   m_ScreenMatchMode: 0
@@ -14965,6 +14965,9 @@ MonoBehaviour:
   - {fileID: 22100000, guid: f8cd7342e11e8a040b031161ecff54c7, type: 2}
   - {fileID: 22100000, guid: 7c81c052b464742429ff47465225f0e9, type: 2}
   - {fileID: 22100000, guid: 87ed94ce69e4a6145b3890b044db1f31, type: 2}
+  _minWalkDuration: 0.16
+  _swingDuration: 0.4
+  _minSwingDuration: 0.15
 --- !u!114 &1767921627
 MonoBehaviour:
   m_ObjectHideFlags: 0
