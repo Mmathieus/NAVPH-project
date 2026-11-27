@@ -31,6 +31,8 @@ namespace MeineMine
         [SerializeField] private UpgradeType _pickaxe;
         [Tooltip("Controller of the body for each pickaxe tier from 1: MinerBody, then MinerBodyPickaxe2 to 4")]
         [SerializeField] private RuntimeAnimatorController[] _pickaxeControllers;
+        [Tooltip("Seconds the walk plays at least once it starts, a short tap of A or D still shows a step")]
+        [SerializeField] private float _minWalkDuration = 0.16f;
         [Tooltip("Seconds of a swing at the natural tempo, a long dig gets as many swings as fit")]
         [SerializeField] private float _swingDuration = 0.4f;
         [Tooltip("Seconds of the fastest swing, a block dug sooner is gone a moment before the hit")]
@@ -40,6 +42,10 @@ namespace MeineMine
         private bool _wasFalling;
         // The fall goes down at least 2 blocks, a drop of 1 block is a step down the stairs
         private bool _isLongFall;
+        // The walk the sprites show, it may go on a moment after the miner stops
+        private bool _isWalking;
+        // Seconds since the shown walk started
+        private float _walkTime;
         // The last move on a ladder went sideways, a miner hanging still keeps it
         private bool _isClimbingSideways;
         private bool _isSwinging;
@@ -79,8 +85,11 @@ namespace MeineMine
             Vector3 movement = transform.position - _lastPosition;
             bool isMoving = movement != Vector3.zero;
             _lastPosition = transform.position;
-            // On a ladder the miner climbs, also sideways
-            bool isWalking = !isFalling && !_movement.IsClimbing && isMoving;
+            // On a ladder the miner climbs, also sideways.
+            // A tap moves the miner only for a moment -> the walk plays on until it shows a step.
+            bool isWalking = !isFalling && !_movement.IsClimbing && (isMoving || _isWalking && _walkTime < _minWalkDuration);
+            _walkTime = isWalking && _isWalking ? _walkTime + Time.deltaTime : 0f;
+            _isWalking = isWalking;
             // A miner hanging still holds the frame where it stopped
             float climbSpeed = isMoving ? 1f : 0f;
             if (!_movement.IsClimbing)

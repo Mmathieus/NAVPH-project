@@ -8,6 +8,8 @@ Every animation is a sheet of 48 x 48 frames in MeineMine/Assets/Sprites/Miner/,
 Body sheets that show the pickaxe come once for every pickaxe tier.
 The preview goes to art/previews/miner.png, GIFs of the animations next to it.
 """
+import bisect
+import itertools
 import math
 from typing import NamedTuple
 
@@ -235,6 +237,9 @@ class Pose(NamedTuple):
     back_leg: float
     arm: float
     pickaxe: float  # against the arm
+    # Px a leg is drawn higher, its foot leaves the floor
+    front_lift: int = 0
+    back_lift: int = 0
     # The grip in a pixel centre keeps the handle of a swing a clean line
     snaps_grip: bool = False
 
@@ -248,8 +253,12 @@ ON_BACK = ((28, 31), -35)
 
 def walk_pose(index):
     """One of 8 walk frames, the legs swing 36 degrees each way and the arm against them."""
-    stride = 36 * math.sin(math.tau * index / 8)
-    return Pose(stride, -stride, 22 - 0.6 * stride, CARRIED)
+    # The cycle starts at the full stride, so even a short tap of A or D shows a step
+    phase = math.tau * (index + 2) / 8
+    stride = 36 * math.sin(phase)
+    # The leg swinging forward lifts its foot 1 px around passing under the body, else it scrapes the floor
+    swing = round(math.cos(phase))
+    return Pose(stride, -stride, 22 - 0.6 * stride, CARRIED, max(swing, 0), max(-swing, 0))
 
 
 def swing_pose(arm, handle):
@@ -364,8 +373,9 @@ def legs(pose):
     cell = Image.new("RGBA", (CELL, CELL))
     # Legs start a row up under the torso, so a 1 px bob of either sprite never opens a gap
     hip = (HIP[0], HIP[1] - 1 + hip_drop(pose))
-    leg(cell, BACK_SHIN, BACK_FOOT, hip, pose.back_leg)
-    leg(cell, FRONT_SHIN, FRONT_FOOT, hip, pose.front_leg)
+    # A lifted leg slides up under the torso, the body sprite is drawn over the legs
+    leg(cell, BACK_SHIN, BACK_FOOT, (hip[0], hip[1] - pose.back_lift), pose.back_leg)
+    leg(cell, FRONT_SHIN, FRONT_FOOT, (hip[0], hip[1] - pose.front_lift), pose.front_leg)
     return cell
 
 
@@ -512,16 +522,28 @@ def preview(sheets, rocks):
 
     # A swing is a slow wind up, a quick swing and a held hit, in ms
     swing = [180, 80, 160]
-    # Walk and dig together run on ticks of 30 ms, a walk frame lasts 3 ticks and a dig frame 4
+    swing_ends = list(itertools.accumulate(swing))
+    # The Walk state plays the clip of 11 samples at Speed 1.11 (game.md 10), in ms
+    walk_frame = 1000 / 11 / 1.11
     animations = {
-        "walk": ([frame(*pair) for pair in zip(walking, sheets["MinerBodyWalkPickaxe1"])], 90),
+        "walk": ([frame(*pair) for pair in zip(walking, sheets["MinerBodyWalkPickaxe1"])], round(walk_frame)),
         **{
             f"dig_{dig[3:].lower()}": ([frame(standing, body_frame) for body_frame in sheets[f"MinerBody{dig}Pickaxe1"]], swing)
             for dig in digs
         },
         "climb": ([frame(*pair) for pair in zip(sheets["MinerLegsClimb"], sheets["MinerBodyClimbPickaxe1"])], 170),
         "climb_sideways": ([frame(*pair) for pair in zip(sheets["MinerLegsClimbSideways"], sheets["MinerBodyClimbSidewaysPickaxe1"])], 100),
-        "walk_dig": ([frame(walking[tick // 3], sheets["MinerBodyDigSidePickaxe1"][tick // 4 % 3]) for tick in range(24)], 30),
+        # Walk and dig together run on ticks of 20 ms for 2 swings, each picks its frame by the time
+        "walk_dig": (
+            [
+                frame(
+                    walking[math.floor(time / walk_frame) % 8],
+                    sheets["MinerBodyDigSidePickaxe1"][bisect.bisect(swing_ends, time % sum(swing))]
+                )
+                for time in range(0, 2 * sum(swing), 20)
+            ],
+            20,
+        ),
     }
     for name, (frames, duration) in animations.items():
         frames = [picture.convert("RGB").quantize(255) for picture in frames]
