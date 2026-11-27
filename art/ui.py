@@ -6,9 +6,11 @@ Panel: the window of the HUD, long boards of dark wood in an iron strip with a r
 Unity keeps a border of 3 px as it is and tiles the wood in Tiled mode, so a panel of any size has the same pixels as the game.
 Button: a dark enamel sign with a yellow line and yellow letters, a disabled one in muted colours of the enamel.
 Unity keeps its border as it is and stretches the plain middle in Sliced mode, so one small sprite fits a button of any size.
-Sprites go to MeineMine/Assets/Sprites/UI/, Button.png has the button in every state side by side.
+Recess: a box sunk into a panel, the track of a bar and a contract in the HUD, highlighted in the yellow of the lamp.
+Unity keeps its border of 1 px as it is in Sliced mode as well.
+Sprites go to MeineMine/Assets/Sprites/UI/, Button.png and Recess.png have their states side by side.
 The preview goes to art/previews/ui.png at the game's 3x scale: the sprite and panels of the sizes in the HUD and a screen.
-Under them the button in every state, on dark and on light ground.
+Under them recesses of the HUD on a panel, then the button in every state, on dark and on light ground.
 """
 import random
 
@@ -181,6 +183,30 @@ def button(state, width, height):
     return glow
 
 
+RECESS_STATES = ("Normal", "Highlighted")
+# Size of the recess in its sprite, Unity keeps 1 px on every side as it is and the middle is one colour
+RECESS_SPRITE_SIZE = 8
+
+
+def recess(state, width, height):
+    """
+    Box sunk into a panel, drawn at its size the way Unity slices the sprite.
+    Light comes from the top left, so the top and left edge lie in shadow and the bottom and right edge catch the light.
+    A highlighted one has a ring in the yellow of the lamp instead, like a highlighted button.
+    """
+    image = Image.new("RGBA", (width, height), WOOD[DARKEST])
+    draw = ImageDraw.Draw(image)
+    right, bottom = width - 1, height - 1
+    if state == "Highlighted":
+        draw.rectangle((0, 0, right, bottom), outline=LAMP[BASE])
+        return image
+    draw.line(((0, 0), (right, 0)), fill=miner.OUTLINE)
+    draw.line(((0, 0), (0, bottom)), fill=miner.OUTLINE)
+    draw.line(((1, bottom), (right, bottom)), fill=WOOD[LIGHT])
+    draw.line(((right, 1), (right, bottom)), fill=WOOD[LIGHT])
+    return image
+
+
 def source_line(position, size, source_size):
     """
     Line of the sprite that Unity draws at a position along a side of a tiled panel, counted from where its tiling starts.
@@ -209,21 +235,26 @@ def panel(width, height):
 
 def button_sheet():
     """The button sprite in every state of BUTTON_STATES side by side."""
-    cells = [button(state, *BUTTON_SPRITE_SIZE) for state in BUTTON_STATES]
-    sheet = Image.new("RGBA", (len(cells) * cells[0].width, cells[0].height))
-    for column, cell in enumerate(cells):
-        sheet.paste(cell, (column * cell.width, 0))
-    return sheet
+    return sprites.sheet([button(state, *BUTTON_SPRITE_SIZE) for state in BUTTON_STATES])
 
 
 def save():
     SPRITES.mkdir(parents=True, exist_ok=True)
     sprites.save_sprite(PANEL, SPRITES / "Panel.png")
     sprites.save_sprite(button_sheet(), SPRITES / "Button.png")
+    sprites.save_sprite(recess_sheet(), SPRITES / "Recess.png")
+
+
+def recess_sheet():
+    """The recess sprite in every state of RECESS_STATES side by side."""
+    return sprites.sheet([recess(state, RECESS_SPRITE_SIZE, RECESS_SPRITE_SIZE) for state in RECESS_STATES])
 
 
 def preview():
-    """The sprite, panels of the HUD and a screen as Unity tiles them, under them the buttons with a label, at 3x."""
+    """
+    The sprite and panels of the HUD and a screen as Unity tiles them, under them recesses of the HUD on a panel.
+    At the bottom the buttons with a label, all at 3x.
+    """
     # Imported here, icons imports this module for its panels
     import icons
 
@@ -231,10 +262,29 @@ def preview():
     gap = 8
     background = (24, 22, 26)
     font = ImageFont.load_default(14)
+
+    def on_panel(image):
+        """Recess with the wood of a panel round it, as in the HUD."""
+        ground = panel(image.width + 8, image.height + 8)
+        ground.alpha_composite(image, (4, 4))
+        return ground
+
+    def column(name, image):
+        """Width of an item in a row, a narrow sprite gets the width of its name."""
+        return max(image.width * scale, round(font.getlength(name)))
+
     # Slot of a supply, bar, contract panel and a screen larger than the tile
     sizes = ((60, 20), (120, 26), (100, 139), (300, 160))
-    items = [("Panel.png", PANEL)] + [(f"{width} x {height}", panel(width, height)) for width, height in sizes]
-    panels_height = 24 + max(image.height for _, image in items) * scale + gap
+    rows = (
+        [("Panel.png", PANEL)] + [(f"{width} x {height}", panel(width, height)) for width, height in sizes],
+        [
+            ("Recess.png", recess_sheet()),
+            ("bar track 112 x 6", on_panel(recess("Normal", 112, 6))),
+            ("contract 92 x 37", on_panel(recess("Normal", 92, 37))),
+            ("completable", on_panel(recess("Highlighted", 92, 37))),
+        ],
+    )
+    heights = [24 + max(image.height for _, image in items) * scale + gap for items in rows]
     # The longest label of the pause screen
     label, width, height = "Pokračovať", 78, 20
     cell = (width + 2 * GLOW + gap) * scale
@@ -243,22 +293,28 @@ def preview():
     result = Image.new(
         "RGB",
         (
-            max(gap + sum(image.width * scale + gap for _, image in items), 80 + len(BUTTON_STATES) * cell),
-            panels_height + 24 + len(grounds) * row
+            max(
+                max(gap + sum(column(name, image) + gap for name, image in items) for items in rows),
+                80 + len(BUTTON_STATES) * cell
+            ),
+            sum(heights) + 24 + len(grounds) * row
         ),
         background
     )
     draw = ImageDraw.Draw(result)
-    left = gap
-    for name, image in items:
-        draw.text((left, 4), name, font=font, fill=(160, 152, 140))
-        big = image.resize((image.width * scale, image.height * scale), Image.NEAREST)
-        result.paste(big, (left, 24), big)
-        left += big.width + gap
+    top = 0
+    for items, items_height in zip(rows, heights):
+        left = gap
+        for name, image in items:
+            draw.text((left, top + 4), name, font=font, fill=(160, 152, 140))
+            big = image.resize((image.width * scale, image.height * scale), Image.NEAREST)
+            result.paste(big, (left, top + 24), big)
+            left += column(name, image) + gap
+        top += items_height
     for column, state in enumerate(BUTTON_STATES):
-        draw.text((80 + column * cell, panels_height + 4), state, font=font, fill=(160, 152, 140))
+        draw.text((80 + column * cell, top + 4), state, font=font, fill=(160, 152, 140))
     label_font = ImageFont.truetype(str(icons.FONT), 12.5)
-    top = panels_height + 24
+    top += 24
     for ground_name, ground in grounds:
         draw.text((gap, top + 4), ground_name, font=font, fill=(200, 192, 180))
         draw.rectangle((80, top, 80 + len(BUTTON_STATES) * cell - 1, top + row - gap * scale - 1), fill=ground)

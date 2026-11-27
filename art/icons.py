@@ -4,6 +4,7 @@ Icons of Meine Mine for the HUD and the shop, with a preview.
 Run from the repo root: python art/icons.py
 Every icon is 16 x 16 px and shown at the scale of the game like the font, a pixel of an icon is a pixel of the game.
 HUD: coin, carrier on a trip, idle and idle without a route, arrows of its direction, support, torch, ladder, first aid kit.
+The mouse with its right button lit stands for the key of the support.
 Shop: a frame for every tier of the pickaxe, lamp and basket, the carrier is the one on a trip in the HUD.
 Support, torch and ladder come from the sprites of art/supplies.py, the pickaxe from its template in art/miner.py.
 Sheets go to MeineMine/Assets/Sprites/Icons/, frames side by side, tiers from the first.
@@ -128,6 +129,22 @@ ARROW = (
     "...W...",
 )
 
+# Mouse with its right button lit, the key of the support that is placed by the right button.
+# The cable makes it taller than a letter, a mouse as small as a letter read as a zero.
+# White like the arrow, Unity tints it to the colour of the keys.
+MOUSE = (
+    "..W....",
+    "...W...",
+    ".WWWWW.",
+    "W..WWWW",
+    "W..WWWW",
+    "WWWWWWW",
+    "W.....W",
+    "W.....W",
+    "W.....W",
+    ".WWWWW.",
+)
+
 # Lamp seen from the side, the body, a bezel and the lens L the light comes out of
 LAMP_HOUSING = (
     ".....OOO",
@@ -226,6 +243,17 @@ def arrows():
     return [centered(miner.template_image(rows, {"W": (255, 255, 255, 255)})) for rows in (ARROW, ARROW[::-1])]
 
 
+def mouse():
+    return centered(miner.template_image(MOUSE, {"W": (255, 255, 255, 255)}))
+
+
+def tinted(icon, color):
+    """White icon in a colour, the way Unity tints it."""
+    image = Image.new("RGBA", icon.size, color)
+    image.putalpha(icon.getchannel("A"))
+    return image
+
+
 def support():
     """Support 1 block tall, the bottom block of its 3 blocks tall frame."""
     return supplies.support(1).crop((0, 2 * SIZE, SIZE, 3 * SIZE))
@@ -319,6 +347,7 @@ def build():
         "CoinIcon": [coin()],
         "CarrierIcon": carriers(),
         "ArrowIcon": arrows(),
+        "MouseIcon": [mouse()],
         "SupportIcon": [support()],
         "TorchIcon": [torch()],
         "LadderIcon": [ladder()],
@@ -384,11 +413,19 @@ def preview(sheets):
     carrier_slots = ((idle, "voľný", None), (on_trip, "12 s", up), (on_trip, "5 s", down), (no_route, "voľný", None))
     for column, (icon, label, direction) in enumerate(carrier_slots):
         slot(8 + column * 64, 8, 60, icon, label, end=direction)
-    slot(280, 8, 72, sheets["CoinIcon"][0], "260")
-    # The support is placed by the right mouse button, its key does not fit as a letter
-    supply_slots = (("TorchIcon", "5", "F"), ("SupportIcon", "8", ""), ("LadderIcon", "14", "R"), ("FirstAidKitIcon", "1", "Q"))
-    for column, (name, count, key) in enumerate(supply_slots):
-        slot(8 + column * 76, 40, 72, sheets[name][0], count, key)
+    # The coin is the label of the money, its sum is on the right like the depth under it in the HUD (game.md 9)
+    slot(280, 8, 80, sheets["CoinIcon"][0], "")
+    draw.text((280 + 80 - 5, 8 + 3), "260", font=font, fill=text, anchor="ra")
+    # The support is placed by the right mouse button, the mouse stands for its key in the colour of the keys
+    mouse_key = tinted(sheets["MouseIcon"][0], (160, 152, 140, 255))
+    supply_slots = (
+        ("TorchIcon", "5", "F", None),
+        ("SupportIcon", "8", "", mouse_key),
+        ("LadderIcon", "14", "R", None),
+        ("FirstAidKitIcon", "1", "Q", None),
+    )
+    for column, (name, count, key, end) in enumerate(supply_slots):
+        slot(8 + column * 76, 40, 72, sheets[name][0], count, key, end)
 
     # Shop: every tier in a row with its price, the carrier and supplies under them
     shop = (

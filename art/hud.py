@@ -14,10 +14,8 @@ import buildings
 import icons
 import key_image
 import miner
-import palette
 import sprites
 import ui
-from palette import BASE, DARKEST, LIGHT
 
 SIZE = sprites.SIZE
 VIEW = background.VIEW
@@ -25,26 +23,10 @@ SCALE = 2
 FONT = ImageFont.truetype(str(icons.FONT), 12.5)
 
 # Colours outside the GDD palette are picked for the HUD here (assets.md 2)
-OUTLINE = miner.OUTLINE
 TEXT = (220, 214, 204, 255)
 KEY = (160, 152, 140, 255)
 # Bars stay white as in the game, red is for warnings only
 BAR = TEXT
-# A contract that can be completed, the yellow of the lamp
-HIGHLIGHT = palette.ramp(palette.LAMP)[BASE]
-
-
-def recess(draw, box, border=None):
-    """Box sunk into a panel: shaded top and left edge, lit bottom and right edge, or a border all round."""
-    left, top, right, bottom = box
-    draw.rectangle(box, fill=ui.WOOD[DARKEST])
-    if border:
-        draw.rectangle(box, outline=border)
-        return
-    draw.line(((left, top), (right, top)), fill=OUTLINE)
-    draw.line(((left, top), (left, bottom)), fill=OUTLINE)
-    draw.line(((left + 1, bottom), (right, bottom)), fill=ui.WOOD[LIGHT])
-    draw.line(((right, top + 1), (right, bottom)), fill=ui.WOOD[LIGHT])
 
 
 def hud(view, sheets):
@@ -59,12 +41,16 @@ def hud(view, sheets):
         put(left, top, width, 26)
         draw.text((left + 5, top + 3), label, font=FONT, fill=TEXT)
         draw.text((left + width - 5, top + 3), value, font=FONT, fill=TEXT, anchor="ra")
-        recess(draw, (left + 4, top + 16, left + width - 5, top + 21))
+        image.alpha_composite(ui.recess("Normal", width - 8, 6), (left + 4, top + 16))
         draw.rectangle((left + 5, top + 17, left + 4 + round((width - 10) * share), top + 20), fill=BAR)
 
     def field(left, top, width, label, value):
+        """Panel with a label on the left, a word or an icon, and the value on the right."""
         put(left, top, width, SIZE + 4)
-        draw.text((left + 5, top + 3), label, font=FONT, fill=TEXT)
+        if isinstance(label, str):
+            draw.text((left + 5, top + 3), label, font=FONT, fill=TEXT)
+        else:
+            image.alpha_composite(label, (left + 2, top + 2))
         draw.text((left + width - 5, top + 3), value, font=FONT, fill=TEXT, anchor="ra")
 
     def slot(left, top, width, icon, label, key="", end=None):
@@ -77,17 +63,19 @@ def hud(view, sheets):
         if end:
             image.alpha_composite(end, (left + width - 4 - end.getbbox()[2], top + 2))
 
-    # Top: health on the left, the basket left of the middle and the carriers right of it, as in the game
+    # Top: health on the left, the basket right after it and the carriers after the basket
+    # A row of 4 carriers ends in the middle of the screen, before the money (game.md 9)
     bar(4, 4, 120, "Zdravie", "80", 0.8)
-    bar(198, 4, 120, "Kôš", "26/40", 26 / 40)
+    bar(128, 4, 120, "Kôš", "26/40", 26 / 40)
     on_trip, idle, _ = sheets["CarrierIcon"]
     up, down = sheets["ArrowIcon"]
     for column, (icon, label, direction) in enumerate(((idle, "voľný", None), (on_trip, "12 s", up), (on_trip, "5 s", down))):
-        slot(322 + column * 64, 4, 60, icon, label, end=direction)
+        slot(252 + column * 64, 4, 60, icon, label, end=direction)
 
     # Right: money and depth, under them the contracts, the first one can be completed
-    slot(556, 4, 80, sheets["CoinIcon"][0], "260")
-    field(556, 26, 80, "Hĺbka", "82")
+    # The coin is the label of the money, its sum ends on the same edge as the depth and the contracts (game.md 9)
+    field(556, 4, 80, sheets["CoinIcon"][0], "260")
+    field(556, 28, 80, "Hĺbka", "82")
     contracts = (
         (("Striebro", 5, 5), ("Železo", 10, 10), ("Žula", 20, 20)),
         (("Zlato", 4, 10), ("Striebro", 5, 5)),
@@ -95,20 +83,25 @@ def hud(view, sheets):
     )
     # Every contract has room for 3 items, so the panel keeps its size
     height = 37
-    put(536, 50, 100, 18 + len(contracts) * (height + 3) + 1)
-    draw.text((541, 53), "Zákazky", font=FONT, fill=TEXT)
+    put(536, 52, 100, 18 + len(contracts) * (height + 3) + 1)
+    draw.text((541, 55), "Zákazky", font=FONT, fill=TEXT)
     for index, items in enumerate(contracts):
-        top = 68 + index * (height + 3)
+        top = 70 + index * (height + 3)
         completable = all(have >= need for _, have, need in items)
-        recess(draw, (540, top, 631, top + height - 1), HIGHLIGHT if completable else None)
+        image.alpha_composite(ui.recess("Highlighted" if completable else "Normal", 92, height), (540, top))
         for line, (name, have, need) in enumerate(items):
             draw.text((544, top + 2 + line * 11), name, font=FONT, fill=TEXT)
             draw.text((628, top + 2 + line * 11), f"{have}/{need}", font=FONT, fill=TEXT, anchor="ra")
 
     # Bottom: supplies with their keys in the middle, the support is placed by the right mouse button
-    supplies = (("TorchIcon", "5", "F"), ("SupportIcon", "8", ""), ("LadderIcon", "14", "R"), ("FirstAidKitIcon", "1", "Q"))
-    for column, (name, count, key) in enumerate(supplies):
-        slot(170 + column * 76, VIEW[1] - 4 - SIZE - 4, 72, sheets[name][0], count, key)
+    supplies = (
+        ("TorchIcon", "5", "F", None),
+        ("SupportIcon", "8", "", icons.tinted(sheets["MouseIcon"][0], KEY)),
+        ("LadderIcon", "14", "R", None),
+        ("FirstAidKitIcon", "1", "Q", None),
+    )
+    for column, (name, count, key, end) in enumerate(supplies):
+        slot(170 + column * 76, VIEW[1] - 4 - SIZE - 4, 72, sheets[name][0], count, key, end)
     return image
 
 
