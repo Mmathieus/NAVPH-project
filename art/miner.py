@@ -240,8 +240,6 @@ class Pose(NamedTuple):
     # Px a leg is drawn higher, its foot leaves the floor
     front_lift: int = 0
     back_lift: int = 0
-    # The grip in a pixel centre keeps the handle of a swing a clean line
-    snaps_grip: bool = False
 
 
 # Pickaxe against the arm: carried on the shoulder or flung up in a fall
@@ -264,7 +262,7 @@ def walk_pose(index):
 def swing_pose(arm, handle):
     """Swing frame of a standing miner, the handle angle is measured like the arm."""
     # The pickaxe template has the head up, turned by 180 it points along a hanging arm
-    return Pose(0, 0, arm, handle - arm + 180, snaps_grip=True)
+    return Pose(0, 0, arm, handle - arm + 180)
 
 
 POSES = {
@@ -386,15 +384,12 @@ def body(pose, tier):
     cell.alpha_composite(template_image(HEAD + TORSO, FRONT), (UPPER_BODY[0], UPPER_BODY[1] + drop))
     shoulder = (HIP[0], HIP[1] + drop - SHOULDER_HEIGHT)
     arm = math.radians(pose.arm)
-    grip = (shoulder[0] + ARM_LENGTH * math.sin(arm), shoulder[1] + ARM_LENGTH * math.cos(arm))
-    arm_angle = pose.arm
-    if pose.snaps_grip:
-        grip = (math.floor(grip[0]) + 0.5, math.floor(grip[1]) + 0.5)
-        # The arm reaches the moved grip
-        arm_angle = math.degrees(math.atan2(grip[0] - shoulder[0], grip[1] - shoulder[1]))
+    # The grip in a pixel centre keeps the handle a clean line, the pickaxe moves by whole pixels (game.md 10)
+    grip = (math.floor(shoulder[0] + ARM_LENGTH * math.sin(arm)) + 0.5, math.floor(shoulder[1] + ARM_LENGTH * math.cos(arm)) + 0.5)
     pickaxe = PICKAXE_PARTS[tier]
     stamp(cell, pickaxe, (pickaxe.width / UPSCALE / 2, 13.5), grip, pose.arm + pose.pickaxe)
-    stamp(cell, ARM_PART, (2, 0.5), shoulder, arm_angle)
+    # The arm turns to reach the moved grip
+    stamp(cell, ARM_PART, (2, 0.5), shoulder, math.degrees(math.atan2(grip[0] - shoulder[0], grip[1] - shoulder[1])))
     return cell
 
 
