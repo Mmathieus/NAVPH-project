@@ -195,7 +195,7 @@ def preview(sheets, rocks):
         scene.alpha_composite(torch_frames[0], (x * SIZE, y * SIZE))
     # Miner cells are 48 px wide with the feet at the bottom centre, so a cell starts a block left of its column
     for legs, body, (x, floor) in (
-        (miner.climbing_legs(0), miner.climbing_body(0), (3, 3)),
+        (miner.climbing_legs(0), miner.climbing_body(0, 1), (3, 3)),
         (miner.legs(miner.POSES["Idle"][0]), miner.body(miner.POSES["Idle"][0], 1), (16, 6)),
     ):
         scene.alpha_composite(legs, ((x - 1) * SIZE, (floor - 2) * SIZE))

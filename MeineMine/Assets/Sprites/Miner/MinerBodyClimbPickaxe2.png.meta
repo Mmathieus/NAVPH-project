@@ -1,19 +1,19 @@
 fileFormatVersion: 2
-guid: 2bfeab96a98c6194caf683945f10f80d
+guid: 2fa37eba9fbd1a34e84b56a3890b95c2
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1773013645733108977
-    second: MinerBodyClimbSideways_0
+      213: 7968801825632525915
+    second: MinerBodyClimbPickaxe2_0
   - first:
-      213: 8202668813055739244
-    second: MinerBodyClimbSideways_1
+      213: 2831635976433385940
+    second: MinerBodyClimbPickaxe2_1
   - first:
-      213: 2191982237814126503
-    second: MinerBodyClimbSideways_2
+      213: -3498445356784044827
+    second: MinerBodyClimbPickaxe2_2
   - first:
-      213: 6949112155502364145
-    second: MinerBodyClimbSideways_3
+      213: -3780022960135536577
+    second: MinerBodyClimbPickaxe2_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -111,7 +111,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: MinerBodyClimbSideways_0
+      name: MinerBodyClimbPickaxe2_0
       rect:
         serializedVersion: 2
         x: 0
@@ -126,14 +126,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1fc97d754820b9810800000000000000
-      internalID: 1773013645733108977
+      spriteID: b5e9f463a0fd69e60800000000000000
+      internalID: 7968801825632525915
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: MinerBodyClimbSideways_1
+      name: MinerBodyClimbPickaxe2_1
       rect:
         serializedVersion: 2
         x: 48
@@ -148,14 +148,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c65cc5c63dbb5d170800000000000000
-      internalID: 8202668813055739244
+      spriteID: 4d1478cfaedfb4720800000000000000
+      internalID: 2831635976433385940
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: MinerBodyClimbSideways_2
+      name: MinerBodyClimbPickaxe2_2
       rect:
         serializedVersion: 2
         x: 96
@@ -170,14 +170,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7a770ee4b3c7b6e10800000000000000
-      internalID: 2191982237814126503
+      spriteID: 5e4b5cacb76037fc0800000000000000
+      internalID: -3498445356784044827
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: MinerBodyClimbSideways_3
+      name: MinerBodyClimbPickaxe2_3
       rect:
         serializedVersion: 2
         x: 144
@@ -192,8 +192,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1f5411dffa4307060800000000000000
-      internalID: 6949112155502364145
+      spriteID: f300d4a2529aa8bc0800000000000000
+      internalID: -3780022960135536577
       vertices: []
       indices: 
       edges: []
@@ -202,7 +202,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 4a5432d6121a1504ca1652f78c19a7ef
+    spriteID: 52e5d952f358f6b418bc29ea91e81de9
     internalID: 0
     vertices: []
     indices: 
@@ -214,10 +214,10 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":48.0,"y":48.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":true,"isAlternate":false}'
     nameFileIdTable:
-      MinerBodyClimbSideways_0: 1773013645733108977
-      MinerBodyClimbSideways_1: 8202668813055739244
-      MinerBodyClimbSideways_2: 2191982237814126503
-      MinerBodyClimbSideways_3: 6949112155502364145
+      MinerBodyClimbPickaxe2_0: 7968801825632525915
+      MinerBodyClimbPickaxe2_1: 2831635976433385940
+      MinerBodyClimbPickaxe2_2: -3498445356784044827
+      MinerBodyClimbPickaxe2_3: -3780022960135536577
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
