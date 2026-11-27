@@ -9,11 +9,15 @@ AnimatorOverrideController:
   m_Name: MinerBodyPickaxe4
   m_Controller: {fileID: 9100000, guid: a9bc7f2f2db86cb459afb72a772fd85c, type: 2}
   m_Clips:
-  - m_OriginalClip: {fileID: 7400000, guid: a4fc2f07bc3decb46a0bd2e8c1196dc6, type: 2}
-    m_OverrideClip: {fileID: 7400000, guid: 178c6afc6632f534192200684498f979, type: 2}
   - m_OriginalClip: {fileID: 7400000, guid: f03ed84f4e8c0554eb570eec2c7f529a, type: 2}
     m_OverrideClip: {fileID: 7400000, guid: c2b3932a7de959f4bb99938aee11a11e, type: 2}
   - m_OriginalClip: {fileID: 7400000, guid: 4b266f55299bc654ea3101f5359503b2, type: 2}
     m_OverrideClip: {fileID: 7400000, guid: 6d14e32ad65a1e8418c644439546e06b, type: 2}
   - m_OriginalClip: {fileID: 7400000, guid: fafb5fa68bfaceb429e606df4d7df036, type: 2}
     m_OverrideClip: {fileID: 7400000, guid: 029a86a2e41d8c7449200d43af4e948c, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 710fc0996d4e8424dae29f8f3c7177a2, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 3d58ac23d1bb86e46bc33736491c37f4, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: b5eec71e68c58984fb4ed79003e7f313, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 0de8beb7d64ee8a45a65d4562fceba55, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: b333b4fd45327fa42b5eb22bc5271ea2, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 4cd450d88e762d3458b7edd0e2e07595, type: 2}

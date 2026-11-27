@@ -6,6 +6,9 @@ namespace MeineMine
     /// <summary>Plays the animations of the legs and the body, times the swing to the digging and turns the miner to its side</summary>
     public class MinerAnimation : MonoBehaviour
     {
+        // Part of the swing before the pickaxe hits, set by the clips: their hit frame starts at sample 13 of 21
+        private const float HitFraction = 13f / 21f;
+
         // Parameters of the Animator Controllers, an id is faster than the name every frame
         private static readonly int IsWalkingId = Animator.StringToHash("IsWalking");
         private static readonly int IsFallingId = Animator.StringToHash("IsFalling");
@@ -13,6 +16,7 @@ namespace MeineMine
         private static readonly int ClimbSpeedId = Animator.StringToHash("ClimbSpeed");
         private static readonly int IsDiggingId = Animator.StringToHash("IsDigging");
         private static readonly int SwingProgressId = Animator.StringToHash("SwingProgress");
+        private static readonly int SwingHeightId = Animator.StringToHash("SwingHeight");
 
         [SerializeField] private World _world;
         [SerializeField] private MinerMovement _movement;
@@ -30,8 +34,6 @@ namespace MeineMine
         [SerializeField] private float _swingDuration = 0.4f;
         [Tooltip("Seconds of the fastest swing, a block dug sooner is gone a moment before the hit")]
         [SerializeField] private float _minSwingDuration = 0.15f;
-        [Tooltip("Part of the swing before the pickaxe hits, from 0 to 1, where the last frame of the Dig clips starts")]
-        [SerializeField] private float _hitFraction = 0.667f;
 
         private Vector3 _lastPosition;
         private bool _wasFalling;
@@ -41,9 +43,10 @@ namespace MeineMine
         // Seconds since the swing started and seconds planned for it
         private float _swingTime;
         private float _plannedSwingDuration;
-        // The block the swing started at and its side -> a swing never turns halfway
+        // The block the swing started at, its side and its height -> a swing never turns halfway
         private Vector2Int _swingTarget;
         private int _swingDirection;
+        private float _swingHeight;
         // A block was dug during this swing -> the swing plays out
         private bool _hasDugInSwing;
         // A block dug within a single frame is never seen digging, its swing starts from the event
@@ -91,6 +94,8 @@ namespace MeineMine
             _body.SetBool(IsDiggingId, _isSwinging);
             // Dig shows the frame of this point in the swing, its Motion Time is SwingProgress
             _body.SetFloat(SwingProgressId, _isSwinging ? _swingTime / _plannedSwingDuration : 0f);
+            // The blend tree in Dig picks the swing of this height
+            _body.SetFloat(SwingHeightId, _swingHeight);
             Face(FacingDirection(hasFallStarted));
         }
 
@@ -133,6 +138,7 @@ namespace MeineMine
                 _plannedSwingDuration = SwingDurationFor(_digging.IsDigging ? _digging.RemainingDigTime : 0f);
                 _swingTarget = _digging.Target;
                 _swingDirection = Math.Sign(_swingTarget.x - _movement.Cell.x);
+                _swingHeight = SwingHeightFor(_swingTarget);
             }
             _wasBlockDug = false;
         }
@@ -149,15 +155,27 @@ namespace MeineMine
             {
                 return !_digging.IsDigHeld || isNewBlock;
             }
-            return isNewBlock && _swingTime >= _hitFraction * _plannedSwingDuration + (1f - _hitFraction) * _minSwingDuration;
+            return isNewBlock && _swingTime >= HitFraction * _plannedSwingDuration + (1f - HitFraction) * _minSwingDuration;
         }
 
         // Every swing is planned on the rest of the dig -> the last hit lands when the block is dug.
         // The first hit comes after the hit fraction of the swing, every next one a whole swing later.
         private float SwingDurationFor(float remainingDigTime)
         {
-            int hits = Mathf.Max(1, Mathf.RoundToInt(remainingDigTime / _swingDuration + 1f - _hitFraction));
-            return Mathf.Max(_minSwingDuration, remainingDigTime / (hits - 1 + _hitFraction));
+            int hits = Mathf.Max(1, Mathf.RoundToInt(remainingDigTime / _swingDuration + 1f - HitFraction));
+            return Mathf.Max(_minSwingDuration, remainingDigTime / (hits - 1 + HitFraction));
+        }
+
+        // -1 down, 0 to the side, 1 up, picked by the row of the block (game.md 10).
+        // Over the head the swing goes up, in the row of the head or the feet to the side, under the feet down.
+        private float SwingHeightFor(Vector2Int target)
+        {
+            int rowsAboveFeet = target.y - _movement.Cell.y;
+            if (rowsAboveFeet > 1)
+            {
+                return 1f;
+            }
+            return rowsAboveFeet < 0 ? -1f : 0f;
         }
 
         // -1 left, 1 right, 0 keeps the side, toward the block while swinging, else where the player walks (game.md 10)

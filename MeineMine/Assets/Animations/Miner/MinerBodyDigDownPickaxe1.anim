@@ -6,7 +6,7 @@ AnimationClip:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: MinerBodyDigPickaxe3
+  m_Name: MinerBodyDigDownPickaxe1
   serializedVersion: 8
   m_Legacy: 0
   m_Compressed: 0
@@ -21,17 +21,19 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: -7734548630696799830, guid: 419d559c1cdcbb14fa48a8d9611b5ed3, type: 3}
-    - time: 0.125
-      value: {fileID: -5390467131391155708, guid: 419d559c1cdcbb14fa48a8d9611b5ed3, type: 3}
-    - time: 0.25
-      value: {fileID: 3036390348419226202, guid: 419d559c1cdcbb14fa48a8d9611b5ed3, type: 3}
+      value: {fileID: 7992635507256599729, guid: 9542b158148366e40b619a142bdb33c6, type: 3}
+    - time: 0.18
+      value: {fileID: -5138165309077075342, guid: 9542b158148366e40b619a142bdb33c6, type: 3}
+    - time: 0.26
+      value: {fileID: 2168552070503056663, guid: 9542b158148366e40b619a142bdb33c6, type: 3}
+    - time: 0.4
+      value: {fileID: 2168552070503056663, guid: 9542b158148366e40b619a142bdb33c6, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
     script: {fileID: 0}
     flags: 2
-  m_SampleRate: 8
+  m_SampleRate: 50
   m_WrapMode: 0
   m_Bounds:
     m_Center: {x: 0, y: 0, z: 0}
@@ -49,15 +51,16 @@ AnimationClip:
       isSerializeReferenceCurve: 0
       metaData: 0
     pptrCurveMapping:
-    - {fileID: -7734548630696799830, guid: 419d559c1cdcbb14fa48a8d9611b5ed3, type: 3}
-    - {fileID: -5390467131391155708, guid: 419d559c1cdcbb14fa48a8d9611b5ed3, type: 3}
-    - {fileID: 3036390348419226202, guid: 419d559c1cdcbb14fa48a8d9611b5ed3, type: 3}
+    - {fileID: 7992635507256599729, guid: 9542b158148366e40b619a142bdb33c6, type: 3}
+    - {fileID: -5138165309077075342, guid: 9542b158148366e40b619a142bdb33c6, type: 3}
+    - {fileID: 2168552070503056663, guid: 9542b158148366e40b619a142bdb33c6, type: 3}
+    - {fileID: 2168552070503056663, guid: 9542b158148366e40b619a142bdb33c6, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.375
+    m_StopTime: 0.42
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
