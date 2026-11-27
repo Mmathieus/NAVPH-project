@@ -266,7 +266,9 @@ POSES = {
     "DigDown": [swing_pose(70, 95), swing_pose(50, 75), swing_pose(30, 50)],
     "Fall": [Pose(12, -8, 160, FLUNG)],
 }
-# Ladder steps seen from behind, 1 lifts the right leg and the left arm, -1 the other pair, 0 is between
+# Ladder steps seen from behind, 0 is between.
+# Up the ladder 1 lifts the right leg and the left arm, -1 the other pair.
+# Sideways 1 reaches out with the right arm and leg, -1 with the left ones.
 CLIMB_STEPS = (1, 0, -1, 0)
 
 
@@ -403,6 +405,27 @@ def climbing_body(step):
     return cell
 
 
+def sideways_legs(step):
+    """Legs from behind on a ladder sideways, the leg of the reaching side 1 px out."""
+    cell = Image.new("RGBA", (CELL, CELL))
+    back_legs = template_image(BACK_LEGS, FRONT)
+    # Nothing rises, else the miner seems to climb up and down (game.md 10)
+    for left, side in ((4, -1), (8, 1)):
+        out = side if step == side else 0
+        cell.alpha_composite(back_legs.crop((left, 0, left + 4, back_legs.height)), (UPPER_BODY[0] + left + out, HIP[1]))
+    return cell
+
+
+def sideways_body(step):
+    """Body from behind on a ladder sideways, the arm of the reaching side turns 20 degrees out of straight up."""
+    cell = Image.new("RGBA", (CELL, CELL))
+    # The body does not bob like the legs do not rise
+    cell.alpha_composite(template_image(BACK_HEAD + BACK_TORSO, FRONT), UPPER_BODY)
+    for x, side in ((18, -1), (29, 1)):
+        stamp(cell, ARM_PART, (2, 0.5), (x, 33), 180 - 20 * side if step == side else 180)
+    return cell
+
+
 def build():
     """Renders every sheet, returns {file name: frames}."""
     sheets = {
@@ -411,6 +434,8 @@ def build():
         "MinerLegsClimb": [climbing_legs(step) for step in CLIMB_STEPS],
         "MinerLegsFall": [legs(pose) for pose in POSES["Fall"]],
         "MinerBodyClimb": [climbing_body(step) for step in CLIMB_STEPS],
+        "MinerLegsClimbSideways": [sideways_legs(step) for step in CLIMB_STEPS],
+        "MinerBodyClimbSideways": [sideways_body(step) for step in CLIMB_STEPS],
     }
     for tier in PICKAXES:
         for animation, poses in POSES.items():
@@ -451,6 +476,7 @@ def preview(sheets, rocks):
         ("walk", [frame(*pair) for pair in zip(walking, sheets["MinerBodyWalkPickaxe1"])]),
         *[(f"dig {dig[3:].lower()}", [frame(standing, body_frame) for body_frame in sheets[f"MinerBody{dig}Pickaxe1"]]) for dig in digs],
         ("climb", [frame(*pair) for pair in zip(sheets["MinerLegsClimb"], sheets["MinerBodyClimb"])]),
+        ("climb sideways", [frame(*pair) for pair in zip(sheets["MinerLegsClimbSideways"], sheets["MinerBodyClimbSideways"])]),
         ("fall", [frame(sheets["MinerLegsFall"][0], sheets["MinerBodyFallPickaxe1"][0])]),
         ("walk + dig", [frame(legs_frame, sheets["MinerBodyDigSidePickaxe1"][index % 3]) for index, legs_frame in enumerate(walking)]),
     ]
@@ -482,6 +508,7 @@ def preview(sheets, rocks):
             for dig in digs
         },
         "climb": ([frame(*pair) for pair in zip(sheets["MinerLegsClimb"], sheets["MinerBodyClimb"])], 170),
+        "climb_sideways": ([frame(*pair) for pair in zip(sheets["MinerLegsClimbSideways"], sheets["MinerBodyClimbSideways"])], 100),
         "walk_dig": ([frame(walking[tick // 3], sheets["MinerBodyDigSidePickaxe1"][tick // 4 % 3]) for tick in range(24)], 30),
     }
     for name, (frames, duration) in animations.items():

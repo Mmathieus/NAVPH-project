@@ -13,6 +13,7 @@ namespace MeineMine
         private static readonly int IsWalkingId = Animator.StringToHash("IsWalking");
         private static readonly int IsFallingId = Animator.StringToHash("IsFalling");
         private static readonly int IsClimbingId = Animator.StringToHash("IsClimbing");
+        private static readonly int IsClimbingSidewaysId = Animator.StringToHash("IsClimbingSideways");
         private static readonly int ClimbSpeedId = Animator.StringToHash("ClimbSpeed");
         private static readonly int IsDiggingId = Animator.StringToHash("IsDigging");
         private static readonly int SwingProgressId = Animator.StringToHash("SwingProgress");
@@ -39,6 +40,8 @@ namespace MeineMine
         private bool _wasFalling;
         // The fall goes down at least 2 blocks, a drop of 1 block is a step down the stairs
         private bool _isLongFall;
+        // The last move on a ladder went sideways, a miner hanging still keeps it
+        private bool _isClimbingSideways;
         private bool _isSwinging;
         // Seconds since the swing started and seconds planned for it
         private float _swingTime;
@@ -73,21 +76,33 @@ namespace MeineMine
             // A step down shows the walk like a step up (game.md 10)
             bool isFalling = _movement.IsFalling && _isLongFall;
             // Against a wall the player holds a direction but the miner stays -> the legs stand
-            bool isMoving = transform.position != _lastPosition;
+            Vector3 movement = transform.position - _lastPosition;
+            bool isMoving = movement != Vector3.zero;
             _lastPosition = transform.position;
             // On a ladder the miner climbs, also sideways
             bool isWalking = !isFalling && !_movement.IsClimbing && isMoving;
             // A miner hanging still holds the frame where it stopped
             float climbSpeed = isMoving ? 1f : 0f;
+            if (!_movement.IsClimbing)
+            {
+                _isClimbingSideways = false;
+            }
+            else if (isMoving)
+            {
+                // Sideways the height stays the same, up and down the ladder the body may also slide into the middle of the column
+                _isClimbingSideways = movement.y == 0f;
+            }
             _legs.SetBool(IsWalkingId, isWalking);
             _legs.SetBool(IsFallingId, isFalling);
             _legs.SetBool(IsClimbingId, _movement.IsClimbing);
+            _legs.SetBool(IsClimbingSidewaysId, _isClimbingSideways);
             _legs.SetFloat(ClimbSpeedId, climbSpeed);
             _body.SetBool(IsWalkingId, isWalking);
             _body.SetBool(IsFallingId, isFalling);
             // From a ladder the body digs turned to the block, the legs keep climbing.
             // It stays turned while the dig button is held -> between two blocks it does not flip to the back and again.
             _body.SetBool(IsClimbingId, _movement.IsClimbing && !_digging.IsDigHeld);
+            _body.SetBool(IsClimbingSidewaysId, _isClimbingSideways && !_digging.IsDigHeld);
             _body.SetFloat(ClimbSpeedId, climbSpeed);
             UpdateSwing();
             // The body stays in Dig until the swing ends, also after the digging stops
