@@ -8,6 +8,9 @@ namespace MeineMine
         [Tooltip("Blocks, from GDD chapter 6, the position is the bottom middle of the building")]
         [SerializeField] private int _width;
 
+        /// <summary>Cell of the feet of the miner in front of the middle of the building, on the surface</summary>
+        public Vector2Int FrontCell => Vector2Int.FloorToInt(transform.position);
+
         /// <summary>Whether the cell lies in a column of the building</summary>
         public bool IsInFront(Vector2Int cell)
         {

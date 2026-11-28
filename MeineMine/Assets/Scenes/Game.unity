@@ -11563,6 +11563,59 @@ MonoBehaviour:
   _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
   _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
   _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
+--- !u!1 &1252080424
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1252080426}
+  - component: {fileID: 1252080425}
+  m_Layer: 0
+  m_Name: Carriers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1252080425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1252080424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4c18895a3f55db42b001ec55b97edb7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.Carriers
+  _world: {fileID: 1472607029}
+  _movement: {fileID: 1767921623}
+  _basket: {fileID: 1767921625}
+  _warehouse: {fileID: 792372628}
+  _warehouseBuilding: {fileID: 792372629}
+  _startCount: 2
+  _tripTimePerBlock: 0.8
+  _climbTimePerBlock: 1.6
+  _stopTime: 5
+--- !u!4 &1252080426
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1252080424}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1274722326
 GameObject:
   m_ObjectHideFlags: 0
@@ -23387,3 +23440,4 @@ SceneRoots:
   - {fileID: 1104621195}
   - {fileID: 1528158310}
   - {fileID: 441761881}
+  - {fileID: 1252080426}

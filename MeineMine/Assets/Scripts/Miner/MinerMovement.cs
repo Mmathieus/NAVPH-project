@@ -67,6 +67,7 @@ namespace MeineMine
         /// <summary>-1 left, 0 none, 1 right, the direction the player holds even when a wall stops the miner</summary>
         public int WalkDirection => _walkDirection;
         public bool IsFalling => _motion == Motion.Falling;
+        public bool IsSteppingUp => _motion == Motion.SteppingUp;
         /// <summary>A ladder holds the miner: between rows, or on a rung at the feet with no block under them</summary>
         public bool IsClimbing => _motion == Motion.Climbing || (_motion == Motion.Walking && _world.HasLadder(Cell) && !HasFloor());
         /// <summary>Blocks the miner moved in the last Update, being placed at the start of the game is no move</summary>

@@ -34,16 +34,22 @@ namespace MeineMine
                 _basket.Reject();
                 return;
             }
+            Unload(_basket.TakeAll());
+        }
+
+        /// <summary>Unloads the pieces of a basket by block type, of the miner or of a carrier</summary>
+        public void Unload(Dictionary<BlockType, int> pieces)
+        {
             // Spoil goes to the spoil heap, every other block to the warehouse
-            foreach (KeyValuePair<BlockType, int> pieces in _basket.TakeAll())
+            foreach (KeyValuePair<BlockType, int> piece in pieces)
             {
-                if (pieces.Key.IsSpoil)
+                if (piece.Key.IsSpoil)
                 {
-                    _spoilCount += pieces.Value;
+                    _spoilCount += piece.Value;
                 }
                 else
                 {
-                    _resources[pieces.Key] = _resources.GetValueOrDefault(pieces.Key) + pieces.Value;
+                    _resources[piece.Key] = _resources.GetValueOrDefault(piece.Key) + piece.Value;
                 }
             }
             BasketUnloaded?.Invoke();

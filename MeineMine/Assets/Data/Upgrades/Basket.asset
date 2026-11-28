@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.UpgradeType
   _tiers:
   - _price: 0
-    _value: 100
+    _value: 20
   - _price: 50
     _value: 30
   - _price: 120
