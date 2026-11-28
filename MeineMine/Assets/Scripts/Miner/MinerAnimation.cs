@@ -59,6 +59,8 @@ namespace MeineMine
         private bool _hasDugInSwing;
         // A block dug within a single frame is never seen digging, its swing starts from the event
         private bool _wasBlockDug;
+        // A swing started since the dig button was pressed -> a click that digs nothing does not turn the body from the ladder
+        private bool _isTurnedToDig;
 
         private void OnEnable()
         {
@@ -104,14 +106,14 @@ namespace MeineMine
             _legs.SetBool(IsClimbingId, _movement.IsClimbing);
             _legs.SetBool(IsClimbingSidewaysId, _isClimbingSideways);
             _legs.SetFloat(ClimbSpeedId, climbSpeed);
+            UpdateSwing();
             _body.SetBool(IsWalkingId, isWalking);
             _body.SetBool(IsFallingId, isFalling);
             // From a ladder the body digs turned to the block, the legs keep climbing.
             // It stays turned while the dig button is held -> between two blocks it does not flip to the back and again.
-            _body.SetBool(IsClimbingId, _movement.IsClimbing && !_digging.IsDigHeld);
-            _body.SetBool(IsClimbingSidewaysId, _isClimbingSideways && !_digging.IsDigHeld);
+            _body.SetBool(IsClimbingId, _movement.IsClimbing && !_isTurnedToDig);
+            _body.SetBool(IsClimbingSidewaysId, _isClimbingSideways && !_isTurnedToDig);
             _body.SetFloat(ClimbSpeedId, climbSpeed);
-            UpdateSwing();
             // The body stays in Dig until the swing ends, also after the digging stops
             _body.SetBool(IsDiggingId, _isSwinging);
             // Dig shows the frame of this point in the swing, its Motion Time is SwingProgress
@@ -163,6 +165,8 @@ namespace MeineMine
                 _swingHeight = SwingHeightFor(_swingTarget);
             }
             _wasBlockDug = false;
+            // Only a release turns the body back to the ladder
+            _isTurnedToDig = _digging.IsDigHeld && (_isTurnedToDig || _isSwinging);
         }
 
         // A released button stops the swing at once, another block starts its own swing.
