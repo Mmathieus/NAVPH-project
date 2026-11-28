@@ -58,6 +58,7 @@ namespace MeineMine
         private float _fallSpeed;
         // Row of the feet where the fall started, the height of the fall counts from it
         private int _fallStartRow;
+        private Vector2 _lastMove;
 
         /// <summary>Cell of the feet, in the column under the middle of the body</summary>
         public Vector2Int Cell => new Vector2Int(Mathf.FloorToInt(transform.position.x), _row);
@@ -68,6 +69,8 @@ namespace MeineMine
         public bool IsFalling => _motion == Motion.Falling;
         /// <summary>A ladder holds the miner: between rows, or on a rung at the feet with no block under them</summary>
         public bool IsClimbing => _motion == Motion.Climbing || (_motion == Motion.Walking && _world.HasLadder(Cell) && !HasFloor());
+        /// <summary>Blocks the miner moved in the last Update, being placed at the start of the game is no move</summary>
+        public Vector2 LastMove => _lastMove;
 
         private void OnEnable()
         {
@@ -76,6 +79,8 @@ namespace MeineMine
 
         private void Update()
         {
+            // Only what Update does is a move -> the animation shows no step when the miner is placed
+            Vector2 start = transform.position;
             switch (_motion)
             {
                 case Motion.Walking:
@@ -108,6 +113,7 @@ namespace MeineMine
                     Fall();
                     break;
             }
+            _lastMove = (Vector2)transform.position - start;
         }
 
         private void OnDisable()

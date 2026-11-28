@@ -38,7 +38,6 @@ namespace MeineMine
         [Tooltip("Seconds of the fastest swing, a block dug sooner is gone a moment before the hit")]
         [SerializeField] private float _minSwingDuration = 0.15f;
 
-        private Vector3 _lastPosition;
         private bool _wasFalling;
         // The fall goes down at least 2 blocks, a drop of 1 block is a step down the stairs
         private bool _isLongFall;
@@ -82,9 +81,8 @@ namespace MeineMine
             // A step down shows the walk like a step up (game.md 10)
             bool isFalling = _movement.IsFalling && _isLongFall;
             // Against a wall the player holds a direction but the miner stays -> the legs stand
-            Vector3 movement = transform.position - _lastPosition;
-            bool isMoving = movement != Vector3.zero;
-            _lastPosition = transform.position;
+            Vector2 movement = _movement.LastMove;
+            bool isMoving = movement != Vector2.zero;
             // On a ladder the miner climbs, also sideways.
             // A tap moves the miner only for a moment -> the walk plays on until it shows a step.
             bool isWalking = !isFalling && !_movement.IsClimbing && (isMoving || _isWalking && _walkTime < _minWalkDuration);
