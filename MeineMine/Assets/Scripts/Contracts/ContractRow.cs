@@ -13,7 +13,7 @@ namespace MeineMine
         [SerializeField] private ContractSlot _slot;
         [Tooltip("Reward, for example 235")]
         [SerializeField] private TMP_Text _reward;
-        [Tooltip("Odovzdať, gray while the warehouse lacks pieces")]
+        [Tooltip("Odovzdať, disabled while the warehouse lacks pieces")]
         [SerializeField] private Button _completeButton;
 
         // The contract shown in the row, the button completes it
@@ -44,7 +44,7 @@ namespace MeineMine
             gameObject.SetActive(false);
         }
 
-        // A gray button cannot be clicked -> the warehouse holds every piece of the contract
+        // A disabled button cannot be clicked -> the warehouse holds every piece of the contract
         private void OnCompleteClicked()
         {
             _board.Complete(_contract);

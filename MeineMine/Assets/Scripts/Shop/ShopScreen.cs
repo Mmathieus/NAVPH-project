@@ -57,7 +57,7 @@ namespace MeineMine
             Draw();
         }
 
-        // The money decides every gray price -> all rows redraw together
+        // The money decides every disabled button -> all rows redraw together
         private void Draw()
         {
             _money.text = _wallet.Money.ToString();

@@ -12,7 +12,7 @@ namespace MeineMine
         [SerializeField] private SupplyType _supply;
         [Tooltip("Pieces in the inventory out of the limit, for example 14/20")]
         [SerializeField] private TMP_Text _count;
-        [Tooltip("Buys one piece, gray while the money is short or the supply is at its limit")]
+        [Tooltip("Buys one piece, disabled while the money is short or the supply is at its limit")]
         [SerializeField] private Button _buyButton;
         [Tooltip("Price of one piece, on the buy button")]
         [SerializeField] private TMP_Text _price;
@@ -34,7 +34,7 @@ namespace MeineMine
             _buyButton.interactable = _shop.CanBuySupply(_supply);
         }
 
-        // A gray button cannot be clicked -> the supply is under its limit and the money covers a piece
+        // A disabled button cannot be clicked -> the supply is under its limit and the money covers a piece
         private void OnBuyClicked()
         {
             _shop.BuySupply(_supply);

@@ -11,7 +11,7 @@ namespace MeineMine
         [SerializeField] private Health _health;
         [Tooltip("Points of health out of full, for example 80/100")]
         [SerializeField] private TMP_Text _points;
-        [Tooltip("Pays for the treatment, gray at full health or without money")]
+        [Tooltip("Pays for the treatment, disabled at full health or without money")]
         [SerializeField] private Button _treatButton;
         [Tooltip("Price of the points the treatment heals now, on the treat button")]
         [SerializeField] private TMP_Text _price;
@@ -33,7 +33,7 @@ namespace MeineMine
             _treatButton.interactable = _shop.CanTreat;
         }
 
-        // A gray button cannot be clicked -> health is not full and the money covers at least one point
+        // A disabled button cannot be clicked -> health is not full and the money covers at least one point
         private void OnTreatClicked()
         {
             _shop.Treat();

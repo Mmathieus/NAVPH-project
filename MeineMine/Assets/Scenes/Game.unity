@@ -796,6 +796,7 @@ GameObject:
   - component: {fileID: 115616491}
   - component: {fileID: 115616490}
   - component: {fileID: 115616489}
+  - component: {fileID: 115616492}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -821,7 +822,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -6}
-  m_SizeDelta: {x: 30, y: 20}
+  m_SizeDelta: {x: 30, y: 19}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &115616489
 MonoBehaviour:
@@ -836,13 +837,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
     m_HighlightedColor: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
@@ -852,10 +853,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: -9000188618666376746, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
+    m_PressedSprite: {fileID: 8467241744927558709, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 1566552715412073297, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -887,7 +888,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -905,6 +906,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 115616487}
   m_CullTransparentMesh: 1
+--- !u!114 &115616492
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115616487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9029781b552294eb32a7ce654a8e52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ButtonLabel
+  _label: {fileID: 1000810246}
+  _normalColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
+  _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
 --- !u!1 &150319090
 GameObject:
   m_ObjectHideFlags: 0
@@ -1054,6 +1072,7 @@ GameObject:
   - component: {fileID: 173472288}
   - component: {fileID: 173472287}
   - component: {fileID: 173472286}
+  - component: {fileID: 173472289}
   m_Layer: 5
   m_Name: CompleteButton
   m_TagString: Untagged
@@ -1079,7 +1098,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -6, y: -13}
-  m_SizeDelta: {x: 70, y: 20}
+  m_SizeDelta: {x: 70, y: 19}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &173472286
 MonoBehaviour:
@@ -1094,13 +1113,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
     m_HighlightedColor: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
@@ -1110,10 +1129,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: -9000188618666376746, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
+    m_PressedSprite: {fileID: 8467241744927558709, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 1566552715412073297, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -1145,7 +1164,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1163,6 +1182,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 173472284}
   m_CullTransparentMesh: 1
+--- !u!114 &173472289
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 173472284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9029781b552294eb32a7ce654a8e52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ButtonLabel
+  _label: {fileID: 1789366050}
+  _normalColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
+  _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
 --- !u!1 &173544863
 GameObject:
   m_ObjectHideFlags: 0
@@ -1467,7 +1503,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -2639,6 +2675,7 @@ GameObject:
   - component: {fileID: 360066889}
   - component: {fileID: 360066888}
   - component: {fileID: 360066887}
+  - component: {fileID: 360066890}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -2664,7 +2701,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -6}
-  m_SizeDelta: {x: 30, y: 20}
+  m_SizeDelta: {x: 30, y: 19}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &360066887
 MonoBehaviour:
@@ -2679,13 +2716,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
     m_HighlightedColor: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
@@ -2695,10 +2732,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: -9000188618666376746, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
+    m_PressedSprite: {fileID: 8467241744927558709, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 1566552715412073297, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -2730,7 +2767,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2748,6 +2785,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 360066885}
   m_CullTransparentMesh: 1
+--- !u!114 &360066890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 360066885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9029781b552294eb32a7ce654a8e52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ButtonLabel
+  _label: {fileID: 1103972233}
+  _normalColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
+  _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
 --- !u!1 &360541055
 GameObject:
   m_ObjectHideFlags: 0
@@ -3083,7 +3137,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -4612,6 +4666,7 @@ GameObject:
   - component: {fileID: 585897370}
   - component: {fileID: 585897369}
   - component: {fileID: 585897368}
+  - component: {fileID: 585897371}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -4637,7 +4692,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -6}
-  m_SizeDelta: {x: 30, y: 20}
+  m_SizeDelta: {x: 30, y: 19}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &585897368
 MonoBehaviour:
@@ -4652,13 +4707,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
     m_HighlightedColor: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
@@ -4668,10 +4723,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: -9000188618666376746, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
+    m_PressedSprite: {fileID: 8467241744927558709, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 1566552715412073297, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -4703,7 +4758,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4721,6 +4776,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 585897366}
   m_CullTransparentMesh: 1
+--- !u!114 &585897371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 585897366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9029781b552294eb32a7ce654a8e52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ButtonLabel
+  _label: {fileID: 1474074525}
+  _normalColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
+  _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
 --- !u!1 &596742861
 GameObject:
   m_ObjectHideFlags: 0
@@ -4950,7 +5022,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -7643,7 +7715,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -8172,7 +8244,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -8885,7 +8957,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -9222,6 +9294,7 @@ GameObject:
   - component: {fileID: 1113140027}
   - component: {fileID: 1113140026}
   - component: {fileID: 1113140025}
+  - component: {fileID: 1113140028}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -9247,7 +9320,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -6}
-  m_SizeDelta: {x: 30, y: 20}
+  m_SizeDelta: {x: 30, y: 19}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &1113140025
 MonoBehaviour:
@@ -9262,13 +9335,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
     m_HighlightedColor: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
@@ -9278,10 +9351,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: -9000188618666376746, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
+    m_PressedSprite: {fileID: 8467241744927558709, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 1566552715412073297, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -9313,7 +9386,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -9331,6 +9404,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1113140023}
   m_CullTransparentMesh: 1
+--- !u!114 &1113140028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1113140023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9029781b552294eb32a7ce654a8e52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ButtonLabel
+  _label: {fileID: 1698472013}
+  _normalColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
+  _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
 --- !u!1 &1119278301
 GameObject:
   m_ObjectHideFlags: 0
@@ -10090,6 +10180,7 @@ GameObject:
   - component: {fileID: 1191137142}
   - component: {fileID: 1191137141}
   - component: {fileID: 1191137140}
+  - component: {fileID: 1191137143}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -10115,7 +10206,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -6}
-  m_SizeDelta: {x: 30, y: 20}
+  m_SizeDelta: {x: 30, y: 19}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &1191137140
 MonoBehaviour:
@@ -10130,13 +10221,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
     m_HighlightedColor: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
@@ -10146,10 +10237,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: -9000188618666376746, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
+    m_PressedSprite: {fileID: 8467241744927558709, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 1566552715412073297, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -10181,7 +10272,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -10199,6 +10290,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1191137138}
   m_CullTransparentMesh: 1
+--- !u!114 &1191137143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1191137138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9029781b552294eb32a7ce654a8e52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ButtonLabel
+  _label: {fileID: 385260896}
+  _normalColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
+  _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
 --- !u!1 &1206084965
 GameObject:
   m_ObjectHideFlags: 0
@@ -10485,6 +10593,7 @@ GameObject:
   - component: {fileID: 1250831696}
   - component: {fileID: 1250831695}
   - component: {fileID: 1250831694}
+  - component: {fileID: 1250831697}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -10510,7 +10619,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -6}
-  m_SizeDelta: {x: 30, y: 20}
+  m_SizeDelta: {x: 30, y: 19}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &1250831694
 MonoBehaviour:
@@ -10525,13 +10634,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
     m_HighlightedColor: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
@@ -10541,10 +10650,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: -9000188618666376746, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
+    m_PressedSprite: {fileID: 8467241744927558709, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 1566552715412073297, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -10576,7 +10685,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -10594,6 +10703,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1250831692}
   m_CullTransparentMesh: 1
+--- !u!114 &1250831697
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1250831692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9029781b552294eb32a7ce654a8e52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ButtonLabel
+  _label: {fileID: 945034224}
+  _normalColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
+  _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
 --- !u!1 &1274722326
 GameObject:
   m_ObjectHideFlags: 0
@@ -12523,7 +12649,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -13533,7 +13659,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -13670,7 +13796,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -14437,7 +14563,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -15367,6 +15493,7 @@ GameObject:
   - component: {fileID: 1762047215}
   - component: {fileID: 1762047214}
   - component: {fileID: 1762047213}
+  - component: {fileID: 1762047216}
   m_Layer: 5
   m_Name: CompleteButton
   m_TagString: Untagged
@@ -15392,7 +15519,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -6, y: -13}
-  m_SizeDelta: {x: 70, y: 20}
+  m_SizeDelta: {x: 70, y: 19}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &1762047213
 MonoBehaviour:
@@ -15407,13 +15534,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
     m_HighlightedColor: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
@@ -15423,10 +15550,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: -9000188618666376746, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
+    m_PressedSprite: {fileID: 8467241744927558709, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 1566552715412073297, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -15458,7 +15585,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -15476,6 +15603,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1762047211}
   m_CullTransparentMesh: 1
+--- !u!114 &1762047216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1762047211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9029781b552294eb32a7ce654a8e52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ButtonLabel
+  _label: {fileID: 1396846226}
+  _normalColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
+  _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
 --- !u!1 &1767921620
 GameObject:
   m_ObjectHideFlags: 0
@@ -16362,7 +16506,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -16419,6 +16563,7 @@ GameObject:
   - component: {fileID: 1796259254}
   - component: {fileID: 1796259253}
   - component: {fileID: 1796259252}
+  - component: {fileID: 1796259255}
   m_Layer: 5
   m_Name: CompleteButton
   m_TagString: Untagged
@@ -16444,7 +16589,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -6, y: -13}
-  m_SizeDelta: {x: 70, y: 20}
+  m_SizeDelta: {x: 70, y: 19}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &1796259252
 MonoBehaviour:
@@ -16459,13 +16604,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
     m_HighlightedColor: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
@@ -16475,10 +16620,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: -9000188618666376746, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
+    m_PressedSprite: {fileID: 8467241744927558709, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 1566552715412073297, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -16510,7 +16655,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -16528,6 +16673,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1796259250}
   m_CullTransparentMesh: 1
+--- !u!114 &1796259255
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1796259250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9029781b552294eb32a7ce654a8e52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ButtonLabel
+  _label: {fileID: 599403145}
+  _normalColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
+  _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
 --- !u!1 &1799254673
 GameObject:
   m_ObjectHideFlags: 0
@@ -17004,6 +17166,7 @@ GameObject:
   - component: {fileID: 1845541671}
   - component: {fileID: 1845541670}
   - component: {fileID: 1845541669}
+  - component: {fileID: 1845541672}
   m_Layer: 5
   m_Name: TreatButton
   m_TagString: Untagged
@@ -17029,7 +17192,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -6}
-  m_SizeDelta: {x: 30, y: 20}
+  m_SizeDelta: {x: 30, y: 19}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &1845541669
 MonoBehaviour:
@@ -17044,13 +17207,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
     m_HighlightedColor: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
@@ -17060,10 +17223,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: -9000188618666376746, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
+    m_PressedSprite: {fileID: 8467241744927558709, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 1566552715412073297, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -17095,7 +17258,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -17113,6 +17276,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1845541667}
   m_CullTransparentMesh: 1
+--- !u!114 &1845541672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1845541667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9029781b552294eb32a7ce654a8e52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ButtonLabel
+  _label: {fileID: 1501123829}
+  _normalColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
+  _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
 --- !u!1 &1851300449
 GameObject:
   m_ObjectHideFlags: 0
@@ -17925,6 +18105,7 @@ GameObject:
   - component: {fileID: 1897493609}
   - component: {fileID: 1897493608}
   - component: {fileID: 1897493607}
+  - component: {fileID: 1897493610}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -17950,7 +18131,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -6}
-  m_SizeDelta: {x: 30, y: 20}
+  m_SizeDelta: {x: 30, y: 19}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &1897493607
 MonoBehaviour:
@@ -17965,13 +18146,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 2
   m_Colors:
     m_NormalColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
     m_HighlightedColor: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
@@ -17981,10 +18162,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: -9000188618666376746, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
+    m_PressedSprite: {fileID: 8467241744927558709, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 1566552715412073297, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -18016,7 +18197,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 649223268058989734, guid: 8ae5271a80a600f4184ec7265ae6bab0, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -18034,6 +18215,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1897493605}
   m_CullTransparentMesh: 1
+--- !u!114 &1897493610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1897493605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9029781b552294eb32a7ce654a8e52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ButtonLabel
+  _label: {fileID: 212389062}
+  _normalColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _hoverColor: {r: 0.9843137, g: 0.8352941, b: 0.3882353, a: 1}
+  _pressedColor: {r: 0.9529412, g: 0.7529412, b: 0.1764706, a: 1}
+  _disabledColor: {r: 0.4745098, g: 0.42745098, b: 0.29411766, a: 1}
 --- !u!1 &1920331545
 GameObject:
   m_ObjectHideFlags: 0

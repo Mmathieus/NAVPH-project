@@ -57,7 +57,7 @@ def backgrounds():
     window = ui.panel(3 * SIZE, 3 * SIZE)
     # Button of a screen, lit as hover because the pointer lies over it
     button = window.copy()
-    button.alpha_composite(ui.button("Hover", 3 * SIZE - 8, 20), (4 - ui.GLOW, 14 - ui.GLOW))
+    button.alpha_composite(ui.button("Hover", 3 * SIZE - 8, ui.BUTTON_HEIGHT), (4, 14))
 
     def cells(tile_at):
         patch = Image.new("RGBA", (3 * SIZE, 3 * SIZE))
