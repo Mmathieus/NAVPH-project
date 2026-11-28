@@ -627,15 +627,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.0627451, g: 0.0627451, b: 0.09411765, a: 0.627451}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: -7775000409152180000, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -665,9 +665,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ContractSlot
   _background: {fileID: 102994805}
+  _recess: {fileID: -7775000409152180000, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
+  _completableRecess: {fileID: -448030885, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
   _resources: {fileID: 687361338}
   _counts: {fileID: 1699686554}
-  _completableColor: {r: 0.23137255, g: 0.14117648, b: 0.0627451, a: 1}
   _itemColor: {r: 0.627451, g: 0.59607846, b: 0.54901963, a: 1}
 --- !u!114 &102994808
 MonoBehaviour:
@@ -6185,9 +6186,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ContractSlot
   _background: {fileID: 723627661}
+  _recess: {fileID: -7775000409152180000, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
+  _completableRecess: {fileID: -448030885, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
   _resources: {fileID: 1335650455}
   _counts: {fileID: 325138432}
-  _completableColor: {r: 0.23137255, g: 0.14117648, b: 0.0627451, a: 1}
   _itemColor: {r: 0.627451, g: 0.59607846, b: 0.54901963, a: 1}
 --- !u!114 &723627661
 MonoBehaviour:
@@ -6202,15 +6204,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.0627451, g: 0.0627451, b: 0.09411765, a: 0.627451}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: -7775000409152180000, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -8268,9 +8270,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ContractSlot
   _background: {fileID: 1009332940}
+  _recess: {fileID: -7775000409152180000, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
+  _completableRecess: {fileID: -448030885, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
   _resources: {fileID: 558675577}
   _counts: {fileID: 1773014924}
-  _completableColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
   _itemColor: {r: 0.627451, g: 0.59607846, b: 0.54901963, a: 1}
 --- !u!114 &1009332940
 MonoBehaviour:
@@ -10781,9 +10784,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ContractSlot
   _background: {fileID: 1278104259}
+  _recess: {fileID: -7775000409152180000, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
+  _completableRecess: {fileID: -448030885, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
   _resources: {fileID: 1453569142}
   _counts: {fileID: 657211188}
-  _completableColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
   _itemColor: {r: 0.627451, g: 0.59607846, b: 0.54901963, a: 1}
 --- !u!114 &1278104259
 MonoBehaviour:
@@ -12914,9 +12918,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ContractSlot
   _background: {fileID: 1434833002}
+  _recess: {fileID: -7775000409152180000, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
+  _completableRecess: {fileID: -448030885, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
   _resources: {fileID: 289284923}
   _counts: {fileID: 150319092}
-  _completableColor: {r: 0.54509807, g: 0.27058825, b: 0.07450981, a: 1}
   _itemColor: {r: 0.627451, g: 0.59607846, b: 0.54901963, a: 1}
 --- !u!114 &1434833002
 MonoBehaviour:
@@ -21796,9 +21801,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ContractSlot
   _background: {fileID: 2106841603}
+  _recess: {fileID: -7775000409152180000, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
+  _completableRecess: {fileID: -448030885, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
   _resources: {fileID: 1870041124}
   _counts: {fileID: 1380783727}
-  _completableColor: {r: 0.23137255, g: 0.14117648, b: 0.0627451, a: 1}
   _itemColor: {r: 0.627451, g: 0.59607846, b: 0.54901963, a: 1}
 --- !u!114 &2106841603
 MonoBehaviour:
@@ -21813,15 +21819,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.0627451, g: 0.0627451, b: 0.09411765, a: 0.627451}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: -7775000409152180000, guid: e0dc94fc0bce43a49b4b8ea418ea83e5, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4

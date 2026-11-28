@@ -6,7 +6,7 @@ Panel: the window of the HUD, long boards of dark wood in an iron strip with a r
 Unity keeps a border of 3 px as it is and tiles the wood in Tiled mode, so a panel of any size has the same pixels as the game.
 Button: a dark enamel sign with a yellow line and yellow letters, a disabled one in muted colours of the enamel.
 Unity keeps its border as it is and stretches the plain middle in Sliced mode, so one small sprite fits a button of any size.
-Recess: a box sunk into a panel, the track of a bar and a contract in the HUD, highlighted in the yellow of the lamp.
+Recess: a box sunk into a panel, the track of a bar and a contract in the HUD and on the board, highlighted in the yellow of the lamp.
 Unity keeps its border of 1 px as it is in Sliced mode as well.
 Sprites go to MeineMine/Assets/Sprites/UI/, Button.png and Recess.png have their states side by side.
 The preview goes to art/previews/ui.png at the game's 3x scale: the sprite and panels of the sizes in the HUD and a screen.

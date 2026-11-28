@@ -7,24 +7,18 @@ namespace MeineMine
     /// <summary>Shows one offered contract in the contract panel, highlighted when it can be completed</summary>
     public class ContractSlot : MonoBehaviour
     {
-        [Tooltip("Turns to the highlight color when the contract can be completed")]
+        [Tooltip("Recess of the slot, highlighted when the contract can be completed")]
         [SerializeField] private Image _background;
+        [Tooltip("Recess_0, a contract that cannot be completed")]
+        [SerializeField] private Sprite _recess;
+        [Tooltip("Recess_1 with a ring in the yellow of the lamp, a contract that can be completed")]
+        [SerializeField] private Sprite _completableRecess;
         [Tooltip("Resource of each item on its own line, the items after the main one in the item color")]
         [SerializeField] private TMP_Text _resources;
         [Tooltip("Pieces in the warehouse and pieces needed on each line, for example 4/10")]
         [SerializeField] private TMP_Text _counts;
-        [Tooltip("Accent of the GDD sketches, the final look comes with the interface elements")]
-        [SerializeField] private Color _completableColor = new Color32(0x8B, 0x45, 0x13, 0xFF);
         [Tooltip("Items after the main one, the resource and its pieces, the main item keeps the color of the text")]
         [SerializeField] private Color _itemColor = new Color32(0xA0, 0x98, 0x8C, 0xFF);
-
-        // The background as set in the scene, a contract that cannot be completed keeps it
-        private Color _color;
-
-        private void Awake()
-        {
-            _color = _background.color;
-        }
 
         public void Show(Contract contract, Warehouse warehouse, bool canComplete)
         {
@@ -41,7 +35,8 @@ namespace MeineMine
             }
             _resources.text = string.Join("\n", resources);
             _counts.text = string.Join("\n", counts);
-            _background.color = canComplete ? _completableColor : _color;
+            // Both recesses come from the Inspector: the board draws its rows on opening, which can come before their Awake
+            _background.sprite = canComplete ? _completableRecess : _recess;
         }
 
         public void Hide()
