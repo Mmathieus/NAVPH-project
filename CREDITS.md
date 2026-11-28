@@ -13,3 +13,6 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
 - **Zával**: iwanPlays, „Bricks/Stones/Rocks/Gravel Falling“ z [Freesound](https://freesound.org/people/iwanPlays/sounds/567249/).
   - Súbor `MeineMine/Assets/Audio/Collapse.wav`.
   - Creative Commons 0.
+- **Ston**: rockittt, „male pain sound effects“ z [Freesound](https://freesound.org/people/rockittt/sounds/442288/).
+  - Súbor `MeineMine/Assets/Audio/Groan.wav`, prvý ston z nahrávky.
+  - Creative Commons 0.
