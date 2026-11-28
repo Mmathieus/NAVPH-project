@@ -3,10 +3,10 @@
 \begin{tikzpicture}[x=1mm,y=1mm]
   \draw[screenframe] (0,0) rectangle (55.5,31.2);
   \node[wirename,anchor=north west] at (1.4,30.8) {Tabuľa zákaziek};
-  \node[wirevalue,anchor=north east] at (54.1,30.8) {splnené 8/11};
+  \node[wirevalue,anchor=north east] at (54.1,30.8) {Splnené 8/11};
   \foreach \top/\reward in {27/235,18.2/375,9.4/400} {
     \draw[wirebox] (1.6,\top-7.6) rectangle (53.9,\top);
-    \node[wirevalue,anchor=north west] at (33.1,\top-1.4) {odmena};
+    \node[wirevalue,anchor=north west] at (33.1,\top-1.4) {Odmena};
     \node[wirename,anchor=north west] at (33.1,\top-3.8) {\reward};
     \fill[wirebutton] (42.1,\top-5.5) rectangle (53.3,\top-2.1);
     \node[wirevalue,text=ink!40] at (47.7,\top-3.8) {Odovzdať};

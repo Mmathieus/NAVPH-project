@@ -1,17 +1,14 @@
-using TMPro;
 using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Shows the money, the upgrades, the supplies and the treatment on the shop screen</summary>
+    /// <summary>Shows the upgrades, the supplies and the treatment on the shop screen</summary>
     public class ShopScreen : MonoBehaviour
     {
         [SerializeField] private Wallet _wallet;
         [SerializeField] private Upgrades _upgrades;
         [SerializeField] private Inventory _inventory;
         [SerializeField] private Health _health;
-        [Tooltip("Money in the wallet, for example 260")]
-        [SerializeField] private TMP_Text _money;
         [Tooltip("One row per upgrade, in the order of GDD 5.2")]
         [SerializeField] private UpgradeRow[] _upgradeRows;
         [Tooltip("One row per supply, in the order of the HUD")]
@@ -57,10 +54,10 @@ namespace MeineMine
             Draw();
         }
 
-        // The money decides every disabled button -> all rows redraw together
+        // The money decides every disabled button -> all rows redraw together.
+        // The screen does not show the money, the HUD above it does (game.md §9).
         private void Draw()
         {
-            _money.text = _wallet.Money.ToString();
             foreach (UpgradeRow row in _upgradeRows)
             {
                 row.Show();
