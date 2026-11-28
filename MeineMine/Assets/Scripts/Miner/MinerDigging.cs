@@ -34,6 +34,8 @@ namespace MeineMine
         /// <summary>Seconds until the target is dug, only while IsDigging</summary>
         public float RemainingDigTime => _digDuration - _digTime;
         public float DigReach => _digReach;
+        /// <summary>The held button aims at a block that cannot be dug, ends on another target, on release or once it can be dug</summary>
+        public bool IsRejected => _isRejected;
         /// <summary>Progress from 0 to 1, falls to 0 when the digging stops before the block is dug</summary>
         public event Action<Vector2Int, float> DigProgressed;
         public event Action<Vector2Int, BlockType> BlockDug;

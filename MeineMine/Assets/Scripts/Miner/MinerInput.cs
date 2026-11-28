@@ -59,6 +59,11 @@ namespace MeineMine
             {
                 _placing.PlaceTorch(CursorCell);
             }
+            // A held support button or torch key places nothing more, its rejection stays until the cursor leaves the cell
+            else if (_placeSupport.action.IsPressed() || _placeTorch.action.IsPressed())
+            {
+                _placing.KeepAiming(CursorCell);
+            }
             else
             {
                 _placing.StopPlacing();

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Frames the cell under the mouse and turns the frame red for a moment when an action there is rejected</summary>
+    /// <summary>Frames the cell under the mouse and turns the frame red when an action there is rejected</summary>
     [RequireComponent(typeof(SpriteRenderer))]
     public class CursorView : MonoBehaviour
     {
@@ -10,16 +10,10 @@ namespace MeineMine
         [SerializeField] private MinerDigging _digging;
         [SerializeField] private MinerPlacing _placing;
         [SerializeField] private Screens _screens;
-        [Tooltip("The sprite is white, this color tints it")]
-        [SerializeField] private Color _color = Color.white;
-        [Tooltip("Warning from the palette in GDD chapter 8")]
-        [SerializeField] private Color _rejectedColor = new Color32(0xE8, 0x32, 0x3C, 0xFF);
-        [Tooltip("Seconds the frame stays red after a rejected action")]
-        [SerializeField] private float _rejectedTime = 0.2f;
+        [Tooltip("Red frame over the white one, shows after a rejected action")]
+        [SerializeField] private RejectedOverlay _rejectedOverlay;
 
         private SpriteRenderer _renderer;
-        // Seconds left until the frame turns back from red
-        private float _rejectedTimeLeft;
 
         private void Awake()
         {
@@ -38,8 +32,8 @@ namespace MeineMine
             _renderer.enabled = !_screens.IsOpen;
             // The pivot of the sprite is in its middle, the cell starts at its bottom left corner
             transform.position = _input.CursorCell + new Vector2(0.5f, 0.5f);
-            _rejectedTimeLeft -= Time.deltaTime;
-            _renderer.color = _rejectedTimeLeft > 0f ? _rejectedColor : _color;
+            // Red while the held action stays rejected, a short click shows it for a moment
+            _rejectedOverlay.IsHeld = _digging.IsRejected || _placing.IsRejected;
         }
 
         private void OnDisable()
@@ -50,7 +44,7 @@ namespace MeineMine
 
         private void OnActionRejected()
         {
-            _rejectedTimeLeft = _rejectedTime;
+            _rejectedOverlay.Show();
         }
     }
 }

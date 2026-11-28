@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace MeineMine
 {
@@ -7,6 +8,10 @@ namespace MeineMine
     {
         [SerializeField] private Basket _basket;
         [SerializeField] private Bar _bar;
+        [Tooltip("Miner/Interact, E unloads the basket, a rejection stays red while it is held")]
+        [SerializeField] private InputActionReference _interact;
+        [Tooltip("Red over the bar background under the fill, the fill of an empty basket would not show it")]
+        [SerializeField] private RejectedOverlay _rejectedOverlay;
 
         private void OnEnable()
         {
@@ -18,6 +23,12 @@ namespace MeineMine
         private void Start()
         {
             OnBasketChanged();
+        }
+
+        // The overlay shows only after a rejection -> a held key without one changes nothing
+        private void LateUpdate()
+        {
+            _rejectedOverlay.IsHeld = _interact.action.IsPressed();
         }
 
         private void OnDisable()
@@ -33,7 +44,7 @@ namespace MeineMine
 
         private void OnBasketRejected()
         {
-            _bar.ShowRejected();
+            _rejectedOverlay.Show();
         }
     }
 }

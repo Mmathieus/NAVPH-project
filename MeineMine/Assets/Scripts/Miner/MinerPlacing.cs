@@ -24,6 +24,8 @@ namespace MeineMine
         // The target cannot take the supply and it was already reported
         private bool _isRejected;
 
+        /// <summary>The held key aims at a cell that cannot take its supply, an empty supply is rejected in the HUD instead</summary>
+        public bool IsRejected => _isRejected && _inventory.Has(_targetSupply);
         /// <summary>The held key aims at a cell that cannot take its supply, once until the target or the key changes</summary>
         public event Action ActionRejected;
         public event Action<Vector2Int, SupplyType> SupplyPlaced;
@@ -47,6 +49,8 @@ namespace MeineMine
                 Reject();
                 return;
             }
+            // The held key places on a cell rejected before, for example after a fall -> the rejection is over
+            _isRejected = false;
             _inventory.Take(_ladder);
             _world.PlaceLadder(cell);
             SupplyPlaced?.Invoke(cell, _ladder);
@@ -81,7 +85,16 @@ namespace MeineMine
             SupplyPlaced?.Invoke(cell, _torch);
         }
 
-        /// <summary>Called every frame without a held ladder key, a click of the support button or a press of the torch key</summary>
+        /// <summary>Called every frame while the support button or torch key stays held, another cell ends the rejection</summary>
+        public void KeepAiming(Vector2Int cell)
+        {
+            if (cell != _target)
+            {
+                _isRejected = false;
+            }
+        }
+
+        /// <summary>Called every frame without a held ladder key, support button or torch key</summary>
         public void StopPlacing()
         {
             _isRejected = false;
