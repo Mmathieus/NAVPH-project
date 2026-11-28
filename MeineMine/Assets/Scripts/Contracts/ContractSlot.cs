@@ -15,8 +15,8 @@ namespace MeineMine
         [SerializeField] private TMP_Text _counts;
         [Tooltip("Accent of the GDD sketches, the final look comes with the interface elements")]
         [SerializeField] private Color _completableColor = new Color32(0x8B, 0x45, 0x13, 0xFF);
-        [Tooltip("Resources of the items after the main one, the main item keeps the color of the text")]
-        [SerializeField] private Color _itemColor = new Color32(0xB4, 0xB4, 0xB4, 0xFF);
+        [Tooltip("Items after the main one, the resource and its pieces, the main item keeps the color of the text")]
+        [SerializeField] private Color _itemColor = new Color32(0xA0, 0x98, 0x8C, 0xFF);
 
         // The background as set in the scene, a contract that cannot be completed keeps it
         private Color _color;
@@ -35,10 +35,9 @@ namespace MeineMine
             {
                 ContractItem item = contract.Items[i];
                 // The main item names the contract -> the others are dimmer, bold would blur the letters of the pixel font
-                resources[i] = i == 0
-                    ? item.Resource.DisplayName
-                    : $"<color=#{ColorUtility.ToHtmlStringRGB(_itemColor)}>{item.Resource.DisplayName}</color>";
-                counts[i] = $"{warehouse.CountOf(item.Resource)}/{item.Count}";
+                resources[i] = i == 0 ? item.Resource.DisplayName : Dimmed(item.Resource.DisplayName);
+                string count = $"{warehouse.CountOf(item.Resource)}/{item.Count}";
+                counts[i] = i == 0 ? count : Dimmed(count);
             }
             _resources.text = string.Join("\n", resources);
             _counts.text = string.Join("\n", counts);
@@ -48,6 +47,12 @@ namespace MeineMine
         public void Hide()
         {
             gameObject.SetActive(false);
+        }
+
+        // The items after the main one in the item color, the resource and its pieces alike
+        private string Dimmed(string text)
+        {
+            return $"<color=#{ColorUtility.ToHtmlStringRGB(_itemColor)}>{text}</color>";
         }
     }
 }

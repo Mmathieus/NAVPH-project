@@ -61,6 +61,8 @@ namespace MeineMine
 
         /// <summary>Cell of the feet, in the column under the middle of the body</summary>
         public Vector2Int Cell => new Vector2Int(Mathf.FloorToInt(transform.position.x), _row);
+        /// <summary>Blocks from the surface down to the feet, 0 on the surface, the depth of the block the miner stands on</summary>
+        public int Depth => _world.DepthOf(Cell) + 1;
         /// <summary>-1 left, 0 none, 1 right, the direction the player holds even when a wall stops the miner</summary>
         public int WalkDirection => _walkDirection;
         public bool IsFalling => _motion == Motion.Falling;
