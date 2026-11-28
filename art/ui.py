@@ -7,7 +7,7 @@ Unity keeps a border of 3 px as it is and tiles the wood in Tiled mode, so a pan
 Button: a flat dark enamel sign with yellow letters, every state is a shade of the face and the face does not move.
 Unity keeps its border as it is and stretches the plain middle in Sliced mode, so one small sprite fits a button of any size.
 Recess: a box sunk into a panel, the track of a bar and a contract in the HUD and on the board, highlighted in the yellow of the lamp.
-Unity keeps its border of 1 px as it is in Sliced mode as well.
+Unity keeps its border of 2 px as it is in Sliced mode as well.
 Sprites go to MeineMine/Assets/Sprites/UI/, Button.png and Recess.png have their states side by side.
 The preview goes to art/previews/ui.png at the game's 3x scale: the sprite and panels of the sizes in the HUD and a screen.
 Under them recesses of the HUD on a panel, then the button in every state, on dark and on light ground.
@@ -141,7 +141,7 @@ def button(state, width, height):
 RECESS_STATES = ("Normal", "Highlighted")
 # A completable contract is ringed in the yellow of the lamp
 LAMP = palette.ramp(palette.LAMP)
-# Size of the recess in its sprite, Unity keeps 1 px on every side as it is and the middle is one colour
+# Size of the recess in its sprite, Unity keeps 2 px on every side as they are and the middle is one colour
 RECESS_SPRITE_SIZE = 8
 
 
@@ -149,13 +149,15 @@ def recess(state, width, height):
     """
     Box sunk into a panel, drawn at its size the way Unity slices the sprite.
     Light comes from the top left, so the top and left edge lie in shadow and the bottom and right edge catch the light.
-    A highlighted one has a ring in the yellow of the lamp instead.
+    A highlighted one has a ring in the yellow of the lamp inside a dark outline instead.
+    The outline keeps the yellow off the ground round the recess, on the light field of the board screen it ran into it.
     """
     image = Image.new("RGBA", (width, height), WOOD[DARKEST])
     draw = ImageDraw.Draw(image)
     right, bottom = width - 1, height - 1
     if state == "Highlighted":
-        draw.rectangle((0, 0, right, bottom), outline=LAMP[BASE])
+        draw.rectangle((0, 0, right, bottom), outline=miner.OUTLINE)
+        draw.rectangle((1, 1, right - 1, bottom - 1), outline=LAMP[BASE])
         return image
     draw.line(((0, 0), (right, 0)), fill=miner.OUTLINE)
     draw.line(((0, 0), (0, bottom)), fill=miner.OUTLINE)
