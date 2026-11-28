@@ -6,11 +6,13 @@ Panel: the window of the HUD, long boards of dark wood in an iron strip with a r
 Unity keeps a border of 3 px as it is and tiles the wood in Tiled mode, so a panel of any size has the same pixels as the game.
 Button: a flat dark enamel sign with yellow letters, every state is a shade of the face and the face does not move.
 Unity keeps its border as it is and stretches the plain middle in Sliced mode, so one small sprite fits a button of any size.
-Recess: a box sunk into a panel, the track of a bar and a contract in the HUD and on the board, highlighted in the yellow of the lamp.
+Recess: a box sunk into a panel, the track of a bar and a contract in the HUD, highlighted in the yellow of the lamp.
+On the paper of a screen it is a row of the board or the shop, ringed in brown inside a dark outline.
 Unity keeps its border of 2 px as it is in Sliced mode as well.
-Sprites go to MeineMine/Assets/Sprites/UI/, Button.png and Recess.png have their states side by side.
+TierDot: a tier of an upgrade in the shop, full when bought.
+Sprites go to MeineMine/Assets/Sprites/UI/, Button.png, Recess.png and TierDot.png have their states side by side.
 The preview goes to art/previews/ui.png at the game's 3x scale: the sprite and panels of the sizes in the HUD and a screen.
-Under them recesses of the HUD on a panel, then the button in every state, on dark and on light ground.
+Under them recesses of the HUD on a panel and rows on paper, then the button in every state, on dark and on light ground.
 """
 import random
 
@@ -138,9 +140,11 @@ def button(state, width, height):
     return image
 
 
-RECESS_STATES = ("Normal", "Highlighted")
+RECESS_STATES = ("Normal", "Highlighted", "Paper")
 # A completable contract is ringed in the yellow of the lamp
 LAMP = palette.ramp(palette.LAMP)
+# Rings inside the dark outline, a row on paper has the build of a completable one in brown
+RINGS = {"Highlighted": LAMP[BASE], "Paper": WOOD[LIGHT]}
 # Size of the recess in its sprite, Unity keeps 2 px on every side as they are and the middle is one colour
 RECESS_SPRITE_SIZE = 8
 
@@ -149,15 +153,16 @@ def recess(state, width, height):
     """
     Box sunk into a panel, drawn at its size the way Unity slices the sprite.
     Light comes from the top left, so the top and left edge lie in shadow and the bottom and right edge catch the light.
-    A highlighted one has a ring in the yellow of the lamp inside a dark outline instead.
+    A highlighted one and a row on paper have a ring inside a dark outline instead.
     The outline keeps the yellow off the ground round the recess, on the light field of the board screen it ran into it.
+    The edge of the HUD got lost on the paper, a brown ring keeps a row there clear of it.
     """
     image = Image.new("RGBA", (width, height), WOOD[DARKEST])
     draw = ImageDraw.Draw(image)
     right, bottom = width - 1, height - 1
-    if state == "Highlighted":
+    if state in RINGS:
         draw.rectangle((0, 0, right, bottom), outline=miner.OUTLINE)
-        draw.rectangle((1, 1, right - 1, bottom - 1), outline=LAMP[BASE])
+        draw.rectangle((1, 1, right - 1, bottom - 1), outline=RINGS[state])
         return image
     draw.line(((0, 0), (right, 0)), fill=miner.OUTLINE)
     draw.line(((0, 0), (0, bottom)), fill=miner.OUTLINE)
@@ -202,6 +207,7 @@ def save():
     sprites.save_sprite(PANEL, SPRITES / "Panel.png")
     sprites.save_sprite(button_sheet(), SPRITES / "Button.png")
     sprites.save_sprite(recess_sheet(), SPRITES / "Recess.png")
+    sprites.save_sprite(tier_dot_sheet(), SPRITES / "TierDot.png")
 
 
 def recess_sheet():
@@ -209,9 +215,36 @@ def recess_sheet():
     return sprites.sheet([recess(state, RECESS_SPRITE_SIZE, RECESS_SPRITE_SIZE) for state in RECESS_STATES])
 
 
+TIER_DOT_STATES = ("Full", "Empty")
+TIER_DOT_SIZE = 5
+
+
+def tier_dot(state):
+    """Tier of an upgrade with cut corners: full in the yellow of the lamp when bought, else a ring in the grey of the keys."""
+    # Imported here, hud imports this module for its panels
+    import hud
+
+    image = Image.new("RGBA", (TIER_DOT_SIZE, TIER_DOT_SIZE))
+    draw = ImageDraw.Draw(image)
+    last = TIER_DOT_SIZE - 1
+    if state == "Full":
+        draw.rectangle((0, 0, last, last), fill=LAMP[BASE])
+        draw.point((1, 1), fill=LAMP[LIGHTEST])
+    else:
+        draw.rectangle((0, 0, last, last), outline=hud.KEY)
+    for corner in ((0, 0), (last, 0), (0, last), (last, last)):
+        image.putpixel(corner, (0, 0, 0, 0))
+    return image
+
+
+def tier_dot_sheet():
+    """The tier dot in every state of TIER_DOT_STATES side by side."""
+    return sprites.sheet([tier_dot(state) for state in TIER_DOT_STATES])
+
+
 def preview():
     """
-    The sprite and panels of the HUD and a screen as Unity tiles them, under them recesses of the HUD on a panel.
+    The sprite and panels of the HUD and a screen as Unity tiles them, under them recesses of the HUD on a panel and rows on paper.
     At the bottom the buttons with a label, all at 3x.
     """
     # Imported here, icons imports this module for its panels
@@ -225,6 +258,12 @@ def preview():
     def on_panel(image):
         """Recess with the wood of a panel round it, as in the HUD."""
         ground = panel(image.width + 8, image.height + 8)
+        ground.alpha_composite(image, (4, 4))
+        return ground
+
+    def on_paper(image):
+        """Row with the paper of a screen round it."""
+        ground = Image.new("RGBA", (image.width + 8, image.height + 8), buildings.PAPER[BASE])
         ground.alpha_composite(image, (4, 4))
         return ground
 
@@ -242,13 +281,18 @@ def preview():
             ("contract 92 x 37", on_panel(recess("Normal", 92, 37))),
             ("completable", on_panel(recess("Highlighted", 92, 37))),
         ],
+        [
+            ("TierDot.png", tier_dot_sheet()),
+            ("shop row 151 x 27", on_paper(recess("Paper", 151, 27))),
+            ("board row 308 x 46", on_paper(recess("Paper", 308, 46))),
+        ],
     )
     heights = [24 + max(image.height for _, image in items) * scale + gap for items in rows]
     # The longest label of the pause screen
     label, width, height = "Pokračovať", 78, BUTTON_HEIGHT
     cell = (width + gap) * scale
     row = (height + gap) * scale
-    grounds = (("dark", background), ("light", buildings.PLASTER[BASE][:3]))
+    grounds = (("dark", background), ("light", buildings.PAPER[BASE][:3]))
     result = Image.new(
         "RGB",
         (

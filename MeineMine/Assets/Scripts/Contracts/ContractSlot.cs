@@ -9,7 +9,7 @@ namespace MeineMine
     {
         [Tooltip("Recess of the slot, highlighted when the contract can be completed")]
         [SerializeField] private Image _background;
-        [Tooltip("Recess_0, a contract that cannot be completed")]
+        [Tooltip("A contract that cannot be completed, Recess_0 in the HUD and Recess_2 with a brown ring on the board")]
         [SerializeField] private Sprite _recess;
         [Tooltip("Recess_1 with a ring in the yellow of the lamp, a contract that can be completed")]
         [SerializeField] private Sprite _completableRecess;

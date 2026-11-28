@@ -2,10 +2,11 @@
 Sketch of the screens of the contract board and the shop in Meine Mine.
 
 Run from the repo root: python art/screens.py
-Only a preview, the layout is the Screens canvas of the Game scene: a field of 320 x 180 in the middle of the view.
-A frame of beams in the dark wood of the HUD lies round the field, the field follows the building.
-The board is the paper of its notes, the shop the plaster of its walls.
-Rows lie in the Recess and buttons are the Button of art/ui.py.
+The layout is the Screens canvas of the Game scene: a field of 320 x 180 in the middle of the view.
+A frame of beams in the dark wood of the HUD lies round the field.
+The field is the paper of the notes on the board, in the shop it is a price list.
+The frame with the paper is one sprite for both screens, MeineMine/Assets/Sprites/UI/ScreenFrame.png.
+Rows are the Paper recess, buttons the Button and tiers the TierDot of art/ui.py.
 Text in a recess stays light as in the HUD, text straight on the field is dark.
 The previews go to art/previews/screens/ with the version in the name: the surface with the HUD and the open screen at 2x.
 """
@@ -24,7 +25,7 @@ import ui
 from palette import BASE, DARK, DARKEST, LIGHT, LIGHTEST
 
 BOARD_VERSION = 11
-SHOP_VERSION = 4
+SHOP_VERSION = 9
 FIELD = (320, 180)
 # A beam with its outline, the horizontal beams reach past the upright ones like in a timber frame
 BEAM = 12
@@ -36,7 +37,7 @@ SCALE = 2
 FONT = hud.FONT
 TEXT = hud.TEXT
 KEY = hud.KEY
-# Text straight on the paper and plaster has the dark outline of items
+# Text straight on the paper has the dark outline of items
 INK = miner.OUTLINE
 OUTLINE = miner.OUTLINE
 PREVIEWS = sprites.PREVIEWS / "screens"
@@ -44,8 +45,6 @@ PREVIEWS = sprites.PREVIEWS / "screens"
 # The dark wood of the HUD with more contrast, so the grain shows on a beam this thick
 BEAMS = palette.ramp(ui.WOOD_COLOR, 0.9)
 PAPER = buildings.PAPER
-PLASTER = buildings.PLASTER
-LAMP = palette.ramp(palette.LAMP)
 
 # The game moment of the HUD sketch in art/hud.py
 CONTRACTS = (
@@ -57,21 +56,33 @@ CONTRACTS = (
 BOARD_ROW = (308, 46)
 BOARD_ROWS_TOP = 20
 BOARD_ROWS_STEP = 54
+# Money of the HUD sketch, a button with a higher price is disabled
 MONEY = 260
-# Name, tiers, bought tiers and the price of the next one
-UPGRADES = (("Krompáč", 4, 3, 300), ("Lampa", 3, 2, 200), ("Kôš", 3, 2, 120))
-# Name, pieces of the limit, price and whether it is at its limit
-SUPPLIES = (
-    ("Fakľa", "5/10", 2, False),
-    ("Výstuž", "8/10", 5, False),
-    ("Rebrík", "14/20", 1, False),
-    ("Lekárnička", "1/1", 75, True),
+# Name, icon, tiers, bought tiers and the price of the next one
+UPGRADES = (
+    ("Krompáč", "PickaxeIcon", 4, 3, 300),
+    ("Lampa", "LampIcon", 3, 2, 200),
+    ("Kôš", "BasketIcon", 3, 2, 120),
 )
-# Rows of the shop as in the scene: upgrades on the left, supplies on the right, the treatment under the carriers in the middle
-SHOP_ROW = (98, 32)
-SHOP_COLUMNS = (6, 111, 216)
-SHOP_ROWS_TOP = 34
-SHOP_ROWS_STEP = 36
+# Carriers bought and the price of the next one, the first costs 20 and each next one twice as much (GDD 5)
+CARRIERS = (3, 160)
+# Name, icon, pieces of the limit, price and whether it is at its limit
+SUPPLIES = (
+    ("Fakľa", "TorchIcon", "5/10", 2, False),
+    ("Výstuž", "SupportIcon", "8/10", 5, False),
+    ("Rebrík", "LadderIcon", "14/20", 1, False),
+    ("Lekárnička", "FirstAidKitIcon", "1/1", 75, True),
+)
+# Health of the HUD sketch and the price of the treatment
+TREATMENT = ("80/100", 20)
+# Rows of the shop: upgrades and the carrier on the left, supplies on the right (game.md 9)
+SHOP_ROW = (151, 27)
+SHOP_COLUMNS = (6, 163)
+SHOP_ROWS_TOP = 20
+SHOP_ROWS_STEP = 31
+# The treatment alone in the middle under both columns, the margin under it is the margin at the sides
+TREATMENT_ROW = ((FIELD[0] - SHOP_ROW[0]) // 2, FIELD[1] - 6 - SHOP_ROW[1])
+SHOP_BUTTON_WIDTH = 30
 
 
 def write(draw, left, top, text, color, width=0):
@@ -94,17 +105,6 @@ def put_button(image, left, top, width, label, enabled):
         anchor="ms"
     )
     image.alpha_composite(button, (left, top))
-
-
-def board_row(state, width, height):
-    """
-    Row of the board with the build of the highlighted recess: a dark outline and a ring inside it, brown or yellow when completable.
-    The edge of the recess in the HUD, 1 px of shadow and light, got lost on the paper.
-    """
-    image = ui.recess("Highlighted", width, height)
-    if state == "Normal":
-        ImageDraw.Draw(image).rectangle((1, 1, width - 2, height - 2), outline=ui.WOOD[LIGHT])
-    return image
 
 
 # Reward of a board row, a word over the coin and sum, left edge and top of the word's text box in the row.
@@ -136,7 +136,7 @@ def board_content(image, coin):
     for index, (items, reward) in enumerate(CONTRACTS):
         left, top = 6, BOARD_ROWS_TOP + index * BOARD_ROWS_STEP
         completable = all(have >= need for _, have, need in items)
-        image.alpha_composite(board_row("Highlighted" if completable else "Normal", *BOARD_ROW), (left, top))
+        image.alpha_composite(ui.recess("Highlighted" if completable else "Paper", *BOARD_ROW), (left, top))
         for line, (name, have, need) in enumerate(items):
             # The main item names the contract, the others are grey as in the HUD
             color = TEXT if line == 0 else KEY
@@ -146,51 +146,52 @@ def board_content(image, coin):
         put_button(image, left + 232, top + 13, 70, "Odovzdať", completable)
 
 
-def dot(bought):
-    """Tier of an upgrade, 5 x 5 with cut corners: a full dot in the yellow of the lamp when bought, else a grey ring."""
-    image = Image.new("RGBA", (5, 5))
+def shop_row(image, left, top, icon, name, state, price, enabled):
+    """
+    Row of the shop on one line: the icon, the name, the state and the price button at the right edge.
+    The state is a text or the tiers and bought tiers of an upgrade, it ends 6 px before the button.
+    """
+    width, height = SHOP_ROW
+    image.alpha_composite(ui.recess("Paper", width, height), (left, top))
+    image.alpha_composite(icon, (left + 4, top + (height - icon.height) // 2))
+    button_left, button_top = left + width - 4 - SHOP_BUTTON_WIDTH, top + 4
+    # The digits of the text sit on the digits of the price, 6 px under the top of the button
+    digits_top, digits_bottom = FONT.getbbox("0")[1::2]
+    text_top = button_top + 6 - digits_top
     draw = ImageDraw.Draw(image)
-    if bought:
-        draw.rectangle((0, 0, 4, 4), fill=LAMP[BASE])
-        draw.point((1, 1), fill=LAMP[LIGHTEST])
+    write(draw, left + 24, text_top, name, TEXT)
+    state_right = button_left - 6
+    if isinstance(state, str):
+        write(draw, left, text_top, state, TEXT, state_right - left)
     else:
-        draw.rectangle((0, 0, 4, 4), outline=KEY)
-    for corner in ((0, 0), (4, 0), (0, 4), (4, 4)):
-        image.putpixel(corner, (0, 0, 0, 0))
-    return image
-
-
-def shop_row(image, column, row, name, second, price, enabled):
-    """Row of the shop in a recess: the name, under it the dots of tiers or a text, the price button on the right."""
-    left, top = SHOP_COLUMNS[column], SHOP_ROWS_TOP + row * SHOP_ROWS_STEP
-    image.alpha_composite(ui.recess("Normal", *SHOP_ROW), (left, top))
-    draw = ImageDraw.Draw(image)
-    write(draw, left + 4, top + 3, name, TEXT)
-    if isinstance(second, str):
-        write(draw, left + 4, top + 17, second, TEXT)
-    else:
-        tiers, bought = second
-        # Dots sit on the digits of the line under the name
-        digits_top, digits_bottom = FONT.getbbox("0")[1::2]
-        middle = top + 17 + (digits_top + digits_bottom) // 2
+        tiers, bought = state
+        middle = text_top + (digits_top + digits_bottom) // 2
+        # Dots 2 px apart, their middle on the middle of the digits
+        step = ui.TIER_DOT_SIZE + 2
         for tier in range(tiers):
-            image.alpha_composite(dot(tier < bought), (left + 4 + tier * 7, middle - 2))
-    put_button(image, left + 64, top + 6, 30, str(price), enabled)
+            dot = ui.tier_dot("Full" if tier < bought else "Empty")
+            image.alpha_composite(dot, (state_right - tiers * step + 2 + tier * step, middle - ui.TIER_DOT_SIZE // 2))
+    put_button(image, button_left, button_top, SHOP_BUTTON_WIDTH, str(price), enabled)
 
 
-def shop_content(image):
-    """Title, money, upgrades, supplies and the treatment, the top of the middle column stays free for the carriers."""
+def shop_content(image, sheets):
+    """Headers of the columns, upgrades and the carrier on the left, supplies on the right and the treatment under them."""
     draw = ImageDraw.Draw(image)
-    write(draw, 6, 4, "Obchod", INK)
-    write(draw, 234, 4, "peniaze", INK, 50)
-    write(draw, 286, 4, str(MONEY), INK, 28)
-    write(draw, 6, 20, "Vylepšenia", INK)
-    write(draw, 216, 20, "Zásoby", INK)
-    for row, (name, tiers, bought, price) in enumerate(UPGRADES):
-        shop_row(image, 0, row, name, (tiers, bought), price, price <= MONEY)
-    shop_row(image, 1, 3, "Ošetrenie", "80/100", 20, True)
-    for row, (name, count, price, at_limit) in enumerate(SUPPLIES):
-        shop_row(image, 2, row, name, count, price, not at_limit and price <= MONEY)
+    write(draw, SHOP_COLUMNS[0], 4, "Vylepšenia", INK)
+    write(draw, SHOP_COLUMNS[1], 4, "Zásoby", INK)
+    # An upgrade shows its bought tier, the icon and the full dots
+    upgrades = [(sheets[icon][bought - 1], name, (tiers, bought), price, price <= MONEY) for name, icon, tiers, bought, price in UPGRADES]
+    count, price = CARRIERS
+    upgrades.append((sheets["CarrierIcon"][0], "Dopravca", str(count), price, price <= MONEY))
+    supplies = [
+        (sheets[icon][0], name, count, price, not at_limit and price <= MONEY)
+        for name, icon, count, price, at_limit in SUPPLIES
+    ]
+    for left, rows in zip(SHOP_COLUMNS, (upgrades, supplies)):
+        for row, content in enumerate(rows):
+            shop_row(image, left, SHOP_ROWS_TOP + row * SHOP_ROWS_STEP, *content)
+    health, price = TREATMENT
+    shop_row(image, *TREATMENT_ROW, sheets["TreatmentIcon"][0], "Ošetrenie", health, price, price <= MONEY)
 
 
 def beam(width, height, random_source):
@@ -268,9 +269,10 @@ def paper():
     return specked(PAPER, (94, 3, 3), "ScreenPaper")
 
 
-def plaster():
-    """Plaster of the shop sprite with a few specks."""
-    return specked(PLASTER, (90, 5, 5), "ScreenPlaster")
+def save():
+    """The frame with the empty paper, the scene lays the content of each screen over it."""
+    ui.SPRITES.mkdir(parents=True, exist_ok=True)
+    sprites.save_sprite(framed(paper()), ui.SPRITES / "ScreenFrame.png")
 
 
 def preview():
@@ -278,11 +280,11 @@ def preview():
     sheets = icons.build()
     view = hud.hud(background.surface_view(background.build(), background.world_front(buildings.build())), sheets)
     PREVIEWS.mkdir(parents=True, exist_ok=True)
-    for name, version, field, content in (
-        ("board", BOARD_VERSION, paper, lambda image: board_content(image, sheets["CoinIcon"][0])),
-        ("shop", SHOP_VERSION, plaster, shop_content),
+    for name, version, content in (
+        ("board", BOARD_VERSION, lambda image: board_content(image, sheets["CoinIcon"][0])),
+        ("shop", SHOP_VERSION, lambda image: shop_content(image, sheets)),
     ):
-        image = field()
+        image = paper()
         content(image)
         frame = view.copy()
         frame.alpha_composite(framed(image), WINDOW_POSITION)
@@ -291,4 +293,5 @@ def preview():
 
 
 if __name__ == "__main__":
+    save()
     preview()

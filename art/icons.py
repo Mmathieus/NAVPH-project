@@ -5,10 +5,10 @@ Run from the repo root: python art/icons.py
 Every icon is 16 x 16 px and shown at the scale of the game like the font, a pixel of an icon is a pixel of the game.
 HUD: coin, carrier on a trip, idle and idle without a route, arrows of its direction, support, torch, ladder, first aid kit.
 The mouse with its right button lit stands for the key of the support.
-Shop: a frame for every tier of the pickaxe, lamp and basket, the carrier is the one on a trip in the HUD.
+Shop: a frame for every tier of the pickaxe, lamp and basket, the carrier on a trip from the HUD, a sticking plaster for the treatment.
 Support, torch and ladder come from the sprites of art/supplies.py, the pickaxe from its template in art/miner.py.
 Sheets go to MeineMine/Assets/Sprites/Icons/, frames side by side, tiers from the first.
-The preview goes to art/previews/icons.png: every icon, then the HUD and the shop at the game's 3x scale.
+The preview goes to art/previews/icons.png: every icon, then the HUD at the game's 3x scale, the shop is in art/screens.py.
 """
 from typing import NamedTuple
 
@@ -37,6 +37,8 @@ JACKET = palette.ramp("707A4A")
 TROUSERS = palette.ramp("5A5A62")
 WOOD = palette.ramp(palette.WOOD)
 WARNING = palette.ramp(palette.WARNING)
+STRIP = palette.ramp("D49A66")
+PAD = palette.ramp("EFE3CC")
 
 # Letters of the carrier as a ramp and its tone, Z is the leather strap, digits are tones of the wicker basket and x, n, g its ore
 CARRIER_MARKS = {
@@ -116,6 +118,29 @@ FIRST_AID_KIT = (
     "................",
     "................",
 )
+
+# Sticking plaster of the treatment from the bottom left to the top right, lit from the top left.
+# Digits are tones of the strip and 0 its holes, a, b and c the dark, base and light tone of the pad in the middle.
+# The cross belongs to the first aid kit and a heart would be red like the warnings (game.md 10).
+BANDAGE = (
+    "................",
+    "..........OOO...",
+    ".........O332O..",
+    "........O33222O.",
+    ".......O332201O.",
+    "......Occ22011O.",
+    ".....Occbb211O..",
+    "....Occbbba1O...",
+    "...O3cbbbaaO....",
+    "..O332bbaaO.....",
+    ".O33022aaO......",
+    ".O302211O.......",
+    ".O22211O........",
+    "..O211O.........",
+    "...OOO..........",
+    "................",
+)
+BANDAGE_MARKS = {"a": (PAD, DARK), "b": (PAD, BASE), "c": (PAD, LIGHT), **{str(tone): (STRIP, tone) for tone in range(4)}}
 
 # Direction of a carrier before the countdown, drawn up and turned for down.
 # White with strokes of 1 px like a letter of the font, Unity tints it to the colour of the text.
@@ -278,6 +303,10 @@ def first_aid_kit():
     return miner.template_image(FIRST_AID_KIT, {"O": OUTLINE, "W": CROSS} | {str(tone): FIRST_AID[tone] for tone in range(5)})
 
 
+def bandage():
+    return miner.template_image(BANDAGE, colors_of(BANDAGE_MARKS))
+
+
 def pickaxe(tier):
     """Template of the pickaxe in the miner's hand, upright."""
     template = miner.PICKAXES[tier]
@@ -352,6 +381,7 @@ def build():
         "TorchIcon": [torch()],
         "LadderIcon": [ladder()],
         "FirstAidKitIcon": [first_aid_kit()],
+        "TreatmentIcon": [bandage()],
         "PickaxeIcon": [pickaxe(tier) for tier in miner.PICKAXES],
         "LampIcon": [lamp(tier) for tier in LAMPS],
         "BasketIcon": [basket(tier) for tier in BASKETS],
@@ -365,7 +395,7 @@ def save(sheets):
 
 
 def preview(sheets):
-    """Every icon enlarged, then the HUD over the darkness and the shop at the game's 3x scale, with the font of the game."""
+    """Every icon enlarged, then the HUD over the darkness at the game's 3x scale, with the font of the game."""
     scale = 6
     label_width = 170
     gap = 8
@@ -387,7 +417,7 @@ def preview(sheets):
 
     # VT323 at the size of the game (game.md 10), smoothed like TextMeshPro draws it
     font = ImageFont.truetype(str(FONT), 12.5)
-    game = Image.new("RGBA", (360, 200))
+    game = Image.new("RGBA", (360, 68))
     darkness = blocks.build_darkness()
     for y in range(game.height // SIZE + 1):
         for x in range(game.width // SIZE + 1):
@@ -426,18 +456,6 @@ def preview(sheets):
     )
     for column, (name, count, key, end) in enumerate(supply_slots):
         slot(8 + column * 76, 40, 72, sheets[name][0], count, key, end)
-
-    # Shop: every tier in a row with its price, the carrier and supplies under them
-    shop = (
-        [(sheets["PickaxeIcon"][tier - 1], f"Krompáč {tier}", price) for tier, price in ((1, ""), (2, "50"), (3, "150"), (4, "300"))],
-        [(sheets["LampIcon"][tier - 1], f"Lampa {tier}", price) for tier, price in ((1, ""), (2, "80"), (3, "200"))]
-        + [(sheets["CarrierIcon"][0], "Dopravca", "20")],
-        [(sheets["BasketIcon"][tier - 1], f"Kôš {tier}", price) for tier, price in ((1, ""), (2, "50"), (3, "120"))]
-        + [(sheets["FirstAidKitIcon"][0], "Lekárnička", "75")],
-    )
-    for column, rows in enumerate(shop):
-        for row, (icon, label, price) in enumerate(rows):
-            slot(8 + column * 104, 72 + row * 24, 100, icon, label, price)
 
     game = game.resize((game.width * 3, game.height * 3), Image.NEAREST).convert("RGB")
     result = Image.new("RGB", (max(catalog.width, game.width + 2 * gap), catalog.height + game.height + gap), background)
