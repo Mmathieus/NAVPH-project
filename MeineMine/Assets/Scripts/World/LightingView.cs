@@ -16,7 +16,8 @@ namespace MeineMine
         private static readonly Vector2Int[] Sides = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
         [SerializeField] private World _world;
-        [SerializeField] private MinerMovement _miner;
+        [FormerlySerializedAs("_miner")]
+        [SerializeField] private MinerMovement _movement;
         [SerializeField] private Upgrades _upgrades;
         [SerializeField] private UpgradeType _lamp;
         [Tooltip("Lamp tier from which the lamp is electric, white and steady, GDD 5.2")]
@@ -89,7 +90,7 @@ namespace MeineMine
             // The lamp is on the helmet, in the cell above the feet
             bool isElectric = _upgrades.TierOf(_lamp) >= _electricLampTier;
             AddLight(
-                CenterOf(_miner.Cell + Vector2Int.up),
+                CenterOf(_movement.Cell + Vector2Int.up),
                 _upgrades.ValueOf(_lamp),
                 isElectric ? 1f : FlickerOf(LampFlickerRow),
                 isElectric ? Color.white : warm
