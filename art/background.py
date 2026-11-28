@@ -5,6 +5,7 @@ Run from the repo root: python art/background.py
 Only nature, mountains and forest are two layers of parallax: the camera passes them slower than the world, the mountains slowest.
 The sky is the plain camera colour Sky, it needs no sprite.
 Layers repeat sideways without a seam, a block of each lies under the horizon and hides behind the grass.
+The forest past the world edge does not move, it stands on the surface beside the world and the miner stops at it (game.md 8).
 Sheets go to MeineMine/Assets/Sprites/Background/.
 The preview goes to art/previews/background.png: the sprites, then the camera view at the buildings.
 The animation goes to art/previews/background.gif: the miner walks past the buildings, then a gust of wind blows leaves.
@@ -41,6 +42,26 @@ WHITE = (255, 255, 252, 255)
 # Birds are far away, darkness mixed with the sky
 BIRD_MIX = 0.35
 LEAVES = (palette.ramp("6E9A3C"), palette.ramp("D4A03C"))
+# The forest past the world edge stands in front, with the outline of the buildings and fuller colours than the far forest
+SPRUCE = palette.ramp("3F6E4A")
+FOLIAGE = palette.ramp("5E8C3E")
+TRUNK = palette.ramp("6E4C34")
+
+# Frame of the forest past the world edge: the camera margin of 8 blocks (CameraFollow) and 48 px over the world.
+# The branches of the first trees hang over the miner there.
+EDGE_OVERHANG = 48
+EDGE_FRAME = (8 * SIZE + EDGE_OVERHANG, 240)
+# Trees from the back: kind, pixels from the edge to the trunk, size, whether it stands in the darker back row
+EDGE_TREES = (
+    ("spruce", 52, 226, True), ("spruce", 98, 230, True), ("spruce", 140, 222, True),
+    ("spruce", 34, 208, True), ("broadleaf", 80, 36, True), ("spruce", 122, 200, True),
+    ("broadleaf", 22, 32, False), ("spruce", 62, 186, False), ("broadleaf", 108, 30, False),
+    ("bush", 30, 12, False), ("bush", 80, 13, False), ("bush", 124, 11, False),
+)
+# The miner stands flush with the edge, his feet 6 px before it, and his pickaxe reaches 12 px past it at most.
+# Under this height the forest keeps a gap of 2 px from the pickaxe, crowns hang over the miner only above it.
+CLEAR_DISTANCE = 15
+CLEAR_HEIGHT = 38
 
 # Ridges from the back: number of peaks, their height and slope range, haze
 # Slope is the rise in pixels per pixel across, the far ridge is paler
@@ -232,12 +253,167 @@ def pixels(rows, colors, size, corner):
     return image
 
 
+def shifted(colors, tone, shift):
+    return colors[min(LIGHTEST, max(DARKEST, tone + shift))]
+
+
+def outlined(layer):
+    """The layer with a dark line around everything drawn on it, like the buildings."""
+    pixels = layer.load()
+    edge = [
+        (x, y) for y in range(layer.height) for x in range(layer.width)
+        if pixels[x, y][3] == 0 and any(
+            0 <= x + dx < layer.width and 0 <= y + dy < layer.height and pixels[x + dx, y + dy][3] == 255
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+        )
+    ]
+    for x, y in edge:
+        pixels[x, y] = buildings.OUTLINE
+    return layer
+
+
+def put_inside(pixels, x, y, color):
+    """Pixel of the edge forest, the part outside the frame is cut off."""
+    if 0 <= x < EDGE_FRAME[0] and 0 <= y < EDGE_FRAME[1]:
+        pixels[x, y] = color
+
+
+def edge_trunk(pixels, center, top, shift):
+    for height in range(top):
+        for across in range(-2, 2):
+            tone = LIGHT if across == -2 else DARK if across == 1 else BASE
+            put_inside(pixels, center + across, EDGE_FRAME[1] - 1 - height, shifted(TRUNK, tone, shift))
+
+
+def edge_spruce(random_source, center, height, shift):
+    """Spruce from tiers of branches, each tier widest at its drooping lower edge, lit from the left."""
+    layer = Image.new("RGBA", EDGE_FRAME)
+    pixels = layer.load()
+    edge_trunk(pixels, center, height - 8, shift)
+    tier = 11
+    widest = height * 0.19
+    # The branches start above the room of the miner
+    low = CLEAR_HEIGHT + 4
+    crown = height - low
+    for level in range(low, height):
+        share = (level - low) / crown
+        local = (level - low) % tier
+        half = widest * (1 - share) * (0.6 + 0.4 * (1 - local / tier)) + 1
+        for across in range(-math.ceil(half), math.ceil(half) + 1):
+            if abs(across) > half or (local == 0 and random_source.random() < 0.3):
+                continue
+            tone = LIGHT if across < -half * 0.35 else DARK if across > half * 0.25 else BASE
+            if local == 0:
+                tone -= 1
+            elif local == tier - 1 and across < 0:
+                tone += 1
+            put_inside(pixels, center + across, EDGE_FRAME[1] - 1 - level, shifted(SPRUCE, tone, shift))
+    for level in range(height, height + 3):
+        put_inside(pixels, center, EDGE_FRAME[1] - 1 - level, shifted(SPRUCE, LIGHT, shift))
+    return outlined(layer)
+
+
+def puffs_crown(pixels, random_source, center_x, center_y, radius, count, shift, bottom, bound=None):
+    """Crown of round puffs, each lit from above and the left, lower and right puffs darker, its lowest pixel at the bottom."""
+    puffs = [
+        (
+            center_x + random_source.uniform(-0.6, 0.6) * radius,
+            center_y + random_source.uniform(-0.5, 0.5) * radius,
+            random_source.uniform(0.45, 0.62) * radius,
+        )
+        for _ in range(count)
+    ]
+    lift = max(puff_y + puff_radius for _, puff_y, puff_radius in puffs) - bottom
+    puffs = [(puff_x, puff_y - lift, puff_radius) for puff_x, puff_y, puff_radius in puffs]
+    # Bound is the x the crown must not reach past, with its side: (x, 1) keeps it right of x, (x, -1) left of it
+    if bound is not None:
+        limit, side = bound
+        if side > 0:
+            push = max(0, limit - min(puff_x - puff_radius for puff_x, _, puff_radius in puffs))
+        else:
+            push = min(0, limit - max(puff_x + puff_radius for puff_x, _, puff_radius in puffs))
+        puffs = [(puff_x + push, puff_y, puff_radius) for puff_x, puff_y, puff_radius in puffs]
+    for y in range(int(center_y - radius * 1.3), int(center_y + radius * 1.3)):
+        for x in range(int(center_x - radius * 1.4), int(center_x + radius * 1.4)):
+            deepest = None
+            for puff_x, puff_y, puff_radius in puffs:
+                depth = 1 - math.hypot(x + 0.5 - puff_x, y + 0.5 - puff_y) / puff_radius
+                if depth >= 0 and (deepest is None or depth > deepest[0]):
+                    deepest = (depth, (x + 0.5 - puff_x) / puff_radius, (puff_y - y - 0.5) / puff_radius, puff_y)
+            if deepest is None:
+                continue
+            _, across, up, puff_y = deepest
+            light = up * 0.9 - across * 0.4 - (puff_y - center_y) / radius * 0.5
+            tone = LIGHTEST if light > 0.8 else LIGHT if light > 0.25 else BASE if light > -0.35 else DARK
+            put_inside(pixels, x, y, shifted(FOLIAGE, tone, shift))
+
+
+def edge_broadleaf(random_source, center, radius, shift):
+    """Broadleaf tree, a trunk under a crown of puffs high enough for the miner to stand under it."""
+    layer = Image.new("RGBA", EDGE_FRAME)
+    pixels = layer.load()
+    low = CLEAR_HEIGHT + 4
+    edge_trunk(pixels, center, low + radius, shift)
+    bottom = EDGE_FRAME[1] - 1 - low
+    puffs_crown(pixels, random_source, center + 2, bottom - radius, radius, 9, shift, bottom)
+    return outlined(layer)
+
+
+def edge_bush(random_source, center, radius, shift, side):
+    """Bush on the ground, pushed out of the room of the miner at the edge."""
+    layer = Image.new("RGBA", EDGE_FRAME)
+    # 1 px more for the outline, 1 px for the rounding of a puff edge
+    bound = (
+        (EDGE_OVERHANG + CLEAR_DISTANCE + 2, 1) if side > 0 else (EDGE_FRAME[0] - EDGE_OVERHANG - CLEAR_DISTANCE - 3, -1)
+    )
+    bottom = EDGE_FRAME[1] - 1
+    puffs_crown(layer.load(), random_source, center, EDGE_FRAME[1] - radius * 0.8, radius, 5, shift - 1, bottom, bound)
+    return outlined(layer)
+
+
+def violations(image, side):
+    """Pixels of the forest in the room the miner and his pickaxe need at the edge, there must be none."""
+    pixels = image.load()
+    edge = EDGE_OVERHANG if side > 0 else EDGE_FRAME[0] - EDGE_OVERHANG
+    count = 0
+    for height in range(CLEAR_HEIGHT):
+        for x in range(EDGE_FRAME[0]):
+            inside = x < edge + CLEAR_DISTANCE if side > 0 else x > edge - 1 - CLEAR_DISTANCE
+            if inside and pixels[x, EDGE_FRAME[1] - 1 - height][3] > 0:
+                count += 1
+    return count
+
+
+def edge_forest(side):
+    """Forest from the edge outwards, side 1 right of the world and -1 left of it, the edge EDGE_OVERHANG from the world side."""
+    random_source = random.Random("EdgeForest")
+    image = Image.new("RGBA", EDGE_FRAME)
+    for kind, distance, size, is_back in EDGE_TREES:
+        shift = -1 if is_back else 0
+        # The trunk is 4 px wide from 2 left of its centre -> a trunk at distance 2 starts right on the edge
+        center = EDGE_OVERHANG + distance if side > 0 else EDGE_FRAME[0] - EDGE_OVERHANG - distance - 1
+        if kind == "spruce":
+            layer = edge_spruce(random_source, center, size, shift)
+        elif kind == "broadleaf":
+            layer = edge_broadleaf(random_source, center, size, shift)
+        else:
+            layer = edge_bush(random_source, center, size, shift, side)
+        image.alpha_composite(layer)
+    # A tree moved or grown into the room of the miner would block him or his pickaxe at the edge
+    count = violations(image, side)
+    if count > 0:
+        raise ValueError(f"The forest on side {side} has {count} pixels in the room of the miner")
+    return image
+
+
 def build():
     """Renders every sheet, returns {file name: frames}."""
     random_source = random.Random("Clouds")
     return {
         "Mountains": [mountains()],
         "Forest": [forest()],
+        # The right forest first, its edge lies EDGE_OVERHANG from the left of the frame, the left one mirrored
+        "EdgeForest": [edge_forest(1), edge_forest(-1)],
         "Clouds": [cloud(random_source, *size) for size in CLOUD_SIZES],
         "Bird": [
             pixels(frame, {"x": mix(palette.hex_to_rgb(palette.DARKNESS), SKY, BIRD_MIX)}, BIRD_FRAME, (0, 1))
@@ -405,6 +581,7 @@ def preview(sheets, building_sheets):
     rows = [
         ("Mountains", [enlarged(sheets["Mountains"][0], scale)]),
         ("Forest", [enlarged(sheets["Forest"][0], scale)]),
+        ("EdgeForest", [enlarged(sprites.sheet(sheets["EdgeForest"]), scale)]),
         ("Clouds", [enlarged(sprites.sheet(sheets["Clouds"]), scale)]),
         ("Bird, Leaf", [enlarged(sprites.sheet(sheets["Bird"]), 6), enlarged(grid(sheets["Leaf"], len(LEAF_FRAMES)), 6)]),
     ]

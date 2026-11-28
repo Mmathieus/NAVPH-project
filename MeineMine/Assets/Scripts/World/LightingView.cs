@@ -16,6 +16,8 @@ namespace MeineMine
         private static readonly Vector2Int[] Sides = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
         [SerializeField] private World _world;
+        [Tooltip("The margin it shows past the world edge is lit and dark like the world")]
+        [SerializeField] private CameraFollow _camera;
         [FormerlySerializedAs("_miner")]
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Upgrades _upgrades;
@@ -51,13 +53,15 @@ namespace MeineMine
         [Tooltip("Share of the darkness block over a dim cell for each missing brightness, so the steps join the darkness")]
         [SerializeField] private float _darknessBlend = 0.7f;
 
-        // Indexed [x, y] like World, with the sky rows on top, without flicker
+        // Pixel of the light texture in the cell (0, 0), the margin lies left of it and under it
+        private Vector2Int _origin;
+        // Indexed by the pixel of the cell (cell + _origin), with the margin and the sky rows on top, without flicker
         private float[,] _brightness;
         // Indexed the same, the tint of the strongest light in the cell times its flicker
         private Color[,] _tints;
         // Indexed the same, daylight never changes -> worked out once, a cell the lights left goes back to it
         private float[,] _daylight;
-        // Alpha of the darkness block in each cell of the world, only a change is drawn
+        // Indexed the same without the sky rows, alpha of the darkness block in each cell under the surface, only a change is drawn
         private float[,] _drawnDarkness;
         private Texture2D _texture;
         private Color32[] _pixels;
@@ -115,50 +119,54 @@ namespace MeineMine
 
         private void OnFilled()
         {
-            _brightness = new float[_world.Width, _world.Height + SkyRows];
-            _tints = new Color[_world.Width, _world.Height + SkyRows];
-            _daylight = new float[_world.Width, _world.Height + SkyRows];
-            for (int x = 0; x < _world.Width; x++)
+            _origin = new Vector2Int(_camera.SideMargin, _camera.BottomMargin);
+            int width = _world.Width + 2 * _origin.x;
+            int height = _origin.y + _world.Height + SkyRows;
+            _brightness = new float[width, height];
+            _tints = new Color[width, height];
+            _daylight = new float[width, height];
+            for (int x = 0; x < width; x++)
             {
-                for (int y = 0; y < _world.Height + SkyRows; y++)
+                for (int y = 0; y < height; y++)
                 {
-                    _daylight[x, y] = DaylightAt(new Vector2Int(x, y));
+                    _daylight[x, y] = DaylightAt(new Vector2Int(x, y) - _origin);
                     _brightness[x, y] = _daylight[x, y];
                     _tints[x, y] = Color.white;
                 }
             }
-            _drawnDarkness = new float[_world.Width, _world.Height];
+            _drawnDarkness = new float[width, _origin.y + _world.Height];
             // Without mipmaps and filtering each pixel stays one sharp cell.
             // An sRGB texture like the sprites -> brightness 0.5 halves their color as in the preview.
-            _texture = new Texture2D(_world.Width, _world.Height + SkyRows, TextureFormat.RGBA32, false)
+            _texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp
             };
-            _pixels = new Color32[_texture.width * _texture.height];
-            // 1 pixel per unit -> 1 pixel per cell, a tight outline would follow the still empty texture -> FullRect
+            _pixels = new Color32[width * height];
+            // 1 pixel per unit -> 1 pixel per cell, a tight outline would follow the still empty texture -> FullRect.
+            // The pivot is a share of the size, in the pixel of the cell (0, 0) -> it lies on the light at the origin of the grid.
             _light.lightCookieSprite = Sprite.Create(
                 _texture,
-                new Rect(0, 0, _texture.width, _texture.height),
-                Vector2.zero,
+                new Rect(0, 0, width, height),
+                new Vector2((float)_origin.x / width, (float)_origin.y / height),
                 1,
                 0,
                 SpriteMeshType.FullRect
             );
-            for (int x = 0; x < _world.Width; x++)
+            for (int x = 0; x < width; x++)
             {
-                for (int y = 0; y < _world.Height; y++)
+                for (int y = 0; y < _origin.y + _world.Height; y++)
                 {
-                    _darkness.SetTile(new Vector3Int(x, y, 0), _darknessTile);
+                    _darkness.SetTile((Vector3Int)(new Vector2Int(x, y) - _origin), _darknessTile);
                     _drawnDarkness[x, y] = 1f;
                 }
             }
             // Daylight never changes -> every cell is drawn once here, later only the cells the lights reach
-            for (int x = 0; x < _texture.width; x++)
+            for (int x = 0; x < width; x++)
             {
-                for (int y = 0; y < _texture.height; y++)
+                for (int y = 0; y < height; y++)
                 {
-                    DrawCell(x, y);
+                    DrawCell(new Vector2Int(x, y) - _origin);
                 }
             }
         }
@@ -198,12 +206,13 @@ namespace MeineMine
                     }
                     float step = Vector2.Distance(CenterOf(cell), center) <= radius ? 1f : _falloffBrightness;
                     float brightness = step * _brightnessThroughRock[depth];
+                    Vector2Int pixel = cell + _origin;
                     // The strongest light gives the cell its brightness and tint, lights do not add up
-                    if (brightness > _brightness[cell.x, cell.y])
+                    if (brightness > _brightness[pixel.x, pixel.y])
                     {
-                        _brightness[cell.x, cell.y] = brightness;
+                        _brightness[pixel.x, pixel.y] = brightness;
                         // Only the light texture flickers -> the darkness block changes only when a light moves
-                        _tints[cell.x, cell.y] = tint * flicker;
+                        _tints[pixel.x, pixel.y] = tint * flicker;
                         _litCells.Add(cell);
                     }
                     // The cell itself does not dim its own light, only the cells behind it
@@ -215,7 +224,9 @@ namespace MeineMine
                     foreach (Vector2Int side in Sides)
                     {
                         Vector2Int next = cell + side;
-                        bool isOnTexture = next.x >= 0 && next.x < width && next.y >= 0 && next.y < height;
+                        // The margin is rock like the world -> darkness never covers the part of the miner that reaches into it
+                        Vector2Int nextPixel = next + _origin;
+                        bool isOnTexture = nextPixel.x >= 0 && nextPixel.x < width && nextPixel.y >= 0 && nextPixel.y < height;
                         if (!isOnTexture || Vector2.Distance(CenterOf(next), center) > radius + _falloffBlocks)
                         {
                             continue;
@@ -236,19 +247,20 @@ namespace MeineMine
             // Last frame's cells are drawn too -> a cell the light left shows daylight again
             foreach (Vector2Int cell in _lastLitCells)
             {
-                DrawCell(cell.x, cell.y);
+                DrawCell(cell);
             }
             foreach (Vector2Int cell in _litCells)
             {
-                DrawCell(cell.x, cell.y);
+                DrawCell(cell);
             }
             _texture.SetPixels32(_pixels);
             _texture.Apply();
             // The lights of the next frame start from daylight
             foreach (Vector2Int cell in _litCells)
             {
-                _brightness[cell.x, cell.y] = _daylight[cell.x, cell.y];
-                _tints[cell.x, cell.y] = Color.white;
+                Vector2Int pixel = cell + _origin;
+                _brightness[pixel.x, pixel.y] = _daylight[pixel.x, pixel.y];
+                _tints[pixel.x, pixel.y] = Color.white;
             }
             // Swap -> this frame's cells become last frame's, the other list is emptied for the next frame
             (_litCells, _lastLitCells) = (_lastLitCells, _litCells);
@@ -256,21 +268,22 @@ namespace MeineMine
         }
 
         /// <summary>Brightness of one cell into the light texture, its darkness block only when its alpha changed</summary>
-        private void DrawCell(int x, int y)
+        private void DrawCell(Vector2Int cell)
         {
+            Vector2Int pixel = cell + _origin;
             // Color converts to Color32 on its own, each channel rounded to 0 to 255
-            Color color = _tints[x, y] * _brightness[x, y];
-            _pixels[y * _texture.width + x] = new Color(color.r, color.g, color.b, 1f);
+            Color color = _tints[pixel.x, pixel.y] * _brightness[pixel.x, pixel.y];
+            _pixels[pixel.y * _texture.width + pixel.x] = new Color(color.r, color.g, color.b, 1f);
             // The sky rows have no darkness block
-            if (y >= _world.Height)
+            if (cell.y >= _world.Height)
             {
                 return;
             }
-            float alpha = _brightness[x, y] > 0 ? (1 - _brightness[x, y]) * _darknessBlend : 1f;
-            if (alpha != _drawnDarkness[x, y])
+            float alpha = _brightness[pixel.x, pixel.y] > 0 ? (1 - _brightness[pixel.x, pixel.y]) * _darknessBlend : 1f;
+            if (alpha != _drawnDarkness[pixel.x, pixel.y])
             {
-                _darkness.SetColor(new Vector3Int(x, y, 0), new Color(1, 1, 1, alpha));
-                _drawnDarkness[x, y] = alpha;
+                _darkness.SetColor((Vector3Int)cell, new Color(1, 1, 1, alpha));
+                _drawnDarkness[pixel.x, pixel.y] = alpha;
             }
         }
 

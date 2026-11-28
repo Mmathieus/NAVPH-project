@@ -4,7 +4,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace MeineMine
 {
-    /// <summary>Smoothly follows the miner with the camera and stops it at the world edge</summary>
+    /// <summary>Smoothly follows the miner with the camera and stops it a margin past the world edge</summary>
     [RequireComponent(typeof(PixelPerfectCamera))]
     public class CameraFollow : MonoBehaviour
     {
@@ -12,12 +12,20 @@ namespace MeineMine
         [SerializeField] private Transform _miner;
         [Tooltip("Seconds, about how long the camera takes to catch up with the miner, 0 follows at once")]
         [SerializeField] private float _smoothTime = 0.2f;
+        [Tooltip("Blocks the view goes past the sides of the world, with fewer the HUD covers the miner at the edge (game.md 8)")]
+        [SerializeField] private int _sideMargin = 8;
+        [Tooltip("Blocks the view goes under the bottom of the world")]
+        [SerializeField] private int _bottomMargin = 2;
 
         private PixelPerfectCamera _pixelPerfectCamera;
         // Blocks per second, SmoothDamp keeps it from frame to frame
         private Vector2 _velocity;
         // False before the first frame
         private bool _isFollowing;
+
+        // The world view and the lighting draw the margin too -> the number is only here
+        public int SideMargin => _sideMargin;
+        public int BottomMargin => _bottomMargin;
 
         // The background moves after it in the same frame, in its own LateUpdate it could run before the camera
         public event Action Moved;
@@ -34,8 +42,11 @@ namespace MeineMine
             float halfHeight = _pixelPerfectCamera.refResolutionY * 0.5f / _pixelPerfectCamera.assetsPPU;
             // Middle of the body, the miner is 2 blocks high
             Vector2 target = (Vector2)_miner.position + Vector2.up;
-            // The view never reaches past the sides and the bottom of the world, above the surface is only sky
-            target = new Vector2(Mathf.Clamp(target.x, halfWidth, _world.Width - halfWidth), Mathf.Max(target.y, halfHeight));
+            // The view stops a margin past the sides and the bottom of the world, above the surface is only sky
+            target = new Vector2(
+                Mathf.Clamp(target.x, halfWidth - _sideMargin, _world.Width + _sideMargin - halfWidth),
+                Mathf.Max(target.y, halfHeight - _bottomMargin)
+            );
             // The first frame jumps straight onto the miner -> the game does not start with the camera flying in.
             // Unscaled time -> behind an open screen the camera settles on the miner and does not catch up after it closes.
             Vector2 position = _isFollowing

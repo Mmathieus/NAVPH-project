@@ -53,7 +53,7 @@ namespace MeineMine
             {
                 return;
             }
-            // Out of reach, covered by rubble, wedged by a support, needed by the foundation, no block at all or a full basket.
+            // Out of reach, covered by rubble, wedged by a support, needed by the foundation, past the edge, no block or a full basket.
             // The digging then starts over.
             if (!CanDig(_target))
             {
@@ -99,11 +99,13 @@ namespace MeineMine
 
         private bool CanDig(Vector2Int cell)
         {
+            // The rock past the world edge only looks like blocks.
             // The foundation under the buildings cannot be dug.
             // A support is wedged into the blocks under and above it -> held digging would not lose it by mistake.
             // A full basket takes no more pieces.
             // The foundation never falls -> a block it needs to hold stays until a support takes over, the costliest check last.
-            return HasBlock(cell)
+            return _world.IsInside(cell)
+                && !_world.IsEmpty(cell)
                 && _world.GetBlock(cell).IsDiggable
                 && !_world.HasSupport(cell + Vector2Int.up)
                 && !_world.HasSupport(cell + Vector2Int.down)
@@ -112,16 +114,17 @@ namespace MeineMine
                 && _ceiling.HoldsFoundationWithout(cell);
         }
 
-        // The cursor can rest past the world edge, on the sky or on a dug cell -> no block there
-        private bool HasBlock(Vector2Int cell)
+        // A block of the world or the rock past its edge, under the surface -> the sky and a dug cell are not solid
+        private bool IsSolid(Vector2Int cell)
         {
-            return _world.IsInside(cell) && !_world.IsEmpty(cell);
+            return cell.y < _world.Height && !_world.IsEmpty(cell);
         }
 
-        // Nothing to dig is no rejected action -> dragging the cursor over a dug tunnel does not flash
+        // Nothing to dig is no rejected action -> dragging the cursor over a dug tunnel does not flash.
+        // The rock past the world edge looks like blocks -> it is rejected like a block that cannot be dug (game.md 8).
         private void Reject()
         {
-            if (_isRejected || !HasBlock(_target))
+            if (_isRejected || !IsSolid(_target))
             {
                 return;
             }

@@ -7,7 +7,7 @@
     Hráč ovláda jedného baníka, ktorý začína hru na povrchu. Baník chodí do strán a~myšou kope bloky v~dosahu okolo seba, nie však cez stenu. Na schod vyjde chôdzou, na vyššiu stenu iba po rebríku. Pri výstupe na schod potrebuje nad hlavou voľno, preto musia byť schody o~blok vyššie ako on. Neskáče, nebojuje a~bloky späť neukladá.
 
     \vspace{1mm}
-    Kamera plynulo sleduje baníka s~pevným priblížením. Na okraji sveta sa zastaví, takže za okraj nikdy nevidno. V~bani vidno iba to, kam dosvieti svetlo.
+    Kamera plynulo sleduje baníka s~pevným priblížením. Za okraj sveta kúsok dovidí, aby baníka pri okraji nezakryl HUD. Svet tam iba pokračuje a~kopať sa v~ňom nedá. V~bani vidno iba to, kam dosvieti svetlo.
 
     \blockgap
     {\small
@@ -21,6 +21,7 @@
       Výška chodby so schodmi & 3~bloky \\
       Dosah kopania           & 3~bloky \\
       Záber kamery            & 40~×~22,5~bloku \\
+      Za okraj sveta          & 8~do strán, 2~dole \\
       \bottomrule
     \end{tabularx}}
   \end{tcolorbox}

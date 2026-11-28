@@ -10,6 +10,8 @@ namespace MeineMine
         private static readonly Vector2Int[] EdgeSides = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
         [SerializeField] private World _world;
+        [Tooltip("The margin it shows past the world edge is drawn too, the world only goes on there")]
+        [SerializeField] private CameraFollow _camera;
         [SerializeField] private Tilemap _blocks;
         [Tooltip("Only ore overlays, its renderer sorts above Blocks")]
         [SerializeField] private Tilemap _ores;
@@ -59,11 +61,19 @@ namespace MeineMine
 
         private void OnFilled()
         {
-            for (int x = 0; x < _world.Width; x++)
+            for (int x = -_camera.SideMargin; x < _world.Width + _camera.SideMargin; x++)
             {
-                for (int y = 0; y < _world.Height; y++)
+                for (int y = -_camera.BottomMargin; y < _world.Height; y++)
                 {
-                    DrawCell(new Vector2Int(x, y));
+                    var cell = new Vector2Int(x, y);
+                    if (_world.IsInside(cell))
+                    {
+                        DrawCell(cell);
+                    }
+                    else
+                    {
+                        DrawMarginCell(cell);
+                    }
                 }
             }
         }
@@ -71,11 +81,12 @@ namespace MeineMine
         private void OnCellChanged(Vector2Int cell)
         {
             DrawCell(cell);
-            // The edges of the neighbours depend on whether this cell is dug
+            // The edges of the neighbours depend on whether this cell is dug, in the margin too
             foreach (Vector2Int side in EdgeSides)
             {
                 Vector2Int neighbour = cell + side;
-                if (_world.IsInside(neighbour))
+                // Only the sky has no edge, every other neighbour of a cell in the world lies in the world or in the margin
+                if (neighbour.y < _world.Height)
                 {
                     _edges.SetTile((Vector3Int)neighbour, EdgeTileOf(neighbour));
                 }
@@ -90,6 +101,16 @@ namespace MeineMine
             _ladders.SetTile((Vector3Int)cell, _world.HasLadder(cell) ? _ladder : null);
             _supports.SetTile((Vector3Int)cell, SupportTileOf(cell));
             _torches.SetTile((Vector3Int)cell, _world.HasTorch(cell) ? _torch : null);
+        }
+
+        /// <summary>A cell of the margin shows the rock of the nearest cell of the world, never dug and without ores</summary>
+        private void DrawMarginCell(Vector2Int cell)
+        {
+            // Beside the world the cell in the same row, under it the bottom row
+            var nearest = new Vector2Int(Mathf.Clamp(cell.x, 0, _world.Width - 1), Mathf.Max(cell.y, 0));
+            BlockType rock = _world.GetRock(nearest);
+            _blocks.SetTile((Vector3Int)cell, rock == _soil && _world.DepthOf(cell) == 0 ? _grass : rock.Tile);
+            _edges.SetTile((Vector3Int)cell, EdgeTileOf(cell));
         }
 
         private TileBase BlockTileOf(Vector2Int cell)
