@@ -381,6 +381,15 @@ def leaves(time, start):
     return gust
 
 
+def surface_view(sheets, front):
+    """Camera view at the buildings with the miner standing on the grass, the view of every preview of the surface."""
+    feet = 19 * SIZE + SIZE / 2
+    pose = miner.POSES["Idle"][0]
+    figure = [(miner.legs(pose), feet - miner.CELL / 2), (miner.body(pose, 1), feet - miner.CELL / 2)]
+    camera = camera_at(feet)
+    return view(sheets, front, camera, 0, figure, camera * SCROLL["Birds"] + 420, [])
+
+
 def preview(sheets, building_sheets):
     """Sprites on the sky, then the camera view at the buildings, all at twice the game's pixels."""
     scale = 2
@@ -400,11 +409,7 @@ def preview(sheets, building_sheets):
         ("Bird, Leaf", [enlarged(sprites.sheet(sheets["Bird"]), 6), enlarged(grid(sheets["Leaf"], len(LEAF_FRAMES)), 6)]),
     ]
     front = world_front(building_sheets)
-    feet = 19 * SIZE + SIZE / 2
-    pose = miner.POSES["Idle"][0]
-    figure = [(miner.legs(pose), feet - miner.CELL / 2), (miner.body(pose, 1), feet - miner.CELL / 2)]
-    camera = camera_at(feet)
-    scene = view(sheets, front, camera, 0, figure, camera * SCROLL["Birds"] + 420, [])
+    scene = surface_view(sheets, front)
     rows.append(("Camera view", [scene.resize((VIEW[0] * scale, VIEW[1] * scale), Image.NEAREST)]))
 
     result = Image.new(

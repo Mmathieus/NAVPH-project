@@ -13,7 +13,6 @@ import blocks
 import buildings
 import icons
 import key_image
-import miner
 import sprites
 import ui
 
@@ -105,16 +104,6 @@ def hud(view, sheets):
     return image
 
 
-def surface():
-    """Camera view at the buildings with the miner, the same as in the preview of art/background.py."""
-    feet = 19 * SIZE + SIZE / 2
-    pose = miner.POSES["Idle"][0]
-    figure = [(miner.legs(pose), feet - miner.CELL / 2), (miner.body(pose, 1), feet - miner.CELL / 2)]
-    camera = background.camera_at(feet)
-    front = background.world_front(buildings.build())
-    return background.view(background.build(), front, camera, 0, figure, camera * background.SCROLL["Birds"] + 420, [])
-
-
 def mine():
     """Camera view on the miner of the GDD key image, cells past the edge of its slice are darkness."""
     scaled = key_image.scene()
@@ -135,7 +124,7 @@ def mine():
 def preview():
     """The surface and the mine side by side, at twice the game's pixels."""
     sheets = icons.build()
-    views = (surface(), mine())
+    views = (background.surface_view(background.build(), background.world_front(buildings.build())), mine())
     gap = 16
     width, height = VIEW[0] * SCALE, VIEW[1] * SCALE
     result = Image.new("RGB", (len(views) * (width + gap) + gap, height + 2 * gap), (24, 22, 26))
