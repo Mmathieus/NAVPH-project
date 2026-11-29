@@ -2,11 +2,12 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Sells the next tier of an upgrade and pieces of supplies and treats the miner, all for money</summary>
+    /// <summary>Sells the next tier of an upgrade, carriers and pieces of supplies and treats the miner, all for money</summary>
     public class Shop : MonoBehaviour
     {
         [SerializeField] private Wallet _wallet;
         [SerializeField] private Upgrades _upgrades;
+        [SerializeField] private Carriers _carriers;
         [SerializeField] private Inventory _inventory;
         [SerializeField] private Health _health;
         [Tooltip("Money per point of health, GDD 5.5")]
@@ -17,6 +18,7 @@ namespace MeineMine
         public int TreatmentPrice => TreatmentPoints * _treatmentPricePerPoint;
         /// <summary>Health is not full and the money covers at least one point</summary>
         public bool CanTreat => TreatmentPoints > 0;
+        public bool CanBuyCarrier => !_carriers.IsAtLimit && _wallet.CanPay(_carriers.NextPrice);
 
         public bool CanBuyUpgrade(UpgradeType upgrade)
         {
@@ -28,6 +30,13 @@ namespace MeineMine
         {
             _wallet.Pay(_upgrades.NextPrice(upgrade));
             _upgrades.Buy(upgrade);
+        }
+
+        /// <summary>Pays for the next carrier and adds him, the caller checks CanBuyCarrier first</summary>
+        public void BuyCarrier()
+        {
+            _wallet.Pay(_carriers.NextPrice);
+            _carriers.Buy();
         }
 
         public bool CanBuySupply(SupplyType supply)

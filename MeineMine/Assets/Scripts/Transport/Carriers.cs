@@ -7,6 +7,9 @@ namespace MeineMine
     /// <summary>Carriers and their trips, an idle carrier takes the basket of the miner to the warehouse, full or on key C</summary>
     public class Carriers : MonoBehaviour
     {
+        /// <summary>One HUD slot each, the price is tuned instead (game.md §5)</summary>
+        public const int Limit = 4;
+
         [SerializeField] private World _world;
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Basket _basket;
@@ -15,6 +18,10 @@ namespace MeineMine
         [SerializeField] private Building _warehouseBuilding;
         [Tooltip("Carriers at the start of the game, GDD chapter 5")]
         [SerializeField] private int _startCount;
+        [Tooltip("Price of the first carrier, GDD chapter 5")]
+        [SerializeField] private int _firstPrice = 20;
+        [Tooltip("Each next carrier costs this many times the one before, GDD chapter 5")]
+        [SerializeField] private float _priceGrowth = 2f;
         [Tooltip("Seconds per step sideways or onto a step, GDD 5.2")]
         [SerializeField] private float _tripTimePerBlock = 0.8f;
         [Tooltip("Seconds per block of a ladder, GDD 5.2")]
@@ -33,8 +40,11 @@ namespace MeineMine
         public IReadOnlyList<Carrier> All => _carriers;
         /// <summary>An idle carrier can come to the miner and back</summary>
         public bool HasRoute => TryGetRouteTime(out _);
+        public bool IsAtLimit => _carriers.Count >= Limit;
+        /// <summary>Price of the next carrier, it grows with the carriers bought</summary>
+        public int NextPrice => Mathf.RoundToInt(_firstPrice * Mathf.Pow(_priceGrowth, _carriers.Count));
 
-        /// <summary>A carrier left, reached the warehouse or came back</summary>
+        /// <summary>A carrier was bought, left, reached the warehouse or came back</summary>
         public event Action CarriersChanged;
         public event Action BasketSwapped;
         /// <summary>Key C was rejected without an idle carrier or a route, the HUD shows it on the carrier slots</summary>
@@ -113,6 +123,13 @@ namespace MeineMine
                 return;
             }
             Swap(idle, routeTime);
+        }
+
+        /// <summary>Adds one idle carrier, the shop pays for him and checks IsAtLimit first</summary>
+        public void Buy()
+        {
+            _carriers.Add(new Carrier());
+            CarriersChanged?.Invoke();
         }
 
         // The first idle carrier in the list, false when all are away
