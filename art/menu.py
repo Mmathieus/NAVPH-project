@@ -10,6 +10,7 @@ A path of trodden earth leads out of the adit, the dusk lights it and the light 
 Clouds of the game float in the sky, all in one purple of dusk.
 The background moves: the torch light flickers by brightness only and the stars blink.
 The clouds stand, moving in pixels of 2 x 2 they jumped and broke the layout of the sky.
+The sprites go to MeineMine/Assets/Sprites/MainMenu, Unity lays the stars, the flicker and the buttons over them.
 The animation goes to art/previews/menu.gif at 2x of the view.
 """
 import math
@@ -33,6 +34,7 @@ SIZE = sprites.SIZE
 VIEW = background.VIEW
 MENU_SCALE = 2
 ART = (VIEW[0] // MENU_SCALE, VIEW[1] // MENU_SCALE)
+SPRITES = sprites.SPRITES / "MainMenu"
 PREVIEW = sprites.PREVIEWS / "menu.gif"
 BACKGROUND = background.build()
 
@@ -84,7 +86,8 @@ DUSK_SKY = (
 CLOUDS = ((1, (6, 24)), (2, (150, 18)), (3, (226, 22)))
 # One colour for the whole cloud, the menu stays calm
 CLOUD_COLOR = "6E3F6C"
-STARS = ((20, 6), (58, 14), (96, 4), (131, 19), (176, 9), (214, 3), (247, 16), (284, 7), (306, 21), (8, 20), (73, 23))
+# None lies under a cloud, Unity lays the stars over the whole background
+STARS = ((20, 6), (96, 4), (131, 19), (176, 9), (214, 3), (247, 16), (284, 7), (306, 21), (8, 20))
 # Dusk dims the world to a cool blue and the forest to a dark shape, the torches light the adit warm
 DUSK = (0.5, (0.7, 0.75, 1.0))
 NEAR = (0.22, 0.22, 0.34)
@@ -381,11 +384,36 @@ def left_torch_share():
     return share
 
 
+def picture():
+    """The background of the sprite: sky, clouds and the land lit by the torches, without the stars."""
+    image = sky_bands()
+    image.alpha_composite(clouds())
+    image.alpha_composite(land(True))
+    return image
+
+
+def unlit_frames():
+    """
+    A frame for each torch: the land without torch light where the torches light it, the share of the torch in alpha.
+    Unity lays them over the background with alpha by the flicker, the same blend as in animation().
+    """
+    lit, unlit = land(True).load(), land(False).load()
+    left_share = left_torch_share().load()
+    frames = [Image.new("RGBA", ART) for _ in TORCHES]
+    for y in range(ART[1]):
+        for x in range(ART[0]):
+            if lit[x, y] != unlit[x, y]:
+                for frame, share in zip(frames, (left_share[x, y], 255 - left_share[x, y])):
+                    frame.putpixel((x, y), unlit[x, y][:3] + (share,))
+    return frames
+
+
 def animation():
     """Frames of the menu over LOOP seconds in pixels of the view."""
     bands, cloud_layer = sky_bands(), clouds()
     lit, unlit = land(True), land(False)
     left_share = left_torch_share()
+    title_image = title()
     frames = []
     for index in range(LOOP * FRAMES_PER_SECOND):
         time = index / FRAMES_PER_SECOND
@@ -393,23 +421,39 @@ def animation():
         # The flicker takes away a share of the torch light only, the steps of light stay put as in the game
         left, right = (Image.blend(unlit, lit, flicker(time, torch)) for torch in range(len(TORCHES)))
         image.alpha_composite(Image.composite(left, right, left_share))
-        frames.append(menu(image))
+        frames.append(menu(image, title_image))
     return frames
 
 
-def menu(art):
+def title():
+    """
+    The title with its outline in pixels of the view, smoothed like TextMeshPro, the sprite is centred on the board.
+    Each layer is a colour with the letters as alpha, so the sprite blends over the board like letters drawn on it.
+    """
+    image = Image.new("RGBA", (TITLE_BOX[2] - TITLE_BOX[0] + 2 * TITLE_OUTLINE, TITLE_BOX[3] - TITLE_BOX[1] + 2 * TITLE_OUTLINE))
+    outline = [((x, y), miner.OUTLINE) for x in (-TITLE_OUTLINE, 0, TITLE_OUTLINE) for y in (-TITLE_OUTLINE, 0, TITLE_OUTLINE)]
+    for (x, y), ink in outline + [((0, 0), TITLE_INK)]:
+        letters = Image.new("L", image.size)
+        ImageDraw.Draw(letters).text(
+            (TITLE_OUTLINE - TITLE_BOX[0] + x, TITLE_OUTLINE - TITLE_BOX[1] + y),
+            TITLE,
+            font=TITLE_FONT,
+            fill=255
+        )
+        layer = Image.new("RGBA", image.size, ink)
+        layer.putalpha(letters)
+        image.alpha_composite(layer)
+    return image
+
+
+def menu(art, title_image):
     """
     The background at 2x with the title over the buttons in the middle.
-    Letters are drawn in pixels of the view and smoothed like TextMeshPro, buttons are their sprite at 2x.
+    Labels are drawn in pixels of the view and smoothed like TextMeshPro, buttons are their sprite at 2x.
     """
     image = art.resize(VIEW, Image.NEAREST)
     draw = ImageDraw.Draw(image)
-    left = (VIEW[0] - TITLE_BOX[2]) // 2
-    top = TITLE_MIDDLE * MENU_SCALE - (TITLE_BOX[1] + TITLE_BOX[3]) // 2
-    for x in (-TITLE_OUTLINE, 0, TITLE_OUTLINE):
-        for y in (-TITLE_OUTLINE, 0, TITLE_OUTLINE):
-            draw.text((left + x, top + y), TITLE, font=TITLE_FONT, fill=miner.OUTLINE)
-    draw.text((left, top), TITLE, font=TITLE_FONT, fill=TITLE_INK)
+    image.alpha_composite(title_image, ((VIEW[0] - title_image.width) // 2, TITLE_MIDDLE * MENU_SCALE - title_image.height // 2))
     button = ui.button("Normal", BUTTON_WIDTH, ui.BUTTON_HEIGHT)
     button = button.resize((button.width * MENU_SCALE, button.height * MENU_SCALE), Image.NEAREST)
     for row, label in enumerate(BUTTONS):
@@ -449,7 +493,16 @@ def changed(view, before):
     return frame
 
 
+def save():
+    """The background at the pixels of the menu, the adit unlit for each torch on a sheet and the title at the pixels of the view."""
+    SPRITES.mkdir(parents=True, exist_ok=True)
+    sprites.save_sprite(picture(), SPRITES / "MenuBackground.png")
+    sprites.save_sprite(sprites.sheet(unlit_frames()), SPRITES / "Unlit.png")
+    sprites.save_sprite(title(), SPRITES / "Title.png")
+
+
 if __name__ == "__main__":
+    save()
     PREVIEW.parent.mkdir(parents=True, exist_ok=True)
     views = [frame.convert("RGB") for frame in animation()]
     # A frame of a GIF holds 256 colours, a view of the menu up to 340 -> the loop starts at the view with the fewest.

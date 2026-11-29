@@ -31,6 +31,13 @@ namespace MeineMine
             }
         }
 
+        // Time and the action maps are global and outlive the scene -> leaving for the menu takes no stopped game along
+        private void OnDestroy()
+        {
+            Time.timeScale = 1f;
+            _minerMap.Enable();
+        }
+
         public void Open(GameObject screen)
         {
             _openScreen = screen;
