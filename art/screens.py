@@ -1,5 +1,5 @@
 """
-Sketch of the screens of the contract board and the shop in Meine Mine.
+Sketch of the screens of the contract board, the shop, the pause and the tip window in Meine Mine.
 
 Run from the repo root: python art/screens.py
 The layout is the Screens canvas of the Game scene: a field of 320 x 180 in the middle of the view.
@@ -8,11 +8,15 @@ The field is the paper of the notes on the board, in the shop it is a price list
 The frame with the paper is one sprite for both screens, MeineMine/Assets/Sprites/UI/ScreenFrame.png.
 Rows are the Paper recess, buttons the Button and tiers the TierDot of art/ui.py.
 Text in a recess stays light as in the HUD, text straight on the field is dark.
-The previews go to art/previews/screens_board.png and screens_shop.png: the surface with the HUD and the open screen at 2x.
+The previews go to art/previews/screens_board.png, screens_shop.png and screens_pause.png: the surface with the HUD at 2x.
+Every screen dims the whole picture behind it, the HUD too (game.md 10).
+screens_rescue.png has the pause with each state of the rescue button (game.md 9).
+The tip goes to screens_tip.png in the mine, screens_tips.png has all tips of GDD 7.3 on one sheet.
+A tip window fits its text, a sentence on a line in the middle (game.md 9).
 """
 import random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 import background
 import buildings
@@ -80,6 +84,62 @@ SHOP_ROWS_STEP = 31
 # The treatment alone in the middle under both columns, the margin under it is the margin at the sides
 TREATMENT_ROW = ((FIELD[0] - SHOP_ROW[0]) // 2, FIELD[1] - 6 - SHOP_ROW[1])
 SHOP_BUTTON_WIDTH = 30
+# A disabled button dims its coin by the share its text dims, Unity tints the coin Image with this colour
+DISABLED_COIN_TINT = tuple(
+    min(255, round(255 * disabled / normal))
+    for disabled, normal in zip(palette.hex_to_rgb(ui.BUTTON_INKS["Disabled"]), palette.hex_to_rgb(ui.BUTTON_INKS["Normal"]))
+) + (255,)
+
+# A window that stops the game dims it (GDD 7.1)
+DIM = OUTLINE[:3] + (110,)
+# The pause of GDD 7.1 at the moment of the HUD sketch: moving between screens on top, the rescue apart at the bottom
+PAUSE_BUTTONS = ("Pokračovať", "Nastavenia", "Do menu")
+# The rescue that pays all money and spends a free rescue needs the width, every button of the pause has it
+PAUSE_BUTTON_WIDTH = 150
+PAUSE_BUTTONS_STEP = 25
+# States of the rescue button (game.md 9): free rescues left, label, money paid, what more it spends and whether it is enabled.
+# It pays the price, depth 82 makes it 214, or it pays all money and spends a free rescue, or the game is lost.
+# On the surface it is disabled, the price at depth 0 is 50.
+RESCUES = {
+    "paid": (3, "Záchrana", 214, "", True),
+    "free": (2, "Záchrana", 120, " + bezplatná", True),
+    "defeat": (0, "Vzdať sa", None, "", True),
+    "surface": (3, "Záchrana", 50, "", False),
+}
+CONTROLS = (
+    ("A, D", "Pohyb"),
+    ("W, S", "Lezenie"),
+    ("ľavé tlač.", "Kopanie"),
+    ("pravé tlač.", "Výstuž"),
+    ("F", "Fakľa"),
+    ("R", "Rebrík"),
+    ("Q", "Lekárnička"),
+    ("E", "Interakcia"),
+    ("C", "Odvoz"),
+    ("Esc", "Pauza"),
+)
+# The controls fill a recess from the header to the bottom margin, right of the buttons
+CONTROLS_BOX = (170, 20, FIELD[0] - 6 - 170, FIELD[1] - 6 - 20)
+CONTROLS_STEP = 15
+# Tips of GDD 7.3 by sentence, the tip of the cracking ceiling is the one shown in the mine
+TIPS = (
+    ("Splň všetky zákazky.", "A, D chôdza, ľavé tlačidlo kope.", "Ovládanie je v pauze (Esc)."),
+    ("Kôš je plný.", "Vynes ho ku skladu a vylož klávesou E."),
+    ("Dopravca k tebe nemá cestu tam aj späť.", "Vykop schody alebo postav rebrík."),
+    ("Zákazku odovzdáš pri tabuli klávesou E.",),
+    ("Ďalej svieti iba lampa.", "Fakľu postavíš klávesou F."),
+    ("Praskajúci strop spadne.", "Podopri ho výstužou (pravé tlačidlo), nabudúce skôr."),
+    ("Zdravie sa samo nedoplní.", "Ošetrenie je v obchode, lekárnička na klávese Q."),
+    ("Dopravca vymení plný kôš sám.", "Klávesa C ho pošle hneď."),
+    ("Rebrík postavíš klávesou R.", "Lezieš po ňom klávesami W a S."),
+)
+CEILING_TIP = 5
+# Buttons of one window have one width and stand in its middle under the text, OK first
+TIP_BUTTONS = ("OK", "Vypnúť tipy")
+WINDOW_BUTTON_WIDTH = 70
+WINDOW_MARGIN = 6
+# Background of the sheet with all tips, the dark of the HUD preview
+SHEET = (24, 22, 26)
 
 
 def write(draw, left, top, text, color, width=0):
@@ -238,8 +298,8 @@ def peg(image, x, y):
 def framed(field):
     """The field in a frame of beams: upright beams at the sides, the top and bottom beams over them and reaching past them."""
     random_source = random.Random("ScreenBeams")
-    image = Image.new("RGBA", WINDOW)
-    width, height = WINDOW
+    width, height = field.width + 2 * (BEAM + OVERHANG), field.height + 2 * BEAM
+    image = Image.new("RGBA", (width, height))
     image.alpha_composite(field, FIELD_POSITION)
     for left in (OVERHANG, width - OVERHANG - BEAM):
         image.alpha_composite(beam(BEAM, height - 2 * BEAM + 2, random_source), (left, BEAM - 1))
@@ -251,19 +311,109 @@ def framed(field):
     return image
 
 
-def specked(ramp, shares, seed):
+def specked(ramp, shares, seed, size):
     """Field of a base colour with specks of its lighter and darker tone, in the given shares of base, light and dark."""
     random_source = random.Random(seed)
-    image = Image.new("RGBA", FIELD)
-    for y in range(FIELD[1]):
-        for x in range(FIELD[0]):
+    image = Image.new("RGBA", size)
+    for y in range(size[1]):
+        for x in range(size[0]):
             image.putpixel((x, y), ramp[random_source.choices((BASE, LIGHT, DARK), shares)[0]])
     return image
 
 
-def paper():
+def paper(size=FIELD):
     """Paper of the notes on the board sprite, nearly plain."""
-    return specked(PAPER, (94, 3, 3), "ScreenPaper")
+    return specked(PAPER, (94, 3, 3), "ScreenPaper", size)
+
+
+def price_button(image, left, top, width, label, coin, price, enabled):
+    """Enamel button with a label, the coin of the HUD and a price in its middle, the price may go on in words."""
+    put_button(image, left, top, width, "", enabled)
+    label_width, price_width = FONT.getlength(label + " "), FONT.getlength(price)
+    # The coin picture is 12 px with 2 px of empty edge, 5 px before the price as in the slots of the HUD
+    start = left + round(width - label_width - 12 - 5 - price_width) // 2
+    draw = ImageDraw.Draw(image)
+    ink = palette.hex_to_rgb(ui.BUTTON_INKS["Normal" if enabled else "Disabled"])
+    if not enabled:
+        coin = ImageChops.multiply(coin, Image.new("RGBA", coin.size, DISABLED_COIN_TINT))
+    baseline = top + ui.BUTTON_HEIGHT - 6
+    draw.text((start, baseline), label, font=FONT, fill=ink, anchor="ls")
+    image.alpha_composite(coin, (round(start + label_width) - 2, top + (ui.BUTTON_HEIGHT - 12) // 2 - 2))
+    draw.text((round(start + label_width) + 17, baseline), price, font=FONT, fill=ink, anchor="ls")
+
+
+def pause_content(image, coin, rescue):
+    """Title and buttons on the left, the free rescues and the rescue at its bottom, the controls in a recess on the right."""
+    draw = ImageDraw.Draw(image)
+    write(draw, 6, 4, "Pauza", INK)
+    for row, label in enumerate(PAUSE_BUTTONS):
+        put_button(image, 6, 20 + row * PAUSE_BUTTONS_STEP, PAUSE_BUTTON_WIDTH, label, True)
+    box_left, box_top, box_width, box_height = CONTROLS_BOX
+    # The rescue ends on the bottom of the controls, the free rescues over it explain what it will spend
+    rescue_top = box_top + box_height - ui.BUTTON_HEIGHT
+    free_rescues, label, paid, more, enabled = RESCUES[rescue]
+    write(draw, 6, rescue_top - 17, "Bezplatné záchrany", INK)
+    write(draw, 6, rescue_top - 17, str(free_rescues), INK, PAUSE_BUTTON_WIDTH)
+    if paid is None:
+        put_button(image, 6, rescue_top, PAUSE_BUTTON_WIDTH, label, enabled)
+    else:
+        price_button(image, 6, rescue_top, PAUSE_BUTTON_WIDTH, label, coin, f"{paid}{more}", enabled)
+    write(draw, box_left, 4, "Ovládanie", INK)
+    image.alpha_composite(ui.recess("Paper", box_width, box_height), (box_left, box_top))
+    for row, (key, action) in enumerate(CONTROLS):
+        # The key is grey as in the HUD, the action has the colour of the text
+        row_top = box_top + 4 + row * CONTROLS_STEP
+        write(draw, box_left + 8, row_top, key, KEY)
+        write(draw, box_left + 80, row_top, action, TEXT)
+
+
+def tip_window(sentences):
+    """
+    The tip in a frame of beams that fits its text, a sentence on a line in the middle and the buttons under it.
+    The field is as wide as the longest sentence, but never narrower than the buttons.
+    """
+    buttons_width = len(TIP_BUTTONS) * WINDOW_BUTTON_WIDTH + (len(TIP_BUTTONS) - 1) * WINDOW_MARGIN
+    width = max(max(round(FONT.getlength(sentence)) for sentence in sentences), buttons_width) + 2 * WINDOW_MARGIN
+    # Text lines are 11 px apart, the buttons 6 px under the last one
+    buttons_top = 4 + len(sentences) * 11 + 7
+    field = paper((width, buttons_top + ui.BUTTON_HEIGHT + WINDOW_MARGIN))
+    draw = ImageDraw.Draw(field)
+    for row, sentence in enumerate(sentences):
+        write(draw, (width - round(FONT.getlength(sentence))) // 2, 4 + row * 11, sentence, INK)
+    for column, label in enumerate(TIP_BUTTONS):
+        left = (width - buttons_width) // 2 + column * (WINDOW_BUTTON_WIDTH + WINDOW_MARGIN)
+        put_button(field, left, buttons_top, WINDOW_BUTTON_WIDTH, label, True)
+    return framed(field)
+
+
+def dimmed(view):
+    """The game behind a window that stops it."""
+    image = view.copy()
+    image.alpha_composite(Image.new("RGBA", image.size, DIM))
+    return image
+
+
+def centred(view, window):
+    image = view.copy()
+    image.alpha_composite(window, ((image.width - window.width) // 2, (image.height - window.height) // 2))
+    return image
+
+
+def tip_sheet():
+    """All tips of GDD 7.3 under each other in the middle of a dark sheet."""
+    windows = [tip_window(sentences) for sentences in TIPS]
+    gap = 8
+    width = max(window.width for window in windows) + 2 * gap
+    image = Image.new("RGBA", (width, sum(window.height + gap for window in windows) + gap), SHEET)
+    top = gap
+    for window in windows:
+        image.alpha_composite(window, ((width - window.width) // 2, top))
+        top += window.height + gap
+    return image
+
+
+def save_preview(image, path):
+    image.resize((image.width * SCALE, image.height * SCALE), Image.NEAREST).convert("RGB").save(path)
 
 
 def save():
@@ -273,20 +423,35 @@ def save():
 
 
 def preview():
-    """Both screens over the surface with the HUD, one image each at twice the game's pixels."""
+    """Each screen over the dimmed surface with the HUD, the tips and the rescue states, at twice the game's pixels."""
     sheets = icons.build()
+    coin = sheets["CoinIcon"][0]
     view = hud.hud(background.surface_view(background.build(), background.world_front(buildings.build())), sheets)
     sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)
+    screens = {}
     for name, content in (
-        ("board", lambda image: board_content(image, sheets["CoinIcon"][0])),
+        ("board", lambda image: board_content(image, coin)),
         ("shop", lambda image: shop_content(image, sheets)),
+        ("pause", lambda image: pause_content(image, coin, "paid")),
     ):
         image = paper()
         content(image)
-        frame = view.copy()
-        frame.alpha_composite(framed(image), WINDOW_POSITION)
-        frame = frame.resize((frame.width * SCALE, frame.height * SCALE), Image.NEAREST)
-        frame.convert("RGB").save(sprites.PREVIEWS / f"screens_{name}.png")
+        screens[name] = framed(image)
+    for name, screen in screens.items():
+        save_preview(centred(dimmed(view), screen), sprites.PREVIEWS / f"screens_{name}.png")
+    # The pause in each state of the rescue button under each other
+    pauses = []
+    for rescue in RESCUES:
+        image = paper()
+        pause_content(image, coin, rescue)
+        pauses.append(framed(image))
+    sheet = Image.new("RGBA", (WINDOW[0] + 16, len(pauses) * (WINDOW[1] + 8) + 8), SHEET)
+    for row, pause in enumerate(pauses):
+        sheet.alpha_composite(pause, (8, 8 + row * (WINDOW[1] + 8)))
+    save_preview(sheet, sprites.PREVIEWS / "screens_rescue.png")
+    mine = dimmed(hud.hud(hud.mine(), sheets))
+    save_preview(centred(mine, tip_window(TIPS[CEILING_TIP])), sprites.PREVIEWS / "screens_tip.png")
+    save_preview(tip_sheet(), sprites.PREVIEWS / "screens_tips.png")
 
 
 if __name__ == "__main__":
