@@ -3,7 +3,7 @@ Sketch of the HUD in Meine Mine: one layout with the panels of art/ui.py, over t
 
 Run from the repo root: python art/hud.py
 Only a preview, the panels are tiled from the sprite the way Unity draws it.
-The layout is the HUD of the game with what game.md 9 adds: carriers next to the basket, depth under the money, the torch.
+The layout is the HUD of the game, GDD 7.2 and game.md 9.
 The preview goes to art/previews/hud.png: the surface on the left and the mine on the right, at 2x.
 """
 from PIL import Image, ImageDraw, ImageFont

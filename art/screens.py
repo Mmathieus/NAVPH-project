@@ -8,7 +8,7 @@ The field is the paper of the notes on the board, in the shop it is a price list
 The frame with the paper is one sprite for both screens, MeineMine/Assets/Sprites/UI/ScreenFrame.png.
 Rows are the Paper recess, buttons the Button and tiers the TierDot of art/ui.py.
 Text in a recess stays light as in the HUD, text straight on the field is dark.
-The previews go to art/previews/screens/ with the version in the name: the surface with the HUD and the open screen at 2x.
+The previews go to art/previews/screens_board.png and screens_shop.png: the surface with the HUD and the open screen at 2x.
 """
 import random
 
@@ -24,8 +24,6 @@ import sprites
 import ui
 from palette import BASE, DARK, DARKEST, LIGHT, LIGHTEST
 
-BOARD_VERSION = 11
-SHOP_VERSION = 9
 FIELD = (320, 180)
 # A beam with its outline, the horizontal beams reach past the upright ones like in a timber frame
 BEAM = 12
@@ -40,7 +38,6 @@ KEY = hud.KEY
 # Text straight on the paper has the dark outline of items
 INK = miner.OUTLINE
 OUTLINE = miner.OUTLINE
-PREVIEWS = sprites.PREVIEWS / "screens"
 
 # The dark wood of the HUD with more contrast, so the grain shows on a beam this thick
 BEAMS = palette.ramp(ui.WOOD_COLOR, 0.9)
@@ -279,17 +276,17 @@ def preview():
     """Both screens over the surface with the HUD, one image each at twice the game's pixels."""
     sheets = icons.build()
     view = hud.hud(background.surface_view(background.build(), background.world_front(buildings.build())), sheets)
-    PREVIEWS.mkdir(parents=True, exist_ok=True)
-    for name, version, content in (
-        ("board", BOARD_VERSION, lambda image: board_content(image, sheets["CoinIcon"][0])),
-        ("shop", SHOP_VERSION, lambda image: shop_content(image, sheets)),
+    sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)
+    for name, content in (
+        ("board", lambda image: board_content(image, sheets["CoinIcon"][0])),
+        ("shop", lambda image: shop_content(image, sheets)),
     ):
         image = paper()
         content(image)
         frame = view.copy()
         frame.alpha_composite(framed(image), WINDOW_POSITION)
         frame = frame.resize((frame.width * SCALE, frame.height * SCALE), Image.NEAREST)
-        frame.convert("RGB").save(PREVIEWS / f"{name}_v{version}.png")
+        frame.convert("RGB").save(sprites.PREVIEWS / f"screens_{name}.png")
 
 
 if __name__ == "__main__":
