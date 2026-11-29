@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Carriers and their trips, an idle carrier swaps the full basket of the miner and takes it to the warehouse</summary>
+    /// <summary>Carriers and their trips, an idle carrier takes the basket of the miner to the warehouse, full or on key 1</summary>
     public class Carriers : MonoBehaviour
     {
         [SerializeField] private World _world;
@@ -32,6 +32,8 @@ namespace MeineMine
         /// <summary>A carrier left, reached the warehouse or came back</summary>
         public event Action CarriersChanged;
         public event Action BasketSwapped;
+        /// <summary>Key 1 was rejected without an idle carrier or a route, the HUD shows it on the carrier slots</summary>
+        public event Action CarriersRejected;
 
         private void Awake()
         {
@@ -71,21 +73,41 @@ namespace MeineMine
                     hasChanged = true;
                 }
             }
-            if (_basket.IsFull && TryGetIdle(out Carrier idle) && TryGetRouteTime(out float routeTime))
-            {
-                idle.Leave(_basket.TakeAll(), routeTime, _stopTime);
-                hasChanged = true;
-                BasketSwapped?.Invoke();
-            }
             if (hasChanged)
             {
                 CarriersChanged?.Invoke();
+            }
+            if (_basket.IsFull && TryGetIdle(out Carrier idle) && TryGetRouteTime(out float routeTime))
+            {
+                Swap(idle, routeTime);
             }
         }
 
         private void OnDisable()
         {
             _world.CellChanged -= OnCellChanged;
+        }
+
+        /// <summary>Sends the basket with an idle carrier, full or not, rejected when it is empty or no carrier can come</summary>
+        public void Haul()
+        {
+            // Before the first carrier is bought key 1 does nothing -> the basket bar would show a wrong cause
+            if (_carriers.Count == 0)
+            {
+                return;
+            }
+            // An empty basket comes first, not even a carrier back would have anything to take
+            if (_basket.IsEmpty)
+            {
+                _basket.Reject();
+                return;
+            }
+            if (!TryGetIdle(out Carrier idle) || !TryGetRouteTime(out float routeTime))
+            {
+                CarriersRejected?.Invoke();
+                return;
+            }
+            Swap(idle, routeTime);
         }
 
         // The first idle carrier in the list, false when all are away
@@ -112,6 +134,14 @@ namespace MeineMine
                 _areRoutesStale = false;
             }
             return _routeFinder.TryGetTime(_minerCell, out time);
+        }
+
+        // The carrier takes the basket of the miner, his trip keeps the route time of now
+        private void Swap(Carrier carrier, float routeTime)
+        {
+            carrier.Leave(_basket.TakeAll(), routeTime, _stopTime);
+            BasketSwapped?.Invoke();
+            CarriersChanged?.Invoke();
         }
 
         private void OnCellChanged(Vector2Int cell)

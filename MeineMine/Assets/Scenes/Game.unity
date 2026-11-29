@@ -8616,6 +8616,7 @@ MonoBehaviour:
   _basket: {fileID: 1767921625}
   _bar: {fileID: 946812969}
   _interact: {fileID: -987222283119317786, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  _haul: {fileID: -2223771244880221351, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _rejectedOverlay: {fileID: 1874311703}
 --- !u!114 &946812967
 MonoBehaviour:
@@ -16804,11 +16805,13 @@ MonoBehaviour:
   _placeTorch: {fileID: -3687372690014829267, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _placeLadder: {fileID: 1494972031528518989, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _useFirstAidKit: {fileID: 486945570189259562, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  _haul: {fileID: -2223771244880221351, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   _camera: {fileID: 519420031}
   _movement: {fileID: 1767921623}
   _digging: {fileID: 1767921624}
   _placing: {fileID: 1767921627}
   _health: {fileID: 1767921629}
+  _carriers: {fileID: 1252080425}
 --- !u!114 &1767921623
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -20,12 +20,15 @@ namespace MeineMine
         [SerializeField] private InputActionReference _placeLadder;
         [Tooltip("Miner/UseFirstAidKit, Q")]
         [SerializeField] private InputActionReference _useFirstAidKit;
+        [Tooltip("Miner/Haul, 1")]
+        [SerializeField] private InputActionReference _haul;
         [Tooltip("Turns the mouse on the screen into a point in the world")]
         [SerializeField] private Camera _camera;
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private MinerDigging _digging;
         [SerializeField] private MinerPlacing _placing;
         [SerializeField] private Health _health;
+        [SerializeField] private Carriers _carriers;
 
         // The Grid sits at the origin with cells of 1 unit -> the cell is the point rounded down
         public Vector2Int CursorCell => Vector2Int.FloorToInt(_camera.ScreenToWorldPoint(_point.action.ReadValue<Vector2>()));
@@ -72,6 +75,11 @@ namespace MeineMine
             if (_useFirstAidKit.action.WasPressedThisFrame())
             {
                 _health.UseFirstAidKit();
+            }
+            // Only on a press, a held 1 would reject the basket it just sent as empty
+            if (_haul.action.WasPressedThisFrame())
+            {
+                _carriers.Haul();
             }
         }
     }
