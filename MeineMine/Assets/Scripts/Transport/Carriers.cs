@@ -29,6 +29,11 @@ namespace MeineMine
         // Where the miner last stood
         private Vector2Int _minerCell;
 
+        /// <summary>In the order they were bought, the HUD gives each his own slot</summary>
+        public IReadOnlyList<Carrier> All => _carriers;
+        /// <summary>An idle carrier can come to the miner and back</summary>
+        public bool HasRoute => TryGetRouteTime(out _);
+
         /// <summary>A carrier left, reached the warehouse or came back</summary>
         public event Action CarriersChanged;
         public event Action BasketSwapped;

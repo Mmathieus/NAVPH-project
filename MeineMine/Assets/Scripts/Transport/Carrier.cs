@@ -19,6 +19,10 @@ namespace MeineMine
         public bool HasArrived => _pieces != null && Time.time >= _arrivalTime;
         /// <summary>Back with the miner, only once he unloaded the basket in the warehouse</summary>
         public bool HasReturned => !_isIdle && _pieces == null && Time.time >= _returnTime;
+        /// <summary>When he reaches the warehouse, in Time.time</summary>
+        public float ArrivalTime => _arrivalTime;
+        /// <summary>When he is back with the miner, in Time.time</summary>
+        public float ReturnTime => _returnTime;
 
         /// <summary>Takes the pieces of the miner on a trip, routeTime in seconds one way, the time of the trip stays fixed</summary>
         public void Leave(Dictionary<BlockType, int> pieces, float routeTime, float stopTime)

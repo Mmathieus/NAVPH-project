@@ -67,7 +67,8 @@ def hud(view, sheets):
     bar(4, 4, 120, "Zdravie", "80", 0.8)
     bar(128, 4, 120, "Kôš", "26/40", 26 / 40)
     on_trip, idle, _ = sheets["CarrierIcon"]
-    up, down = sheets["ArrowIcon"]
+    # The arrow reads as a letter of the countdown -> in the colour of the text, as in the game
+    up, down = (icons.tinted(arrow, TEXT) for arrow in sheets["ArrowIcon"])
     for column, (icon, label, direction) in enumerate(((idle, "voľný", None), (on_trip, "12 s", up), (on_trip, "5 s", down))):
         slot(252 + column * 64, 4, 60, icon, label, end=direction)
 
