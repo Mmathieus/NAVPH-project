@@ -6,10 +6,11 @@ Panel: the window of the HUD, long boards of dark wood in an iron strip with a r
 Unity keeps a border of 3 px as it is and tiles the wood in Tiled mode, so a panel of any size has the same pixels as the game.
 Button: a flat dark enamel sign with yellow letters, every state is a shade of the face and the face does not move.
 Unity keeps its border as it is and stretches the plain middle in Sliced mode, so one small sprite fits a button of any size.
+The handle of a slider in the settings is a button without letters.
 Recess: a box sunk into a panel, the track of a bar and a contract in the HUD, highlighted in the yellow of the lamp.
-On the paper of a screen it is a row of the board or the shop, ringed in brown inside a dark outline.
+On the paper of a screen it is a row of the board or the shop, the track of a slider or a switch, ringed in brown inside a dark outline.
 Unity keeps its border of 2 px as it is in Sliced mode as well.
-TierDot: a tier of an upgrade in the shop, full when bought.
+TierDot: a tier of an upgrade in the shop, full when bought, a full one also marks a switch that is on.
 Sprites go to MeineMine/Assets/Sprites/UI/, Button.png, Recess.png and TierDot.png have their states side by side.
 The preview goes to art/previews/ui.png at the game's 3x scale: the sprite and panels of the sizes in the HUD and a screen.
 Under them recesses of the HUD on a panel and rows on paper, then the button in every state, on dark and on light ground.

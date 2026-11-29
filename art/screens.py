@@ -8,11 +8,13 @@ The field is the paper of the notes on the board, in the shop it is a price list
 The frame with the paper is one sprite for both screens, MeineMine/Assets/Sprites/UI/ScreenFrame.png.
 Rows are the Paper recess, buttons the Button and tiers the TierDot of art/ui.py.
 Text in a recess stays light as in the HUD, text straight on the field is dark.
-The previews go to art/previews/screens_board.png, screens_shop.png and screens_pause.png: the surface with the HUD at 2x.
+The previews go to art/previews/screens_board.png, screens_shop.png, screens_pause.png and screens_settings.png.
+They show the surface with the HUD at 2x.
 Every screen dims the whole picture behind it, the HUD too (game.md 10).
 screens_rescue.png has the pause with each state of the rescue button (game.md 9).
 The tip goes to screens_tip.png in the mine, screens_tips.png has all tips of GDD 7.3 on one sheet.
 A tip window fits its text, a sentence on a line in the middle (game.md 9).
+The settings replace the pause in its frame (game.md 9).
 """
 import random
 
@@ -140,6 +142,17 @@ WINDOW_BUTTON_WIDTH = 70
 WINDOW_MARGIN = 6
 # Background of the sheet with all tips, the dark of the HUD preview
 SHEET = (24, 22, 26)
+# Settings of GDD 7.1: a volume from 0 to 100 or whether a switch is on
+SETTINGS = (
+    ("Hudba", 70),
+    ("Zvuky", 100),
+    ("Celá obrazovka", True),
+)
+# Controls start past the longest label, the rows have the step of the pause buttons
+SETTINGS_CONTROLS_LEFT = 90
+SLIDER_HEIGHT = 9
+HANDLE = (7, 13)
+SWITCH_SIZE = 11
 
 
 def write(draw, left, top, text, color, width=0):
@@ -367,6 +380,50 @@ def pause_content(image, coin, rescue):
         write(draw, box_left + 80, row_top, action, TEXT)
 
 
+def slider(image, left, top, width, volume):
+    """
+    Track of a board row with a fill and a handle of button enamel on its end.
+    The handle stays inside the track, so its middle runs 3 px from each end.
+    """
+    image.alpha_composite(ui.recess("Paper", width, SLIDER_HEIGHT), (left, top))
+    end = left + HANDLE[0] // 2 + round((width - HANDLE[0]) * volume / 100)
+    # The yellow of the switch and the bought tiers, the white of the HUD bars has nearly the colour of the paper
+    ImageDraw.Draw(image).rectangle((left + 2, top + 2, end, top + SLIDER_HEIGHT - 3), fill=ui.LAMP[BASE])
+    image.alpha_composite(
+        ui.button("Normal", *HANDLE),
+        (end - HANDLE[0] // 2, top + (SLIDER_HEIGHT - HANDLE[1]) // 2)
+    )
+
+
+def switch(image, left, middle, on):
+    """Small box of a board row, on with a full dot of a tier in its middle."""
+    top = middle - SWITCH_SIZE // 2
+    image.alpha_composite(ui.recess("Paper", SWITCH_SIZE, SWITCH_SIZE), (left, top))
+    if on:
+        inset = (SWITCH_SIZE - ui.TIER_DOT_SIZE) // 2
+        image.alpha_composite(ui.tier_dot("Full"), (left + inset, top + inset))
+
+
+def settings_content(image):
+    """Title, a row for each setting with its label on the paper and the control on the right, Back at the bottom in the middle."""
+    draw = ImageDraw.Draw(image)
+    write(draw, 6, 4, "Nastavenia", INK)
+    digits_top = FONT.getbbox("0")[1]
+    number_width = round(FONT.getlength("100"))
+    for row, (label, value) in enumerate(SETTINGS):
+        top = 20 + row * PAUSE_BUTTONS_STEP
+        middle = top + ui.BUTTON_HEIGHT // 2
+        # The digits of the label sit on the middle of the row as on a button
+        write(draw, 6, top + 6 - digits_top, label, INK)
+        if isinstance(value, bool):
+            switch(image, SETTINGS_CONTROLS_LEFT, middle, value)
+        else:
+            width = FIELD[0] - 6 - number_width - 6 - SETTINGS_CONTROLS_LEFT
+            slider(image, SETTINGS_CONTROLS_LEFT, middle - SLIDER_HEIGHT // 2, width, value)
+            write(draw, FIELD[0] - 6 - number_width, top + 6 - digits_top, str(value), INK, number_width)
+    put_button(image, (FIELD[0] - WINDOW_BUTTON_WIDTH) // 2, FIELD[1] - 6 - ui.BUTTON_HEIGHT, WINDOW_BUTTON_WIDTH, "Späť", True)
+
+
 def tip_window(sentences):
     """
     The tip in a frame of beams that fits its text, a sentence on a line in the middle and the buttons under it.
@@ -433,6 +490,7 @@ def preview():
         ("board", lambda image: board_content(image, coin)),
         ("shop", lambda image: shop_content(image, sheets)),
         ("pause", lambda image: pause_content(image, coin, "paid")),
+        ("settings", settings_content),
     ):
         image = paper()
         content(image)
