@@ -1,5 +1,5 @@
 """
-Sketch of the screens of the contract board, the shop, the pause and the tip window in Meine Mine.
+Sketch of the screens of the contract board, the shop, the pause and the windows over the game in Meine Mine.
 
 Run from the repo root: python art/screens.py
 The layout is the Screens canvas of the Game scene: a field of 320 x 180 in the middle of the view.
@@ -13,7 +13,11 @@ They show the surface with the HUD at 2x.
 Every screen dims the whole picture behind it, the HUD too (game.md 10).
 screens_rescue.png has the pause with each state of the rescue button (game.md 9).
 The tip goes to screens_tip.png in the mine, screens_tips.png has all tips of GDD 7.3 on one sheet.
-A tip window fits its text, a sentence on a line in the middle (game.md 9).
+A window fits its text, a sentence on a line in the middle (game.md 9).
+The tip, the accident summary and the questions are such windows.
+The accident summary goes to screens_summary.png.
+A rescue paid in money with 4 kinds of lost pieces is over a free rescue with 6 kinds, which wrap to a second line.
+screens_questions.png has the questions before leaving to the menu and before giving up over the pause.
 The settings replace the pause in its frame (game.md 9).
 """
 import random
@@ -138,8 +142,37 @@ TIPS = (
 CEILING_TIP = 5
 # Buttons of one window have one width and stand in its middle under the text, OK first
 TIP_BUTTONS = ("OK", "Vypnúť tipy")
+SUMMARY_BUTTONS = ("OK",)
+QUESTION_BUTTONS = ("Áno", "Nie")
 WINDOW_BUTTON_WIDTH = 70
 WINDOW_MARGIN = 6
+# The digits of a line sit on the middle of an icon in it, as in a row of the shop
+DIGITS_TOP, DIGITS_BOTTOM = FONT.getbbox("0")[1::2]
+# Questions of game.md 9 over the pause with the rescue state that leads to them, Esc is Nie
+QUESTIONS = (
+    ("paid", ("Hra sa neuloží a celý postup sa stratí.", "Odísť do menu?")),
+    ("defeat", ("Baník zomrie a hra skončí prehrou.", "Vzdať sa?")),
+)
+# Pieces lost with the basket of the HUD sketch, 26 of 40, the most valuable first and the spoil last
+LOST_PIECES = (
+    ("Zlato", 3),
+    ("Striebro", 5),
+    ("Žula", 14),
+    ("Hlušina", 4),
+)
+# The most kinds a basket gathers, at the wavy boundary of limestone and granite (GDD 6.2)
+MANY_LOST_PIECES = (
+    ("Zlato", 3),
+    ("Striebro", 5),
+    ("Železo", 6),
+    ("Žula", 12),
+    ("Vápenec", 8),
+    ("Hlušina", 4),
+)
+# Text of a window is never wider than the paper of the other screens, a longer list wraps after a comma
+TEXT_WIDTH = FIELD[0] - 2 * WINDOW_MARGIN
+# A label and its number on one line without a colon are two spaces of VT323 apart (Splnené, Bezplatné záchrany)
+LABEL_GAP = 10
 # Background of the sheet with all tips, the dark of the HUD preview
 SHEET = (24, 22, 26)
 # Settings of GDD 7.1: a volume from 0 to 100 or whether a switch is on
@@ -200,9 +233,12 @@ def board_content(image, coin):
     """Title, completed contracts and the three rows of the board, the first contract can be completed."""
     draw = ImageDraw.Draw(image)
     write(draw, 6, 4, "Tabuľa zákaziek", INK)
-    # A label of a value starts with a capital like in the HUD
-    write(draw, 234, 4, "Splnené", INK, 50)
-    write(draw, 286, 4, "8/11", INK, 28)
+    # A label of a value starts with a capital like in the HUD.
+    # The count ends on the margin at the side, the label is LABEL_GAP before it whatever the count (Horizontal Layout Group).
+    completed = "8/11"
+    count_left = FIELD[0] - 6 - part_width(completed)
+    write(draw, count_left - LABEL_GAP - part_width("Splnené"), 4, "Splnené", INK)
+    write(draw, count_left, 4, completed, INK)
     for index, (items, reward) in enumerate(CONTRACTS):
         left, top = 6, BOARD_ROWS_TOP + index * BOARD_ROWS_STEP
         completable = all(have >= need for _, have, need in items)
@@ -365,8 +401,11 @@ def pause_content(image, coin, rescue):
     # The rescue ends on the bottom of the controls, the free rescues over it explain what it will spend
     rescue_top = box_top + box_height - ui.BUTTON_HEIGHT
     free_rescues, label, paid, more, enabled = RESCUES[rescue]
-    write(draw, 6, rescue_top - 17, "Bezplatné záchrany", INK)
-    write(draw, 6, rescue_top - 17, str(free_rescues), INK, PAUSE_BUTTON_WIDTH)
+    # The free rescues in the middle over the button, the label and the count read as one
+    free_label, free_count = "Bezplatné záchrany", str(free_rescues)
+    free_left = 6 + (PAUSE_BUTTON_WIDTH - part_width(free_label) - LABEL_GAP - part_width(free_count)) // 2
+    write(draw, free_left, rescue_top - 17, free_label, INK)
+    write(draw, free_left + part_width(free_label) + LABEL_GAP, rescue_top - 17, free_count, INK)
     if paid is None:
         put_button(image, 6, rescue_top, PAUSE_BUTTON_WIDTH, label, enabled)
     else:
@@ -424,23 +463,104 @@ def settings_content(image):
     put_button(image, (FIELD[0] - WINDOW_BUTTON_WIDTH) // 2, FIELD[1] - 6 - ui.BUTTON_HEIGHT, WINDOW_BUTTON_WIDTH, "Späť", True)
 
 
-def tip_window(sentences):
+def parts_of(line):
+    """A line of a window is a text or a row of parts: a text, an icon, or a gap in px."""
+    return (line,) if isinstance(line, str) else line
+
+
+def part_width(part):
+    if isinstance(part, str):
+        return round(FONT.getlength(part))
+    if isinstance(part, int):
+        return part
+    left, _, right, _ = part.getbbox()
+    return right - left
+
+
+def picture_offset(height):
+    """Top of an icon under the top of the text, the middle of the digits on its middle as the coin in the HUD."""
+    return (DIGITS_TOP + DIGITS_BOTTOM + 1) // 2 - height // 2
+
+
+def line_rows(line):
     """
-    The tip in a frame of beams that fits its text, a sentence on a line in the middle and the buttons under it.
-    The field is as wide as the longest sentence, but never narrower than the buttons.
+    Room of a line above its text and its height, an icon taller than the letters adds to both.
+    An icon keeps 1 px from the letters of the lines around it, text lines are 11 px apart.
     """
-    buttons_width = len(TIP_BUTTONS) * WINDOW_BUTTON_WIDTH + (len(TIP_BUTTONS) - 1) * WINDOW_MARGIN
-    width = max(max(round(FONT.getlength(sentence)) for sentence in sentences), buttons_width) + 2 * WINDOW_MARGIN
-    # Text lines are 11 px apart, the buttons 6 px under the last one
-    buttons_top = 4 + len(sentences) * 11 + 7
+    pictures = [part.getbbox() for part in parts_of(line) if isinstance(part, Image.Image)]
+    height = max((bottom - top for _, top, _, bottom in pictures), default=0)
+    if not height:
+        return 0, 11
+    first = picture_offset(height)
+    above, below = max(0, 1 - first), max(0, first + height - 11)
+    return above, 11 + above + below
+
+
+def dialog_window(lines, buttons):
+    """
+    A window in a frame of beams that fits its text, a line in the middle and the buttons under it.
+    The field is as wide as the longest line, but never narrower than the buttons.
+    """
+    buttons_width = len(buttons) * WINDOW_BUTTON_WIDTH + (len(buttons) - 1) * WINDOW_MARGIN
+    widths = [sum(part_width(part) for part in parts_of(line)) for line in lines]
+    width = max(max(widths), buttons_width) + 2 * WINDOW_MARGIN
+    # The buttons are 6 px under the last line
+    buttons_top = 4 + sum(line_rows(line)[1] for line in lines) + 7
     field = paper((width, buttons_top + ui.BUTTON_HEIGHT + WINDOW_MARGIN))
     draw = ImageDraw.Draw(field)
-    for row, sentence in enumerate(sentences):
-        write(draw, (width - round(FONT.getlength(sentence))) // 2, 4 + row * 11, sentence, INK)
-    for column, label in enumerate(TIP_BUTTONS):
+    top = 4
+    for line, line_width in zip(lines, widths):
+        above, height = line_rows(line)
+        text_top, left = top + above, (width - line_width) // 2
+        for part in parts_of(line):
+            if isinstance(part, str):
+                write(draw, left, text_top, part, INK)
+            elif isinstance(part, Image.Image):
+                picture_left, picture_top, _, picture_bottom = part.getbbox()
+                field.alpha_composite(
+                    part,
+                    (left - picture_left, text_top + picture_offset(picture_bottom - picture_top) - picture_top)
+                )
+            left += part_width(part)
+        top += height
+    for column, label in enumerate(buttons):
         left = (width - buttons_width) // 2 + column * (WINDOW_BUTTON_WIDTH + WINDOW_MARGIN)
         put_button(field, left, buttons_top, WINDOW_BUTTON_WIDTH, label, True)
     return framed(field)
+
+
+def tip_window(sentences):
+    return dialog_window(sentences, TIP_BUTTONS)
+
+
+def lost_lines(pieces):
+    """
+    The lost pieces after their label on lines of at most TEXT_WIDTH, a piece is never split from its count.
+    TextMeshPro wraps the same way with a no-break space between the name and the count.
+    """
+    # From the basket, the baskets of the carriers reach the warehouse (game.md 5)
+    lines = ["Stratené z koša:"]
+    for index, (name, count) in enumerate(pieces):
+        piece = f"{name} {count}" + ("," if index < len(pieces) - 1 else "")
+        if part_width(f"{lines[-1]} {piece}") <= TEXT_WIDTH:
+            lines[-1] = f"{lines[-1]} {piece}"
+        else:
+            lines.append(piece)
+    return tuple(lines)
+
+
+def summary_lines(rescue, coin, pieces):
+    """
+    Lines of the summary after an accident or a rescue from the pause (GDD 7.3), the rescue after the state of its button.
+    The price is said as on the button, with the coin.
+    """
+    free_rescues, _, paid, more, _ = RESCUES[rescue]
+    return (
+        ("Záchrana: ", coin, 5, f"{paid}{more}"),
+        *lost_lines(pieces),
+        # The free rescue this rescue spent is no longer left
+        f"Bezplatné záchrany: {free_rescues - bool(more)}",
+    )
 
 
 def dimmed(view):
@@ -466,6 +586,15 @@ def tip_sheet():
     for window in windows:
         image.alpha_composite(window, ((width - window.width) // 2, top))
         top += window.height + gap
+    return image
+
+
+def under_each_other(views):
+    """Previews of the whole view under each other, 8 px of the sheet between them."""
+    gap = 8
+    image = Image.new("RGBA", (views[0].width, len(views) * (views[0].height + gap) - gap), SHEET)
+    for row, view in enumerate(views):
+        image.alpha_composite(view, (0, row * (view.height + gap)))
     return image
 
 
@@ -510,6 +639,19 @@ def preview():
     mine = dimmed(hud.hud(hud.mine(), sheets))
     save_preview(centred(mine, tip_window(TIPS[CEILING_TIP])), sprites.PREVIEWS / "screens_tip.png")
     save_preview(tip_sheet(), sprites.PREVIEWS / "screens_tips.png")
+    # The summary over the surface the miner wakes up on, the rescue paid in money over the one that spent a free rescue
+    summaries = [
+        centred(dimmed(view), dialog_window(summary_lines(rescue, coin, pieces), SUMMARY_BUTTONS))
+        for rescue, pieces in (("paid", LOST_PIECES), ("free", MANY_LOST_PIECES))
+    ]
+    save_preview(under_each_other(summaries), sprites.PREVIEWS / "screens_summary.png")
+    # A question stands over the pause and dims it too, so its beams do not run into those of the pause
+    questions = []
+    for rescue, sentences in QUESTIONS:
+        image = paper()
+        pause_content(image, coin, rescue)
+        questions.append(centred(dimmed(centred(dimmed(view), framed(image))), dialog_window(sentences, QUESTION_BUTTONS)))
+    save_preview(under_each_other(questions), sprites.PREVIEWS / "screens_questions.png")
 
 
 if __name__ == "__main__":
