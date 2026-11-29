@@ -19,10 +19,12 @@ The accident summary goes to screens_summary.png.
 A rescue paid in money with 4 kinds of lost pieces is over a free rescue with 6 kinds, which wrap to a second line.
 screens_questions.png has the questions before leaving to the menu and before giving up over the pause.
 The settings replace the pause in its frame (game.md 9).
+The end screen has a title for the victory and each reason of a defeat (game.md 3), the statistics and Do menu.
+It stands over the dimmed background of the menu, screens_end.png has each ending under each other.
 """
 import random
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import background
 import buildings
@@ -186,6 +188,21 @@ SETTINGS_CONTROLS_LEFT = 90
 SLIDER_HEIGHT = 9
 HANDLE = (7, 13)
 SWITCH_SIZE = 11
+# End screen of GDD 7.1, the title is twice the 12.5 of VT323 (game.md 10)
+TITLE_FONT = ImageFont.truetype(str(icons.FONT), 25)
+STATISTICS = ("Čas hry", "Najväčšia hĺbka", "Vykopané bloky", "Splnené zákazky", "Zarobené peniaze", "Nehody")
+# Each ending: the title, the sentence on its reason and the statistics of a game that ended so.
+# A miner dies after spending all 3 free rescues, so that game has at least 4 accidents.
+ENDINGS = (
+    ("Výhra", "Všetky zákazky splnené.", ("58 min", "99", "2 846", "11/11", "5 230", "2")),
+    ("Prehra", "Nedostatok peňazí na záchranu.", ("41 min", "74", "1 912", "6/11", "2 140", "5")),
+    ("Prehra", "Nedostatok diamantov na poslednú zákazku.", ("52 min", "98", "2 377", "10/11", "4 380", "2")),
+)
+# Rows of the statistics in the middle, with the step of the controls in the pause.
+# Left edge of the labels, top of the first row and the width to the right edge of the values.
+STATISTICS_ROWS = (78, 52, 164)
+# Dots leading from a label to its value are the ink thinned halfway into the paper
+LEADER = tuple((ink + paper) // 2 for ink, paper in zip(INK, PAPER[BASE]))
 
 
 def write(draw, left, top, text, color, width=0):
@@ -463,6 +480,32 @@ def settings_content(image):
     put_button(image, (FIELD[0] - WINDOW_BUTTON_WIDTH) // 2, FIELD[1] - 6 - ui.BUTTON_HEIGHT, WINDOW_BUTTON_WIDTH, "Späť", True)
 
 
+def end_content(image, coin, ending):
+    """
+    The title and the sentence on its reason in the middle, the statistics under them, Do menu at the bottom.
+    A statistic is a row: its label on the left, the value on the right edge, dots lead from one to the other.
+    """
+    title, sentence, values = ending
+    draw = ImageDraw.Draw(image)
+    draw.text(((FIELD[0] - round(TITLE_FONT.getlength(title))) // 2, 4), title, font=TITLE_FONT, fill=INK)
+    write(draw, (FIELD[0] - part_width(sentence)) // 2, 30, sentence, INK)
+    left, top, width = STATISTICS_ROWS
+    coin_left, coin_top, coin_right, coin_bottom = coin.getbbox()
+    for row, (label, value) in enumerate(zip(STATISTICS, values)):
+        row_top = top + row * CONTROLS_STEP
+        write(draw, left, row_top, label, INK)
+        write(draw, left, row_top, value, INK, width)
+        value_left = left + width - part_width(value)
+        if label == "Zarobené peniaze":
+            # The coin of the HUD 5 px before the sum, as in the slots of the HUD
+            image.alpha_composite(coin, (value_left - 5 - coin_right, row_top + picture_offset(coin_bottom - coin_top) - coin_top))
+            value_left -= 5 + coin_right - coin_left
+        # A dot every 3 px on the bottom row of the digits, 3 px from the label and from the value
+        for x in range(left + part_width(label) + 3, value_left - 3, 3):
+            draw.point((x, row_top + DIGITS_BOTTOM - 1), LEADER)
+    put_button(image, (FIELD[0] - WINDOW_BUTTON_WIDTH) // 2, FIELD[1] - 6 - ui.BUTTON_HEIGHT, WINDOW_BUTTON_WIDTH, "Do menu", True)
+
+
 def parts_of(line):
     """A line of a window is a text or a row of parts: a text, an icon, or a gap in px."""
     return (line,) if isinstance(line, str) else line
@@ -602,6 +645,25 @@ def save_preview(image, path):
     image.resize((image.width * SCALE, image.height * SCALE), Image.NEAREST).convert("RGB").save(path)
 
 
+def end_screens(coin):
+    """
+    Each ending over the background of the menu, under each other.
+    The background is dimmed like the game behind a screen, so its beams do not run into those of the frame.
+    """
+    # menu.py imports this module -> imported here, not at the top
+    import menu
+
+    art = menu.dusk_sky(menu.sky_bands(), menu.clouds(), 0)
+    art.alpha_composite(menu.land(True))
+    menu_view = dimmed(art.resize(background.VIEW, Image.NEAREST))
+    views = []
+    for ending in ENDINGS:
+        image = paper()
+        end_content(image, coin, ending)
+        views.append(centred(menu_view, framed(image)))
+    save_preview(under_each_other(views), sprites.PREVIEWS / "screens_end.png")
+
+
 def save():
     """The frame with the empty paper, the scene lays the content of each screen over it."""
     ui.SPRITES.mkdir(parents=True, exist_ok=True)
@@ -652,6 +714,7 @@ def preview():
         pause_content(image, coin, rescue)
         questions.append(centred(dimmed(centred(dimmed(view), framed(image))), dialog_window(sentences, QUESTION_BUTTONS)))
     save_preview(under_each_other(questions), sprites.PREVIEWS / "screens_questions.png")
+    end_screens(coin)
 
 
 if __name__ == "__main__":
