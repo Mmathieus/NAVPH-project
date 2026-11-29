@@ -84,7 +84,7 @@ Hráč kupuje vylepšenia v~obchode a~platia natrvalo. Prvý stupeň má od zač
 \begin{card}{Dopravcovia}
   \begin{tcbraster}[cols=5,raster before skip=0mm,raster after skip=0mm]
     \begin{tcolorbox}[blank,raster multicolumn=3]
-      \field{Nákup}\quad Dopravcovia sú ľudia, ktorí za baníka nosia koše do skladu. Hráč ich kupuje v~obchode po jednom a~každý ďalší je drahší. Horný počet nemajú a~za cestu sa neplatí.\par
+      \field{Nákup}\quad Dopravcovia sú ľudia, ktorí za baníka nosia koše do skladu. Hráč ich kupuje v~obchode po jednom až do limitu a~každý ďalší je drahší. Za cestu sa neplatí.\par
       \field{Cesta}\quad Keď sa kôš naplní, voľný dopravca ho hneď vymení za prázdny. Plný odnesie do skladu a~vráti sa k~baníkovi. Príde však iba vtedy, keď zo skladu k~baníkovi vedie cesta, po ktorej by baník vedel prejsť tam aj späť: chôdzou, po schodoch aj po rebríkoch. Do jamy bez rebríka ani za zával teda nepríde. Dĺžku cesty určí najkratšia trasa k~baníkovi v~čase odchodu. Dopravca ju prejde tam aj späť a~v~sklade sa krátko zastaví. Čas cesty sa potom nemení, ani keď sa baník presunie alebo zával cestu zasype.\par
     \end{tcolorbox}
     %
@@ -96,6 +96,7 @@ Hráč kupuje vylepšenia v~obchode a~platia natrvalo. Prvý stupeň má od zač
         \midrule
         Cena prvého                  & 20 \\
         Cena každého ďalšieho        & 2~× predošlý \\
+        Limit dopravcov              & 4 \\
         Čas na blok trasy            & 0,8~s \\
         Čas na blok rebríka          & 1,6~s \\
         Zastávka v~sklade            & 5~s \\

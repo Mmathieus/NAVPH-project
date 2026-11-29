@@ -64,8 +64,8 @@ UPGRADES = (
     ("Lampa", "LampIcon", 3, 2, 200),
     ("Kôš", "BasketIcon", 3, 2, 120),
 )
-# Carriers bought and the price of the next one, the first costs 20 and each next one twice as much (GDD 5)
-CARRIERS = (3, 160)
+# Carriers bought of the limit and the price of the next one, the first costs 20 and each next one twice as much (GDD 5)
+CARRIERS = ("3/4", 160)
 # Name, icon, pieces of the limit, price and whether it is at its limit
 SUPPLIES = (
     ("Fakľa", "TorchIcon", "5/10", 2, False),
@@ -182,7 +182,7 @@ def shop_content(image, sheets):
     # An upgrade shows its bought tier, the icon and the full dots
     upgrades = [(sheets[icon][bought - 1], name, (tiers, bought), price, price <= MONEY) for name, icon, tiers, bought, price in UPGRADES]
     count, price = CARRIERS
-    upgrades.append((sheets["CarrierIcon"][0], "Dopravca", str(count), price, price <= MONEY))
+    upgrades.append((sheets["CarrierIcon"][0], "Dopravca", count, price, price <= MONEY))
     supplies = [
         (sheets[icon][0], name, count, price, not at_limit and price <= MONEY)
         for name, icon, count, price, at_limit in SUPPLIES

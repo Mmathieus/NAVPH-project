@@ -7,7 +7,7 @@
   % A row is the name, its state ending before the button and the price button at the right edge
   % The treatment stands alone under both columns
   \foreach \left/\top/\name/\state/\price/\shade in
-    {1.6/27/Krompáč//300/ink!40,1.6/21.9/Lampa//200/ink,1.6/16.8/Kôš//120/ink,1.6/11.7/Dopravca/3/160/ink,
+    {1.6/27/Krompáč//300/ink!40,1.6/21.9/Lampa//200/ink,1.6/16.8/Kôš//120/ink,1.6/11.7/Dopravca/{3/4}/160/ink,
     28.3/27/Fakľa/{5/10}/2/ink,28.3/21.9/Výstuž/{8/10}/5/ink,28.3/16.8/Rebrík/{14/20}/1/ink,28.3/11.7/Lekárnička/{1/1}/75/ink!40,
     14.95/6.2/Ošetrenie/{80/100}/20/ink} {
     \draw[wirebox] (\left,\top-4.4) rectangle +(25.6,4.4);
@@ -16,7 +16,7 @@
     \fill[wirebutton] (\left+19.8,\top-3.5) rectangle +(5.2,2.6);
     \node[wirevalue,text=\shade,anchor=base] at (\left+22.4,\top-2.8) {\price};
   }
-  % Full dots are the bought tiers of an upgrade, the carrier shows how many are bought instead
+  % Full dots are the bought tiers of an upgrade, the carrier shows how many of its limit are bought instead
   \foreach \top/\tiers/\bought in {27/4/3,21.9/3/2,16.8/3/2} {
     \foreach \tier in {1,...,\tiers} {
       \draw[muted,line width=0.3pt] (20.15-1.3*\tiers+1.3*\tier,\top-2.2) circle (0.45);
