@@ -131,14 +131,14 @@ CONTROLS_BOX = (170, 20, FIELD[0] - 6 - 170, FIELD[1] - 6 - 20)
 CONTROLS_STEP = 15
 # Tips of GDD 7.3 by sentence, the tip of the cracking ceiling is the one shown in the mine
 TIPS = (
-    ("Splň všetky zákazky.", "A, D chôdza, ľavé tlačidlo kope.", "Ovládanie je v pauze (Esc)."),
-    ("Kôš je plný.", "Vynes ho ku skladu a vylož klávesou E."),
-    ("Dopravca k tebe nemá cestu tam aj späť.", "Vykop schody alebo postav rebrík."),
-    ("Zákazku odovzdáš pri tabuli klávesou E.",),
-    ("Ďalej svieti iba lampa.", "Fakľu postavíš klávesou F."),
-    ("Praskajúci strop spadne.", "Podopri ho výstužou (pravé tlačidlo), nabudúce skôr."),
-    ("Zdravie sa samo nedoplní.", "Ošetrenie je v obchode, lekárnička na klávese Q."),
-    ("Dopravca vymení plný kôš sám.", "Klávesa C ho pošle hneď."),
+    ("Splň všetky zákazky.", "Chodíš klávesami A a D, kopeš ľavým tlačidlom.", "Ovládanie je v pauze (Esc)."),
+    ("Kôš je plný.", "Vylož ho pri sklade klávesou E."),
+    ("Dopravca sa k tebe nedostane.", "Vykop schody alebo postav rebrík."),
+    ("V sklade je dosť na splnenie zákazky.", "Odovzdáš ju pri tabuli klávesou E."),
+    ("Hlbšie svieti iba lampa.", "Fakľu postavíš klávesou F."),
+    ("Praskajúci strop spadne.", "Nabudúce ho skôr podopri výstužou (pravé tlačidlo)."),
+    ("Zdravie sa samo nedoplní.", "Ošetrenie je v obchode, lekárničku použiješ klávesou Q."),
+    ("Dopravca vymení plný kôš sám.", "Klávesou C ho pošleš hneď."),
     ("Rebrík postavíš klávesou R.", "Lezieš po ňom klávesami W a S."),
 )
 CEILING_TIP = 5
@@ -153,7 +153,7 @@ DIGITS_TOP, DIGITS_BOTTOM = FONT.getbbox("0")[1::2]
 # Questions of game.md 9 over the pause with the rescue state that leads to them, Esc is Nie
 QUESTIONS = (
     ("paid", ("Hra sa neuloží a celý postup sa stratí.", "Odísť do menu?")),
-    ("defeat", ("Baník zomrie a hra skončí prehrou.", "Vzdať sa?")),
+    ("defeat", ("Hra skončí prehrou.", "Vzdať sa?")),
 )
 # Pieces lost with the basket of the HUD sketch, 26 of 40, the most valuable first and the spoil last
 LOST_PIECES = (
