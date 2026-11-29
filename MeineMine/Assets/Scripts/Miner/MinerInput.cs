@@ -20,7 +20,7 @@ namespace MeineMine
         [SerializeField] private InputActionReference _placeLadder;
         [Tooltip("Miner/UseFirstAidKit, Q")]
         [SerializeField] private InputActionReference _useFirstAidKit;
-        [Tooltip("Miner/Haul, 1")]
+        [Tooltip("Miner/Haul, C")]
         [SerializeField] private InputActionReference _haul;
         [Tooltip("Turns the mouse on the screen into a point in the world")]
         [SerializeField] private Camera _camera;

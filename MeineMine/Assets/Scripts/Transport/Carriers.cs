@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Carriers and their trips, an idle carrier takes the basket of the miner to the warehouse, full or on key 1</summary>
+    /// <summary>Carriers and their trips, an idle carrier takes the basket of the miner to the warehouse, full or on key C</summary>
     public class Carriers : MonoBehaviour
     {
         [SerializeField] private World _world;
@@ -37,7 +37,7 @@ namespace MeineMine
         /// <summary>A carrier left, reached the warehouse or came back</summary>
         public event Action CarriersChanged;
         public event Action BasketSwapped;
-        /// <summary>Key 1 was rejected without an idle carrier or a route, the HUD shows it on the carrier slots</summary>
+        /// <summary>Key C was rejected without an idle carrier or a route, the HUD shows it on the carrier slots</summary>
         public event Action CarriersRejected;
 
         private void Awake()
@@ -96,7 +96,7 @@ namespace MeineMine
         /// <summary>Sends the basket with an idle carrier, full or not, rejected when it is empty or no carrier can come</summary>
         public void Haul()
         {
-            // Before the first carrier is bought key 1 does nothing -> the basket bar would show a wrong cause
+            // Before the first carrier is bought key C does nothing -> the basket bar would show a wrong cause
             if (_carriers.Count == 0)
             {
                 return;

@@ -3,11 +3,11 @@ using UnityEngine.InputSystem;
 
 namespace MeineMine
 {
-    /// <summary>Gives every carrier his own slot in the HUD, all of them turn red when key 1 is rejected</summary>
+    /// <summary>Gives every carrier his own slot in the HUD, all of them turn red when key C is rejected</summary>
     public class CarrierSlots : MonoBehaviour
     {
         [SerializeField] private Carriers _carriers;
-        [Tooltip("Miner/Haul, 1 sends the basket, a rejection stays red while it is held")]
+        [Tooltip("Miner/Haul, C sends the basket, a rejection stays red while it is held")]
         [SerializeField] private InputActionReference _haul;
         [Tooltip("One slot per carrier up to the limit, from the left")]
         [SerializeField] private CarrierSlot[] _slots;

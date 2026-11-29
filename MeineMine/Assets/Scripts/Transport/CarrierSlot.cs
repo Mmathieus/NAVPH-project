@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace MeineMine
 {
-    /// <summary>Shows one carrier in the HUD, idle or on his trip with a countdown and an arrow, red when key 1 is rejected</summary>
+    /// <summary>Shows one carrier in the HUD, idle or on his trip with a countdown and an arrow, red when key C is rejected</summary>
     public class CarrierSlot : MonoBehaviour
     {
         [SerializeField] private Image _icon;
@@ -24,7 +24,7 @@ namespace MeineMine
         [SerializeField] private Sprite _upArrow;
         [Tooltip("ArrowIcon_1, down back to the miner")]
         [SerializeField] private Sprite _downArrow;
-        [Tooltip("Red over the slot under its icon and texts, shows after a rejected key 1")]
+        [Tooltip("Red over the slot under its icon and texts, shows after a rejected key C")]
         [SerializeField] private RejectedOverlay _rejectedOverlay;
 
         /// <summary>Draws the carrier as he is now, isHaulHeld keeps a rejection red</summary>
