@@ -110,6 +110,12 @@ namespace MeineMine
             ResumeGame();
         }
 
+        /// <summary>The pause darkens with the stopped game and closes in the dark, then the rescue goes on as after an accident</summary>
+        public void RescueFromPause()
+        {
+            _blackout.Play(OnRescueFromPauseDark, ResumeGame);
+        }
+
         // The settings go back to the pause, any other screen to the game (game.md §9)
         private void StepBack()
         {
@@ -138,6 +144,13 @@ namespace MeineMine
         {
             StopGame();
             _blackout.Play(_rescue.RescueMiner, ResumeGame);
+        }
+
+        // The blackout counts as open -> closing the pause leaves the game stopped
+        private void OnRescueFromPauseDark()
+        {
+            Close();
+            _rescue.RescueMiner();
         }
 
         // Everything that moves by Time.deltaTime stops, the UI runs on unscaled time

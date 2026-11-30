@@ -27,6 +27,17 @@ namespace MeineMine
         public int FreeRescues => _freeRescues;
         /// <summary>The deeper the miner, the higher, depth as in the HUD</summary>
         public int Price => _basePrice + _pricePerBlock * _movement.Depth;
+        /// <summary>Without the money for the price a free rescue pays the rest</summary>
+        public bool NeedsFreeRescue => !_wallet.CanPay(Price);
+        /// <summary>
+        /// The money a rescue takes now, the price or all the money when a free rescue pays the rest.
+        /// All -> a player just under the price never ends better than one just over it (game.md §3).
+        /// </summary>
+        public int Payment => NeedsFreeRescue ? _wallet.Money : Price;
+        /// <summary>No money for the price and no free rescue left -> the miner dies</summary>
+        public bool IsFatal => NeedsFreeRescue && _freeRescues == 0;
+        /// <summary>From the pause only under the surface: nothing to rescue from up there and a misclick would cost the price</summary>
+        public bool CanBeCalled => _movement.Depth > 0;
         /// <summary>The money paid, whether a free rescue paid the rest, the pieces lost from the basket by block type</summary>
         public event Action<int, bool, Dictionary<BlockType, int>> Rescued;
         /// <summary>No money for the rescue and no free rescue left</summary>
@@ -37,21 +48,19 @@ namespace MeineMine
             _freeRescues = _freeRescueCount;
         }
 
-        /// <summary>After an accident, Screens calls it in the dark of the blackout</summary>
+        /// <summary>After an accident or from the pause, Screens calls it in the dark of the blackout</summary>
         public void RescueMiner()
         {
-            // Before the miner wakes up on the surface, the price counts the depth of the accident
-            int paid = Price;
-            bool spentFreeRescue = !_wallet.CanPay(paid);
+            if (IsFatal)
+            {
+                MinerDied?.Invoke();
+                return;
+            }
+            // Before the miner wakes up on the surface, the payment counts the depth of the accident
+            int paid = Payment;
+            bool spentFreeRescue = NeedsFreeRescue;
             if (spentFreeRescue)
             {
-                if (_freeRescues == 0)
-                {
-                    MinerDied?.Invoke();
-                    return;
-                }
-                // All the money -> a player just under the price never ends better than one just over it (game.md §3)
-                paid = _wallet.Money;
                 _freeRescues--;
             }
             _wallet.Pay(paid);

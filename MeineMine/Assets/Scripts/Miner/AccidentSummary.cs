@@ -8,8 +8,6 @@ namespace MeineMine
     {
         // Joins a name with its count -> TextMeshPro never wraps a line between them (game.md §9)
         private const char NoBreakSpace = ' ';
-        // The coin of the HUD from CoinIconText, the sprite asset of the text of the window
-        private const string Coin = "<sprite name=\"CoinIcon_0\">";
 
         [SerializeField] private Rescue _rescue;
         [SerializeField] private Dialog _dialog;
@@ -39,9 +37,9 @@ namespace MeineMine
         // Rescued comes in the dark of the blackout -> the window shows up with the miner waking up
         private void OnRescued(int paid, bool spentFreeRescue, Dictionary<BlockType, int> lostPieces)
         {
-            string price = spentFreeRescue ? $"{paid} {_freeRescueSuffix}" : $"{paid}";
+            string suffix = spentFreeRescue ? $" {_freeRescueSuffix}" : "";
             _dialog.ShowSummary(
-                $"{_priceLabel} {Coin}{price}\n{_lostLabel} {Lost(lostPieces)}\n{_freeRescuesLabel} {_rescue.FreeRescues}"
+                $"{_priceLabel} {MoneyText.Of(paid)}{suffix}\n{_lostLabel} {Lost(lostPieces)}\n{_freeRescuesLabel} {_rescue.FreeRescues}"
             );
         }
 
