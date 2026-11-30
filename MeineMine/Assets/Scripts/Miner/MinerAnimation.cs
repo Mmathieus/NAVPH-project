@@ -66,12 +66,15 @@ namespace MeineMine
         {
             _upgrades.UpgradeBought += OnUpgradeBought;
             _digging.BlockDug += OnBlockDug;
+            _movement.WokeUp += OnWokeUp;
         }
 
         // After Update of every script -> the miner has already moved and dug in this frame
         private void LateUpdate()
         {
             bool hasFallStarted = _movement.IsFalling && !_wasFalling;
+            // A fall of at least 2 blocks landed in this frame
+            bool hasLongFallEnded = !_movement.IsFalling && _wasFalling && _isLongFall;
             _wasFalling = _movement.IsFalling;
             if (hasFallStarted)
             {
@@ -86,8 +89,10 @@ namespace MeineMine
             Vector2 movement = _movement.LastMove;
             bool isMoving = movement != Vector2.zero;
             // On a ladder the miner climbs, also sideways.
+            // A long fall ends standing, its last move down is no step.
             // A tap moves the miner only for a moment -> the walk plays on until it shows a step.
-            bool isWalking = !isFalling && !_movement.IsClimbing && (isMoving || _isWalking && _walkTime < _minWalkDuration);
+            bool isWalking = !isFalling && !_movement.IsClimbing && !hasLongFallEnded
+                && (isMoving || _isWalking && _walkTime < _minWalkDuration);
             _walkTime = isWalking && _isWalking ? _walkTime + Time.deltaTime : 0f;
             _isWalking = isWalking;
             // A miner hanging still holds the frame where it stopped
@@ -127,6 +132,7 @@ namespace MeineMine
         {
             _upgrades.UpgradeBought -= OnUpgradeBought;
             _digging.BlockDug -= OnBlockDug;
+            _movement.WokeUp -= OnWokeUp;
         }
 
         // The override controllers swap only the clips, the states and transitions stay (architecture.md §5).
@@ -142,6 +148,14 @@ namespace MeineMine
         private void OnBlockDug(Vector2Int cell, BlockType block)
         {
             _wasBlockDug = true;
+        }
+
+        // The miner stands at the warehouse like at the start of the game.
+        // A step or a swing from before the accident would play on once the game runs again.
+        private void OnWokeUp()
+        {
+            _isWalking = false;
+            _isSwinging = false;
         }
 
         // While the digging goes on, the next swing follows at once, without Idle
