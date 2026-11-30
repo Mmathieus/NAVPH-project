@@ -172,30 +172,37 @@ def recess(state, width, height):
     return image
 
 
-def source_line(position, size, source_size):
+def source_line(position, size, source_size, border):
     """
-    Line of the sprite that Unity draws at a position along a side of a tiled panel, counted from where its tiling starts.
+    Line of the sprite that Unity draws at a position along a side of a tiled sprite, counted from where its tiling starts.
     The border keeps its lines, the middle repeats and the last repeat is cut off.
     """
-    if position < BORDER:
+    if position < border:
         return position
-    if position >= size - BORDER:
+    if position >= size - border:
         return source_size - (size - position)
-    return BORDER + (position - BORDER) % (source_size - 2 * BORDER)
+    return border + (position - border) % (source_size - 2 * border)
 
 
-def panel(width, height):
-    """Panel of the given size as Unity draws the sprite in Tiled mode, the wood repeats from the bottom left corner."""
-    columns = Image.new("RGBA", (width, PANEL.height))
+def tiled(sprite, border, width, height):
+    """
+    Sprite of the given size as Unity draws it in Tiled mode, the middle repeats from the bottom left corner.
+    The border is the number of pixels Unity keeps at the left and right side and at the top and bottom.
+    """
+    columns = Image.new("RGBA", (width, sprite.height))
     for x in range(width):
-        line = source_line(x, width, PANEL.width)
-        columns.paste(PANEL.crop((line, 0, line + 1, PANEL.height)), (x, 0))
+        line = source_line(x, width, sprite.width, border[0])
+        columns.paste(sprite.crop((line, 0, line + 1, sprite.height)), (x, 0))
     image = Image.new("RGBA", (width, height))
     # Rows are counted from the bottom, where Unity starts the tiling
     for y in range(height):
-        line = PANEL.height - 1 - source_line(height - 1 - y, height, PANEL.height)
+        line = sprite.height - 1 - source_line(height - 1 - y, height, sprite.height, border[1])
         image.paste(columns.crop((0, line, width, line + 1)), (0, y))
     return image
+
+
+def panel(width, height):
+    return tiled(PANEL, (BORDER, BORDER), width, height)
 
 
 def button_sheet():

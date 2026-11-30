@@ -5,7 +5,7 @@ Run from the repo root: python art/screens.py
 The layout is the Screens canvas of the Game scene: a field of 320 x 180 in the middle of the view.
 A frame of beams in the dark wood of the HUD lies round the field.
 The field is the paper of the notes on the board, in the shop it is a price list.
-The frame with the paper is one sprite for both screens, MeineMine/Assets/Sprites/UI/ScreenFrame.png.
+The frame with the paper is one sprite for every screen and window, MeineMine/Assets/Sprites/UI/ScreenFrame.png.
 Rows are the Paper recess, buttons the Button and tiers the TierDot of art/ui.py.
 Text in a recess stays light as in the HUD, text straight on the field is dark.
 The previews go to art/previews/screens_board.png, screens_shop.png, screens_pause.png and screens_settings.png.
@@ -14,6 +14,8 @@ Every screen dims the whole picture behind it, the HUD too (game.md 10).
 screens_rescue.png has the pause with each state of the rescue button (game.md 9).
 The tip goes to screens_tip.png in the mine, screens_tips.png has all tips of GDD 7.3 on one sheet.
 A window fits its text, a sentence on a line in the middle (game.md 9).
+Unity cuts a window out of the frame in Tiled mode, the corners stay and the beams and paper between them are cut to its size.
+No window is larger than the screens, so nothing repeats.
 The tip, the accident summary and the questions are such windows.
 The accident summary goes to screens_summary.png.
 A rescue paid in money with 4 kinds of lost pieces is over a free rescue with 6 kinds, which wrap to a second line.
@@ -43,6 +45,8 @@ OVERHANG = 4
 WINDOW = (FIELD[0] + 2 * (BEAM + OVERHANG), FIELD[1] + 2 * BEAM)
 WINDOW_POSITION = ((background.VIEW[0] - WINDOW[0]) // 2, (background.VIEW[1] - WINDOW[1]) // 2)
 FIELD_POSITION = (BEAM + OVERHANG, BEAM)
+# Border of the frame sprite in Unity at the sides and at the top and bottom, it reaches up to the paper
+FRAME_BORDER = FIELD_POSITION
 SCALE = 2
 FONT = hud.FONT
 TEXT = hud.TEXT
@@ -392,6 +396,10 @@ def paper(size=FIELD):
     return specked(PAPER, (94, 3, 3), "ScreenPaper", size)
 
 
+# The frame with the empty paper, the scene lays the content of each screen over it
+SCREEN_FRAME = framed(paper())
+
+
 def price_button(image, left, top, width, label, coin, price, enabled):
     """Enamel button with a label, the coin of the HUD and a price in its middle, the price may go on in words."""
     put_button(image, left, top, width, "", enabled)
@@ -543,13 +551,17 @@ def dialog_window(lines, buttons):
     """
     A window in a frame of beams that fits its text, a line in the middle and the buttons under it.
     The field is as wide as the longest line, but never narrower than the buttons.
+    The frame is ScreenFrame cut to the size of the window as Unity draws it in Tiled mode.
     """
     buttons_width = len(buttons) * WINDOW_BUTTON_WIDTH + (len(buttons) - 1) * WINDOW_MARGIN
     widths = [sum(part_width(part) for part in parts_of(line)) for line in lines]
     width = max(max(widths), buttons_width) + 2 * WINDOW_MARGIN
     # The buttons are 6 px under the last line
     buttons_top = 4 + sum(line_rows(line)[1] for line in lines) + 7
-    field = paper((width, buttons_top + ui.BUTTON_HEIGHT + WINDOW_MARGIN))
+    height = buttons_top + ui.BUTTON_HEIGHT + WINDOW_MARGIN
+    window = ui.tiled(SCREEN_FRAME, FRAME_BORDER, width + 2 * FRAME_BORDER[0], height + 2 * FRAME_BORDER[1])
+    # The content goes on the paper of the window, which is laid back in its place after
+    field = window.crop((*FIELD_POSITION, FIELD_POSITION[0] + width, FIELD_POSITION[1] + height))
     draw = ImageDraw.Draw(field)
     top = 4
     for line, line_width in zip(lines, widths):
@@ -569,7 +581,8 @@ def dialog_window(lines, buttons):
     for column, label in enumerate(buttons):
         left = (width - buttons_width) // 2 + column * (WINDOW_BUTTON_WIDTH + WINDOW_MARGIN)
         put_button(field, left, buttons_top, WINDOW_BUTTON_WIDTH, label, True)
-    return framed(field)
+    window.paste(field, FIELD_POSITION)
+    return window
 
 
 def tip_window(sentences):
@@ -665,9 +678,8 @@ def end_screens(coin):
 
 
 def save():
-    """The frame with the empty paper, the scene lays the content of each screen over it."""
     ui.SPRITES.mkdir(parents=True, exist_ok=True)
-    sprites.save_sprite(framed(paper()), ui.SPRITES / "ScreenFrame.png")
+    sprites.save_sprite(SCREEN_FRAME, ui.SPRITES / "ScreenFrame.png")
 
 
 def preview():
