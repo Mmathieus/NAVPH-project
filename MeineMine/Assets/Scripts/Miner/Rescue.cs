@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MeineMine
@@ -26,6 +27,8 @@ namespace MeineMine
         public int FreeRescues => _freeRescues;
         /// <summary>The deeper the miner, the higher, depth as in the HUD</summary>
         public int Price => _basePrice + _pricePerBlock * _movement.Depth;
+        /// <summary>The money paid, whether a free rescue paid the rest, the pieces lost from the basket by block type</summary>
+        public event Action<int, bool, Dictionary<BlockType, int>> Rescued;
         /// <summary>No money for the rescue and no free rescue left</summary>
         public event Action MinerDied;
 
@@ -38,30 +41,29 @@ namespace MeineMine
         public void RescueMiner()
         {
             // Before the miner wakes up on the surface, the price counts the depth of the accident
-            int price = Price;
-            if (_wallet.CanPay(price))
+            int paid = Price;
+            bool spentFreeRescue = !_wallet.CanPay(paid);
+            if (spentFreeRescue)
             {
-                _wallet.Pay(price);
-            }
-            else if (_freeRescues > 0)
-            {
+                if (_freeRescues == 0)
+                {
+                    MinerDied?.Invoke();
+                    return;
+                }
                 // All the money -> a player just under the price never ends better than one just over it (game.md §3)
-                _wallet.Pay(_wallet.Money);
+                paid = _wallet.Money;
                 _freeRescues--;
             }
-            else
-            {
-                MinerDied?.Invoke();
-                return;
-            }
+            _wallet.Pay(paid);
             // Only the basket of the miner is lost, the baskets of the carriers still reach the warehouse (game.md §5)
-            _basket.TakeAll();
+            Dictionary<BlockType, int> lostPieces = _basket.TakeAll();
             // A rescue from the pause with more health keeps it
             if (_health.Points < _minHealth)
             {
                 _health.Heal(_minHealth - _health.Points);
             }
             _movement.WakeUp(_warehouse.FrontCell);
+            Rescued?.Invoke(paid, spentFreeRescue, lostPieces);
         }
     }
 }

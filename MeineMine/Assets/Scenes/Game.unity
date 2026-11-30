@@ -9808,7 +9808,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
+  m_spriteAsset: {fileID: 11400000, guid: 1b842d2669f813b429b3afd6d6ef2e95, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
@@ -11985,6 +11985,7 @@ GameObject:
   - component: {fileID: 1080717333}
   - component: {fileID: 1080717332}
   - component: {fileID: 1080717331}
+  - component: {fileID: 1080717336}
   m_Layer: 5
   m_Name: Screens
   m_TagString: Untagged
@@ -12103,6 +12104,26 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1080717336
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1080717330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfc55c1946a422247b1c6deeea2d8359, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.AccidentSummary
+  _rescue: {fileID: 1767921632}
+  _dialog: {fileID: 373772094}
+  _priceLabel: "Z\xE1chrana:"
+  _freeRescueSuffix: "+ bezplatn\xE1"
+  _lostLabel: "Straten\xE9 z ko\u0161a:"
+  _nothingLost: "ni\u010D"
+  _spoilName: "Hlu\u0161ina"
+  _freeRescuesLabel: "Bezplatn\xE9 z\xE1chrany:"
 --- !u!1 &1091313197
 GameObject:
   m_ObjectHideFlags: 0

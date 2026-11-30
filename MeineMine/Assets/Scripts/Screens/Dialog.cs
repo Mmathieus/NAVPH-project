@@ -11,7 +11,7 @@ namespace MeineMine
         // Paper round the text and the buttons in px of the game picture, as dialog_window in art/screens.py
         private const int Margin = 6;
         private const int TextTop = 4;
-        // Lines of VT323 12.5 with Line Spacing -12
+        // Lines of VT323 12.5 with Line Spacing -12, a line with the coin is 2 px taller
         private const int LineHeight = 11;
         // From the box of the last line to the buttons
         private const int ButtonsGap = 7;
@@ -101,7 +101,9 @@ namespace MeineMine
             Vector2 buttonSize = buttons[0].image.rectTransform.rect.size;
             int buttonsWidth = Mathf.RoundToInt(buttons.Length * buttonSize.x + (buttons.Length - 1) * _buttons.spacing);
             int paperWidth = Mathf.Max(LongestLine(lines), buttonsWidth) + 2 * Margin;
-            int paperHeight = TextTop + lines.lineCount * LineHeight + ButtonsGap + Mathf.RoundToInt(buttonSize.y) + Margin;
+            // From the baseline of the first line to the last one -> a taller line with the coin pushes the lines under it
+            int textHeight = Mathf.RoundToInt(lines.lineInfo[0].baseline - lines.lineInfo[lines.lineCount - 1].baseline) + LineHeight;
+            int paperHeight = TextTop + textHeight + ButtonsGap + Mathf.RoundToInt(buttonSize.y) + Margin;
             // Border of the sprite: left, bottom, right and top beam up to the paper
             Vector4 border = _window.sprite.border;
             int width = paperWidth + Mathf.RoundToInt(border.x + border.z);
