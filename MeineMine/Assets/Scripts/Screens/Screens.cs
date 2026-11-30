@@ -1,9 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace MeineMine
 {
-    /// <summary>Opens a screen over the game and closes it with Esc, a screen or a window stops time and the controls of the game</summary>
+    /// <summary>Opens a screen over the game, Esc steps back or opens the pause, a screen or a window stops time and the controls</summary>
     public class Screens : MonoBehaviour
     {
         // Action map of InputSystem_Actions with the controls of the game, the UI map keeps working
@@ -13,6 +14,14 @@ namespace MeineMine
         [SerializeField] private InputActionReference _cancel;
         [Tooltip("Window over the game or over a screen")]
         [SerializeField] private Dialog _dialog;
+        [Tooltip("Darkens the whole picture with the HUD behind a screen, a window has its own")]
+        [SerializeField] private GameObject _dim;
+        [Tooltip("Opened by Esc in the game")]
+        [SerializeField] private GameObject _pauseMenu;
+        [Tooltip("Settings/SettingsScreen, takes the place of the pause")]
+        [SerializeField] private GameObject _settingsScreen;
+        [Tooltip("Settings/SettingsScreen/BackButton, the same step back as Esc")]
+        [SerializeField] private Button _settingsBackButton;
 
         private InputActionMap _minerMap;
         private GameObject _openScreen;
@@ -29,9 +38,11 @@ namespace MeineMine
         {
             _dialog.Opened += OnDialogOpened;
             _dialog.Closed += OnDialogClosed;
+            _settingsBackButton.onClick.AddListener(StepBack);
         }
 
-        // Only here, a window reading Esc too would close itself and the screen under it with one press
+        // One press is one step back: the window, else the screen, else the pause opens.
+        // Only here, a window reading Esc too would close itself and the screen under it with one press.
         private void Update()
         {
             if (!_cancel.action.WasPressedThisFrame())
@@ -44,7 +55,11 @@ namespace MeineMine
             }
             else if (_openScreen != null)
             {
-                Close();
+                StepBack();
+            }
+            else
+            {
+                Open(_pauseMenu);
             }
         }
 
@@ -52,6 +67,7 @@ namespace MeineMine
         {
             _dialog.Opened -= OnDialogOpened;
             _dialog.Closed -= OnDialogClosed;
+            _settingsBackButton.onClick.RemoveListener(StepBack);
         }
 
         // Time and the action maps are global and outlive the scene -> leaving for the menu takes no stopped game along
@@ -63,16 +79,41 @@ namespace MeineMine
 
         public void Open(GameObject screen)
         {
+            // Screens never overlap -> the settings take the place of the pause
+            if (_openScreen != null)
+            {
+                _openScreen.SetActive(false);
+            }
             _openScreen = screen;
             screen.SetActive(true);
+            _dim.SetActive(true);
             StopGame();
+        }
+
+        public void OpenSettings()
+        {
+            Open(_settingsScreen);
         }
 
         public void Close()
         {
             _openScreen.SetActive(false);
             _openScreen = null;
+            _dim.SetActive(false);
             ResumeGame();
+        }
+
+        // The settings go back to the pause, any other screen to the game (game.md §9)
+        private void StepBack()
+        {
+            if (_openScreen == _settingsScreen)
+            {
+                Open(_pauseMenu);
+            }
+            else
+            {
+                Close();
+            }
         }
 
         private void OnDialogOpened()
