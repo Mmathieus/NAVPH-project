@@ -9,7 +9,7 @@ namespace MeineMine
     public class CameraFollow : MonoBehaviour
     {
         [SerializeField] private World _world;
-        [SerializeField] private Transform _miner;
+        [SerializeField] private MinerMovement _movement;
         [Tooltip("Seconds, about how long the camera takes to catch up with the miner, 0 follows at once")]
         [SerializeField] private float _smoothTime = 0.2f;
         [Tooltip("Blocks the view goes past the sides of the world, with fewer the HUD covers the miner at the edge (game.md 8)")]
@@ -20,7 +20,7 @@ namespace MeineMine
         private PixelPerfectCamera _pixelPerfectCamera;
         // Blocks per second, SmoothDamp keeps it from frame to frame
         private Vector2 _velocity;
-        // False before the first frame
+        // False before the first frame and after a wake-up -> the camera jumps onto the miner
         private bool _isFollowing;
 
         // The world view and the lighting draw the margin too -> the number is only here
@@ -35,13 +35,18 @@ namespace MeineMine
             _pixelPerfectCamera = GetComponent<PixelPerfectCamera>();
         }
 
+        private void OnEnable()
+        {
+            _movement.WokeUp += OnWokeUp;
+        }
+
         private void LateUpdate()
         {
             // Crop Frame Windowbox shows exactly the reference resolution -> half of the view in blocks
             float halfWidth = _pixelPerfectCamera.refResolutionX * 0.5f / _pixelPerfectCamera.assetsPPU;
             float halfHeight = _pixelPerfectCamera.refResolutionY * 0.5f / _pixelPerfectCamera.assetsPPU;
             // Middle of the body, the miner is 2 blocks high
-            Vector2 target = (Vector2)_miner.position + Vector2.up;
+            Vector2 target = (Vector2)_movement.transform.position + Vector2.up;
             // The view stops a margin past the sides and the bottom of the world, above the surface is only sky
             target = new Vector2(
                 Mathf.Clamp(target.x, halfWidth - _sideMargin, _world.Width + _sideMargin - halfWidth),
@@ -56,6 +61,17 @@ namespace MeineMine
             // The camera keeps its z, at z = 0 it would not see the world
             transform.position = new Vector3(position.x, position.y, transform.position.z);
             Moved?.Invoke();
+        }
+
+        private void OnDisable()
+        {
+            _movement.WokeUp -= OnWokeUp;
+        }
+
+        // Flying up the whole shaft would show the way the miner never went
+        private void OnWokeUp()
+        {
+            _isFollowing = false;
         }
     }
 }

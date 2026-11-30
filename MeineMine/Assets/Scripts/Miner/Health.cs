@@ -19,17 +19,22 @@ namespace MeineMine
         public int MaxPoints => _maxPoints;
         public bool IsFull => _points >= _maxPoints;
         public event Action HealthChanged;
+        public event Action AccidentHappened;
 
         private void Awake()
         {
             _points = _maxPoints;
         }
 
-        /// <summary>Takes the points of damage, health never goes below 0</summary>
+        /// <summary>Takes the points of damage, health never goes below 0, at 0 an accident happens</summary>
         public void Damage(int points)
         {
             _points = Mathf.Max(_points - points, 0);
             HealthChanged?.Invoke();
+            if (_points == 0)
+            {
+                AccidentHappened?.Invoke();
+            }
         }
 
         /// <summary>Adds the points, health never goes above full</summary>

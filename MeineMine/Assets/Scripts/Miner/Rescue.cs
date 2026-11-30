@@ -1,0 +1,67 @@
+using System;
+using UnityEngine;
+
+namespace MeineMine
+{
+    /// <summary>Rescues the miner: takes the price and the basket, heals and wakes the miner at the warehouse</summary>
+    public class Rescue : MonoBehaviour
+    {
+        [SerializeField] private Health _health;
+        [SerializeField] private Wallet _wallet;
+        [SerializeField] private Basket _basket;
+        [SerializeField] private MinerMovement _movement;
+        [Tooltip("Buildings/Warehouse, the miner wakes up in front of its door in the middle")]
+        [SerializeField] private Building _warehouse;
+        [Tooltip("Fixed part of the price, GDD 5.5")]
+        [SerializeField] private int _basePrice = 50;
+        [Tooltip("Price for each block of depth, GDD 5.5")]
+        [SerializeField] private int _pricePerBlock = 2;
+        [Tooltip("Free rescues for the whole game, GDD 5.5")]
+        [SerializeField] private int _freeRescueCount = 3;
+        [Tooltip("Points, a rescue heals at least up to this, GDD 5.5")]
+        [SerializeField] private int _minHealth = 50;
+
+        private int _freeRescues;
+
+        public int FreeRescues => _freeRescues;
+        /// <summary>The deeper the miner, the higher, depth as in the HUD</summary>
+        public int Price => _basePrice + _pricePerBlock * _movement.Depth;
+        /// <summary>No money for the rescue and no free rescue left</summary>
+        public event Action MinerDied;
+
+        private void Awake()
+        {
+            _freeRescues = _freeRescueCount;
+        }
+
+        /// <summary>After an accident, Screens calls it in the dark of the blackout</summary>
+        public void RescueMiner()
+        {
+            // Before the miner wakes up on the surface, the price counts the depth of the accident
+            int price = Price;
+            if (_wallet.CanPay(price))
+            {
+                _wallet.Pay(price);
+            }
+            else if (_freeRescues > 0)
+            {
+                // All the money -> a player just under the price never ends better than one just over it (game.md §3)
+                _wallet.Pay(_wallet.Money);
+                _freeRescues--;
+            }
+            else
+            {
+                MinerDied?.Invoke();
+                return;
+            }
+            // Only the basket of the miner is lost, the baskets of the carriers still reach the warehouse (game.md §5)
+            _basket.TakeAll();
+            // A rescue from the pause with more health keeps it
+            if (_health.Points < _minHealth)
+            {
+                _health.Heal(_minHealth - _health.Points);
+            }
+            _movement.WakeUp(_warehouse.FrontCell);
+        }
+    }
+}

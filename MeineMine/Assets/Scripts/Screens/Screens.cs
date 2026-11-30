@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace MeineMine
 {
-    /// <summary>Opens a screen over the game, Esc steps back or opens the pause, a screen or a window stops time and the controls</summary>
+    /// <summary>Opens a screen over the game, Esc steps back or opens the pause, a screen, a window or a blackout stops the game</summary>
     public class Screens : MonoBehaviour
     {
         // Action map of InputSystem_Actions with the controls of the game, the UI map keeps working
@@ -22,11 +22,15 @@ namespace MeineMine
         [SerializeField] private GameObject _settingsScreen;
         [Tooltip("Settings/SettingsScreen/BackButton, the same step back as Esc")]
         [SerializeField] private Button _settingsBackButton;
+        [Tooltip("Over everything, after an accident the miner is rescued in its dark")]
+        [SerializeField] private Blackout _blackout;
+        [SerializeField] private Health _health;
+        [SerializeField] private Rescue _rescue;
 
         private InputActionMap _minerMap;
         private GameObject _openScreen;
 
-        public bool IsOpen => _openScreen != null || _dialog.IsOpen;
+        public bool IsOpen => _openScreen != null || _dialog.IsOpen || _blackout.IsPlaying;
 
         private void Awake()
         {
@@ -39,13 +43,15 @@ namespace MeineMine
             _dialog.Opened += OnDialogOpened;
             _dialog.Closed += OnDialogClosed;
             _settingsBackButton.onClick.AddListener(StepBack);
+            _health.AccidentHappened += OnAccidentHappened;
         }
 
         // One press is one step back: the window, else the screen, else the pause opens.
         // Only here, a window reading Esc too would close itself and the screen under it with one press.
+        // A blackout has nothing to step back from, Esc waits for its end (game.md §9).
         private void Update()
         {
-            if (!_cancel.action.WasPressedThisFrame())
+            if (!_cancel.action.WasPressedThisFrame() || _blackout.IsPlaying)
             {
                 return;
             }
@@ -68,6 +74,7 @@ namespace MeineMine
             _dialog.Opened -= OnDialogOpened;
             _dialog.Closed -= OnDialogClosed;
             _settingsBackButton.onClick.RemoveListener(StepBack);
+            _health.AccidentHappened -= OnAccidentHappened;
         }
 
         // Time and the action maps are global and outlive the scene -> leaving for the menu takes no stopped game along
@@ -124,6 +131,13 @@ namespace MeineMine
         private void OnDialogClosed()
         {
             ResumeGame();
+        }
+
+        // The game stands from the accident on, the miner wakes up in front of the warehouse in the dark
+        private void OnAccidentHappened()
+        {
+            StopGame();
+            _blackout.Play(_rescue.RescueMiner, ResumeGame);
         }
 
         // Everything that moves by Time.deltaTime stops, the UI runs on unscaled time

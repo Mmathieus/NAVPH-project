@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace MeineMine
@@ -72,6 +73,8 @@ namespace MeineMine
         public bool IsClimbing => _motion == Motion.Climbing || (_motion == Motion.Walking && _world.HasLadder(Cell) && !HasFloor());
         /// <summary>Blocks the miner moved in the last Update, being placed at the start of the game is no move</summary>
         public Vector2 LastMove => _lastMove;
+        /// <summary>The miner woke up somewhere else after a rescue, the camera jumps there</summary>
+        public event Action WokeUp;
 
         private void OnEnable()
         {
@@ -133,6 +136,15 @@ namespace MeineMine
         {
             _isClimbPressed = direction != 0 && direction != _climbDirection;
             _climbDirection = direction;
+        }
+
+        /// <summary>Places the miner standing in the cell, a fall, a climb or a step-up in progress ends</summary>
+        public void WakeUp(Vector2Int cell)
+        {
+            _row = cell.y;
+            _motion = Motion.Walking;
+            transform.position = new Vector2(cell.x + 0.5f, _row);
+            WokeUp?.Invoke();
         }
 
         /// <summary>Whether the body reaches into the cell, also beside the column under its middle and between rows</summary>

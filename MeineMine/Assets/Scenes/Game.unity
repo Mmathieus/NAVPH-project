@@ -5621,7 +5621,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.CameraFollow
   _world: {fileID: 1472607029}
-  _miner: {fileID: 1767921621}
+  _movement: {fileID: 1767921623}
   _smoothTime: 0.2
   _sideMargin: 8
   _bottomMargin: 2
@@ -12010,6 +12010,9 @@ MonoBehaviour:
   _pauseMenu: {fileID: 2070585225}
   _settingsScreen: {fileID: 1404666782}
   _settingsBackButton: {fileID: 1404666781}
+  _blackout: {fileID: 1894999382}
+  _health: {fileID: 1767921629}
+  _rescue: {fileID: 1767921632}
 --- !u!114 &1080717332
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12092,6 +12095,7 @@ RectTransform:
   - {fileID: 2070585226}
   - {fileID: 1404666780}
   - {fileID: 373772091}
+  - {fileID: 1894999381}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -21073,6 +21077,7 @@ GameObject:
   - component: {fileID: 1767921629}
   - component: {fileID: 1767921630}
   - component: {fileID: 1767921631}
+  - component: {fileID: 1767921632}
   m_Layer: 0
   m_Name: Miner
   m_TagString: Untagged
@@ -21285,6 +21290,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e3b4ec536c63714db786c1bb4e8ce38, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.Upgrades
+--- !u!114 &1767921632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1767921620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f203c46314b121e429f3c25e1aae8c0b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.Rescue
+  _health: {fileID: 1767921629}
+  _wallet: {fileID: 1767921630}
+  _basket: {fileID: 1767921625}
+  _movement: {fileID: 1767921623}
+  _warehouse: {fileID: 792372629}
+  _basePrice: 50
+  _pricePerBlock: 2
+  _freeRescueCount: 3
+  _minHealth: 50
 --- !u!1 &1773014922
 GameObject:
   m_ObjectHideFlags: 0
@@ -23267,6 +23293,97 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1880612521}
   m_CullTransparentMesh: 1
+--- !u!1 &1894999378
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1894999381}
+  - component: {fileID: 1894999380}
+  - component: {fileID: 1894999379}
+  - component: {fileID: 1894999382}
+  m_Layer: 5
+  m_Name: Blackout
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1894999379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894999378}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1894999380
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894999378}
+  m_CullTransparentMesh: 1
+--- !u!224 &1894999381
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894999378}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1080717335}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1894999382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894999378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a99593122ec28fd4583d1d5f24820f78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.Blackout
+  _darkenTime: 1
+  _darkTime: 0.5
+  _brightenTime: 0
 --- !u!1 &1896865969
 GameObject:
   m_ObjectHideFlags: 0
