@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -7,8 +6,6 @@ namespace MeineMine
     /// <summary>Throws chips of the dug block toward the miner at every hit, each in the colour of one pixel of the block</summary>
     public class DebrisView : MonoBehaviour
     {
-        // Pixels on a side of a block sprite
-        private const int BlockPixels = 16;
         // Blocks from the feet of the miner to the middle of the body, 2 blocks tall
         private const float BodyMiddle = 1f;
 
@@ -37,8 +34,7 @@ namespace MeineMine
         [Tooltip("Degrees a chip turns away from the way to the miner, to either side")]
         [SerializeField] private float _spread = 40f;
 
-        // Colours of the pixels of each sprite, read from its texture once
-        private readonly Dictionary<Sprite, Color[]> _pixels = new Dictionary<Sprite, Color[]>();
+        private readonly BlockPixels _pixels = new BlockPixels();
         // Sprites of the block being dug, read every frame while it still lies on the Tilemaps -> BlockDug comes once it is gone
         private Sprite _dugBlock;
         // Null in a cell without an ore
@@ -89,33 +85,14 @@ namespace MeineMine
         // A chip starts at a random pixel of the sprite, in its colour
         private void ThrowChip(Vector2Int cell, Sprite sprite, Vector2 toMiner)
         {
-            Vector2Int pixel;
-            // Grass is see-through between the blades, an ore around its grains -> another pixel
-            do
-            {
-                pixel = new Vector2Int(Random.Range(0, BlockPixels), Random.Range(0, BlockPixels));
-            }
-            while (PixelOf(sprite, pixel).a == 0f);
+            Vector2Int pixel = _pixels.RandomOpaque(sprite);
             var chip = new ParticleSystem.EmitParams
             {
-                position = (Vector2)cell + ((Vector2)pixel + 0.5f * Vector2.one) / BlockPixels,
+                position = (Vector2)cell + BlockPixels.MiddleOf(pixel),
                 velocity = Quaternion.Euler(0f, 0f, Random.Range(-_spread, _spread)) * toMiner * Random.Range(_minSpeed, _maxSpeed),
-                startColor = PixelOf(sprite, pixel),
+                startColor = _pixels.ColorOf(sprite, pixel),
             };
             _debris.Emit(chip, 1);
-        }
-
-        private Color PixelOf(Sprite sprite, Vector2Int pixel)
-        {
-            if (!_pixels.TryGetValue(sprite, out Color[] pixels))
-            {
-                // The texture needs Read/Write in its import settings (assets.md 3)
-                Rect rect = sprite.rect;
-                pixels = sprite.texture.GetPixels((int)rect.x, (int)rect.y, (int)rect.width, (int)rect.height);
-                _pixels.Add(sprite, pixels);
-            }
-            // GetPixels goes row by row from the bottom
-            return pixels[pixel.y * BlockPixels + pixel.x];
         }
     }
 }
