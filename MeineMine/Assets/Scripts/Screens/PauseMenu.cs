@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace MeineMine
 {
-    /// <summary>Buttons of the pause: back to the game, the settings, leaving for the menu and the rescue</summary>
+    /// <summary>Buttons of the pause: back to the game, the settings, leaving for the menu, the rescue and the free rescues left</summary>
     public class PauseMenu : MonoBehaviour
     {
         // Scene of the main menu in the Build Profiles
@@ -20,6 +20,8 @@ namespace MeineMine
         [SerializeField] private Button _rescueButton;
         [Tooltip("Label of the rescue button, its child")]
         [SerializeField] private TMP_Text _rescueText;
+        [Tooltip("Count of the free rescues left over the rescue button, after its label")]
+        [SerializeField] private TMP_Text _freeRescues;
         [Tooltip("Asked in the window before leaving for the menu, each sentence on its own line")]
         [TextArea]
         [SerializeField] private string _leaveQuestion;
@@ -93,6 +95,8 @@ namespace MeineMine
         // The game stands while the pause is open -> set once as it opens, also on the way back from the settings.
         private void ShowRescue()
         {
+            // The count explains a button that spends a free rescue
+            _freeRescues.text = _rescue.FreeRescues.ToString();
             _rescueButton.interactable = _rescue.CanBeCalled;
             if (_rescue.IsFatal)
             {
