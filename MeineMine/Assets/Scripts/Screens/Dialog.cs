@@ -34,11 +34,12 @@ namespace MeineMine
 
         public event Action Opened;
         public event Action Closed;
+        public event Action TipsDisabled;
 
         private void OnEnable()
         {
             _okButton.onClick.AddListener(Close);
-            _disableTipsButton.onClick.AddListener(Close);
+            _disableTipsButton.onClick.AddListener(OnDisableTipsClicked);
             _yesButton.onClick.AddListener(OnYesClicked);
             _noButton.onClick.AddListener(Close);
         }
@@ -46,7 +47,7 @@ namespace MeineMine
         private void OnDisable()
         {
             _okButton.onClick.RemoveListener(Close);
-            _disableTipsButton.onClick.RemoveListener(Close);
+            _disableTipsButton.onClick.RemoveListener(OnDisableTipsClicked);
             _yesButton.onClick.RemoveListener(OnYesClicked);
             _noButton.onClick.RemoveListener(Close);
         }
@@ -79,6 +80,12 @@ namespace MeineMine
         {
             Close();
             _onYes();
+        }
+
+        private void OnDisableTipsClicked()
+        {
+            Close();
+            TipsDisabled?.Invoke();
         }
 
         // A sentence on a line in the middle, the buttons in the middle under the text, OK or Áno first

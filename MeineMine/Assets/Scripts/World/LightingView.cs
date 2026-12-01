@@ -117,6 +117,11 @@ namespace MeineMine
             _world.Filled -= OnFilled;
         }
 
+        public bool HasDaylight(Vector2Int cell)
+        {
+            return DaylightAt(cell) > 0f;
+        }
+
         private void OnFilled()
         {
             _origin = new Vector2Int(_camera.SideMargin, _camera.BottomMargin);

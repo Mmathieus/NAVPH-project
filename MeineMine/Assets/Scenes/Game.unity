@@ -13973,6 +13973,7 @@ GameObject:
   - component: {fileID: 1080717332}
   - component: {fileID: 1080717331}
   - component: {fileID: 1080717336}
+  - component: {fileID: 1080717337}
   m_Layer: 5
   m_Name: Screens
   m_TagString: Untagged
@@ -14114,6 +14115,40 @@ MonoBehaviour:
   _nothingLost: "ni\u010D"
   _spoilName: "Hlu\u0161ina"
   _freeRescuesLabel: "Bezplatn\xE9 z\xE1chrany:"
+--- !u!114 &1080717337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1080717330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b75ffbad24c01f468d2a661d7b66e56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.Tips
+  _screens: {fileID: 1080717331}
+  _dialog: {fileID: 373772094}
+  _basket: {fileID: 1767921625}
+  _carriers: {fileID: 1252080425}
+  _warehouse: {fileID: 792372628}
+  _board: {fileID: 1402703074}
+  _movement: {fileID: 1767921623}
+  _lighting: {fileID: 1104621193}
+  _ceiling: {fileID: 1799254674}
+  _health: {fileID: 1767921629}
+  _inventory: {fileID: 1767921628}
+  _ladder: {fileID: 11400000, guid: 51acc6f8fe8410d42a473cf54f417486, type: 2}
+  _crackSoundRange: 12
+  _gameStartTip: "Spl\u0148 v\u0161etky z\xE1kazky.\nChod\xED\u0161 kl\xE1vesami A a D, kope\u0161 \u013Eav\xFDm tla\u010Didlom.\nOvl\xE1danie je v pauze (Esc)."
+  _fullBasketTip: "K\xF4\u0161 je pln\xFD.\nVylo\u017E ho pri sklade kl\xE1vesou E."
+  _noRouteTip: "Dopravca sa k tebe nedostane.\nVykop schody alebo postav rebr\xEDk."
+  _completableContractTip: "V sklade je dos\u0165 na splnenie z\xE1kazky.\nOdovzd\xE1\u0161 ju pri tabuli kl\xE1vesou E."
+  _belowDaylightTip: "Hlb\u0161ie svieti iba lampa.\nFak\u013Eu postav\xED\u0161 kl\xE1vesou F."
+  _crackTip: "Praskaj\xFAci strop spadne.\nNabud\xFAce ho sk\xF4r podopri v\xFDstu\u017Eou (prav\xE9 tla\u010Didlo)."
+  _damageTip: "Zdravie sa samo nedopln\xED.\nO\u0161etrenie je v obchode, lek\xE1rni\u010Dku pou\u017Eije\u0161 kl\xE1vesou Q."
+  _carrierBoughtTip: "Dopravca vymen\xED pln\xFD k\xF4\u0161 s\xE1m.\nKl\xE1vesou C ho po\u0161le\u0161 hne\u010F."
+  _ladderBoughtTip: "Rebr\xEDk postav\xED\u0161 kl\xE1vesou R.\nLezie\u0161 po \u0148om kl\xE1vesami W a S."
 --- !u!1 &1091313197
 GameObject:
   m_ObjectHideFlags: 0

@@ -38,6 +38,7 @@ namespace MeineMine
 
         /// <summary>In the order they were bought, the HUD gives each his own slot</summary>
         public IReadOnlyList<Carrier> All => _carriers;
+        public bool HasIdle => TryGetIdle(out _);
         /// <summary>An idle carrier can come to the miner and back</summary>
         public bool HasRoute => TryGetRouteTime(out _);
         public bool IsAtLimit => _carriers.Count >= Limit;
