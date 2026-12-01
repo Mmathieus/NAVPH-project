@@ -7,6 +7,7 @@ Every rock has a sheet of 3 variants, a sheet of its back wall and a sheet of it
 Foundation, grass and darkness have 3 variants each.
 Edge overlays have 16 frames, one for each combination of sides.
 The crack overlay has 3 variants at the first stage of the warning, then the same 3 grown at the second.
+The dig crack overlay has the same 3 variants at each of its 4 stages, one after another.
 The preview goes to art/previews/blocks.png.
 """
 import math
@@ -422,6 +423,59 @@ def build_cracks():
     return first + second
 
 
+# Last step drawn at each stage of a dig crack, the last stage also forks two arms
+DIG_CRACK_STAGES = (2, 4, 6, 12)
+# Steps each arm waits before it opens, two opposite arms open at the first stage
+DIG_CRACK_ARM_DELAYS = (0, 2, 0, 3)
+
+
+def dig_crack_cells(random_source):
+    """Cracks radiating from near the middle of a block being dug, every cell with the step it appears at."""
+    center = (random_source.randrange(6, 10), random_source.randrange(6, 10))
+    turn = random_source.uniform(0, 2 * math.pi)
+    cells = {center: 0}
+
+    def mark(cell, step):
+        # The earliest step wins -> a fork never delays an arm that crosses it
+        cells[cell] = min(cells.get(cell, step), step)
+
+    for arm, delay in enumerate(DIG_CRACK_ARM_DELAYS):
+        angle = turn + arm * 2 * math.pi / len(DIG_CRACK_ARM_DELAYS) + random_source.uniform(-0.35, 0.35)
+        direction_x, direction_y = math.cos(angle), math.sin(angle)
+        wander = 0.0
+        previous = center
+        for distance in range(1, 10):
+            wander += random_source.choice((-0.4, 0, 0, 0, 0.4))
+            x = round(center[0] + direction_x * distance - direction_y * wander)
+            y = round(center[1] + direction_y * distance + direction_x * wander)
+            # 1 px off the edge -> the crack never runs into the neighbour like a crack of the ceiling
+            if not (1 <= x <= SIZE - 2 and 1 <= y <= SIZE - 2):
+                break
+            # One pixel at a time, a diagonal move fills the corner too -> the line never breaks or turns into a checker
+            while previous != (x, y):
+                next_x = previous[0] + (x > previous[0]) - (x < previous[0])
+                next_y = previous[1] + (y > previous[1]) - (y < previous[1])
+                if next_x != previous[0] and next_y != previous[1]:
+                    mark((next_x, previous[1]), delay + distance)
+                mark((next_x, next_y), delay + distance)
+                previous = (next_x, next_y)
+            if distance == 4 and arm < 2:
+                side = random_source.choice((-1, 1))
+                for fork_step in range(1, 3):
+                    fork_x = round(x + (direction_x - side * direction_y) * fork_step * 0.75)
+                    fork_y = round(y + (direction_y + side * direction_x) * fork_step * 0.75)
+                    if 1 <= fork_x <= SIZE - 2 and 1 <= fork_y <= SIZE - 2:
+                        mark((fork_x, fork_y), DIG_CRACK_STAGES[-1])
+    return cells
+
+
+def build_dig_cracks():
+    """4 stages one after another, each with the same 3 variants -> a block keeps its crack as it grows."""
+    random_source = random.Random("DigCrack")
+    variants = [dig_crack_cells(random_source) for _ in range(VARIANTS)]
+    return [crack_frame({cell for cell, step in cells.items() if step <= limit}) for limit in DIG_CRACK_STAGES for cells in variants]
+
+
 def save(rocks):
     SPRITES.mkdir(parents=True, exist_ok=True)
     for name, (tiles, walls) in rocks.items():
@@ -435,6 +489,7 @@ def save(rocks):
     for name, frames in build_edges().items():
         sprites.save_sprite(sprites.sheet(frames), SPRITES / f"{name}.png")
     sprites.save_sprite(sprites.sheet(build_cracks()), SPRITES / "Crack.png")
+    sprites.save_sprite(sprites.sheet(build_dig_cracks()), SPRITES / "DigCrack.png")
 
 
 def preview(rocks):
@@ -447,9 +502,11 @@ def preview(rocks):
     foundation_tiles = build_foundation()
     grass_tiles = build_grass()
     cracks = build_cracks()
-    # Cracks on a soil, a limestone and a granite tile, the first stage left of the gap and the second right of it
+    dig_cracks = build_dig_cracks()
+    # Cracks of the ceiling, then of a block being dug, on a soil, a limestone and a granite tile.
+    # A stage left of the gap, the next one right of it.
     cracked = []
-    for index, crack in enumerate(cracks):
+    for index, crack in enumerate(cracks + dig_cracks):
         tile = rocks[("Soil", "Limestone", "Granite")[index % VARIANTS]][0][0].copy()
         tile.alpha_composite(crack)
         cracked.append(tile)
@@ -457,7 +514,9 @@ def preview(rocks):
     catalog_rows = list(rocks.items()) + [(f"{name}Rubble", (rubble[name], tiles)) for name, (tiles, _) in rocks.items()] + [
         ("Foundation", (foundation_tiles, [])),
         ("Grass", (grass_tiles, [])),
-        ("Crack", (cracked[:VARIANTS], cracked[VARIANTS:])),
+        ("Crack", (cracked[:VARIANTS], cracked[VARIANTS:2 * VARIANTS])),
+        ("DigCrack 1, 2", (cracked[2 * VARIANTS:3 * VARIANTS], cracked[3 * VARIANTS:4 * VARIANTS])),
+        ("DigCrack 3, 4", (cracked[4 * VARIANTS:5 * VARIANTS], cracked[5 * VARIANTS:])),
     ]
     catalog = Image.new("RGB", (label_width + 7 * (SIZE * scale + 8), 16 + len(catalog_rows) * (SIZE * scale + 12)), background)
     draw = ImageDraw.Draw(catalog)
@@ -533,6 +592,8 @@ def preview(rocks):
     # Two cracking groups in the ceiling of the lower tunnel, one at the first stage and one at the second
     for (x, y), frame in (((21, 15), 0), ((22, 15), 1), ((31, 15), VARIANTS + 2), ((32, 15), VARIANTS)):
         world.alpha_composite(cracks[frame], (x * SIZE, (y + 1) * SIZE))
+    # The end of the lower tunnel is being dug, its crack at the third stage
+    world.alpha_composite(dig_cracks[2 * VARIANTS], (34 * SIZE, 17 * SIZE))
     world = world.resize((world.width * 3, world.height * 3), Image.NEAREST).convert("RGB")
 
     result = Image.new("RGB", (max(catalog.width, world.width), catalog.height + world.height + 16), background)
