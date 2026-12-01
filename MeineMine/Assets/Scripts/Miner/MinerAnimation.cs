@@ -62,6 +62,9 @@ namespace MeineMine
         // A swing started since the dig button was pressed -> a click that digs nothing does not turn the body from the ladder
         private bool _isTurnedToDig;
 
+        /// <summary>The pickaxe hits the block being dug, once a swing, the hit that digs the block out is BlockDug</summary>
+        public event Action<Vector2Int> Hit;
+
         private void OnEnable()
         {
             _upgrades.UpgradeBought += OnUpgradeBought;
@@ -163,7 +166,14 @@ namespace MeineMine
         {
             if (_isSwinging)
             {
+                float hitTime = HitFraction * _plannedSwingDuration;
+                bool isBeforeHit = _swingTime < hitTime;
                 _swingTime += Time.deltaTime;
+                // Only into the block of the swing while it is dug, a hit into the air or into a dug out block throws nothing
+                if (isBeforeHit && _swingTime >= hitTime && _digging.IsDigging && _digging.Target == _swingTarget)
+                {
+                    Hit?.Invoke(_swingTarget);
+                }
                 _hasDugInSwing |= _wasBlockDug;
                 _isSwinging = _swingTime < _plannedSwingDuration && !IsSwingCut();
             }

@@ -36,7 +36,7 @@ namespace MeineMine
         public float DigReach => _digReach;
         /// <summary>The held button aims at a block that cannot be dug, ends on another target, on release or once it can be dug</summary>
         public bool IsRejected => _isRejected;
-        /// <summary>Progress from 0 to 1, falls to 0 when the digging stops before the block is dug</summary>
+        /// <summary>Progress from 0 to 1, the 1 comes before BlockDug, falls to 0 when the digging stops before the block is dug</summary>
         public event Action<Vector2Int, float> DigProgressed;
         public event Action<Vector2Int, BlockType> BlockDug;
         /// <summary>The held button aims at a block that cannot be dug, once until the target or the button changes</summary>
@@ -66,9 +66,10 @@ namespace MeineMine
             BlockType block = _world.GetBlock(_target);
             _digDuration = block.Hardness * _upgrades.ValueOf(_pickaxe);
             _digTime += Time.deltaTime;
+            // 1 in the frame the block is dug, still before it is gone -> a view sees every dug block on the Tilemaps
+            DigProgressed?.Invoke(_target, Mathf.Min(_digTime / _digDuration, 1f));
             if (_digTime < _digDuration)
             {
-                DigProgressed?.Invoke(_target, _digTime / _digDuration);
                 return;
             }
             _digTime = 0f;
