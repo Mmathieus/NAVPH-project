@@ -14,6 +14,7 @@ namespace MeineMine
         [SerializeField] private Screens _screens;
         [SerializeField] private Dialog _dialog;
         [SerializeField] private Rescue _rescue;
+        [SerializeField] private GameSession _session;
         [SerializeField] private Button _continueButton;
         [SerializeField] private Button _settingsButton;
         [SerializeField] private Button _menuButton;
@@ -78,10 +79,10 @@ namespace MeineMine
         }
 
         // Giving up ends the game -> asked first like leaving for the menu.
-        // Áno runs the same rescue, without money and a free rescue it ends in death.
+        // Áno goes the same way as a rescue, Screens ends the game in its place.
         private void OnRescueClicked()
         {
-            if (_rescue.IsFatal)
+            if (_session.RescueEndsGame)
             {
                 _dialog.Ask(_giveUpQuestion, _screens.RescueFromPause);
             }
@@ -98,7 +99,7 @@ namespace MeineMine
             // The count explains a button that spends a free rescue
             _freeRescues.text = _rescue.FreeRescues.ToString();
             _rescueButton.interactable = _rescue.CanBeCalled;
-            if (_rescue.IsFatal)
+            if (_session.RescueEndsGame)
             {
                 _rescueText.text = _giveUpLabel;
                 return;

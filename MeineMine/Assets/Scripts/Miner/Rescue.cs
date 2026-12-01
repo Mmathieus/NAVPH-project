@@ -40,22 +40,15 @@ namespace MeineMine
         public bool CanBeCalled => _movement.Depth > 0;
         /// <summary>The money paid, whether a free rescue paid the rest, the pieces lost from the basket by block type</summary>
         public event Action<int, bool, Dictionary<BlockType, int>> Rescued;
-        /// <summary>No money for the rescue and no free rescue left</summary>
-        public event Action MinerDied;
 
         private void Awake()
         {
             _freeRescues = _freeRescueCount;
         }
 
-        /// <summary>After an accident or from the pause, Screens calls it in the dark of the blackout</summary>
+        /// <summary>After an accident or from the pause, Screens calls it in the dark of the blackout once GameSession lets it</summary>
         public void RescueMiner()
         {
-            if (IsFatal)
-            {
-                MinerDied?.Invoke();
-                return;
-            }
             // Before the miner wakes up on the surface, the payment counts the depth of the accident
             int paid = Payment;
             bool spentFreeRescue = NeedsFreeRescue;

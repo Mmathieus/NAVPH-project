@@ -25,5 +25,19 @@ namespace MeineMine
                 return reward;
             }
         }
+
+        /// <summary>Pieces of the resource the contract wants, 0 when no item has it</summary>
+        public int CountOf(BlockType resource)
+        {
+            int count = 0;
+            foreach (ContractItem item in _items)
+            {
+                if (item.Resource == resource)
+                {
+                    count += item.Count;
+                }
+            }
+            return count;
+        }
     }
 }

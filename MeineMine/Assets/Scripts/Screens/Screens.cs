@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -26,6 +27,7 @@ namespace MeineMine
         [SerializeField] private Blackout _blackout;
         [SerializeField] private Health _health;
         [SerializeField] private Rescue _rescue;
+        [SerializeField] private GameSession _session;
 
         private InputActionMap _minerMap;
         private GameObject _openScreen;
@@ -44,6 +46,7 @@ namespace MeineMine
             _dialog.Closed += OnDialogClosed;
             _settingsBackButton.onClick.AddListener(StepBack);
             _health.AccidentHappened += OnAccidentHappened;
+            _session.GameEnded += OnGameEnded;
         }
 
         // One press is one step back: the window, else the screen, else the pause opens.
@@ -75,6 +78,7 @@ namespace MeineMine
             _dialog.Closed -= OnDialogClosed;
             _settingsBackButton.onClick.RemoveListener(StepBack);
             _health.AccidentHappened -= OnAccidentHappened;
+            _session.GameEnded -= OnGameEnded;
         }
 
         // Time and the action maps are global and outlive the scene -> leaving for the menu takes no stopped game along
@@ -110,10 +114,10 @@ namespace MeineMine
             ResumeGame();
         }
 
-        /// <summary>The pause darkens with the stopped game and closes in the dark, then the rescue goes on as after an accident</summary>
+        /// <summary>The rescue as after an accident, the pause darkens with the stopped game and closes in the dark of the rescue</summary>
         public void RescueFromPause()
         {
-            _blackout.Play(OnRescueFromPauseDark, ResumeGame);
+            StartRescue(OnRescueFromPauseDark);
         }
 
         // The settings go back to the pause, any other screen to the game (game.md §9)
@@ -143,7 +147,28 @@ namespace MeineMine
         private void OnAccidentHappened()
         {
             StopGame();
-            _blackout.Play(_rescue.RescueMiner, ResumeGame);
+            StartRescue(_rescue.RescueMiner);
+        }
+
+        // Every end darkens like an accident, the picture stays dark until the end screen.
+        // StopGame turns off E too, which an open board screen keeps on to close it.
+        private void OnGameEnded()
+        {
+            StopGame();
+            _blackout.Darken();
+        }
+
+        // A rescue that would end the game ends it in its place -> the blackout knows from its start whether it brightens
+        private void StartRescue(Action onDark)
+        {
+            if (_session.RescueEndsGame)
+            {
+                _session.EndByRescue();
+            }
+            else
+            {
+                _blackout.Play(onDark, ResumeGame);
+            }
         }
 
         // The blackout counts as open -> closing the pause leaves the game stopped

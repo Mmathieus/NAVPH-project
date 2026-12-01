@@ -125,6 +125,17 @@ namespace MeineMine
             Swap(idle, routeTime);
         }
 
+        /// <summary>Pieces of the block type in the baskets of all carriers on the way to the warehouse</summary>
+        public int CountOf(BlockType block)
+        {
+            int count = 0;
+            foreach (Carrier carrier in _carriers)
+            {
+                count += carrier.CountOf(block);
+            }
+            return count;
+        }
+
         /// <summary>Adds one idle carrier, the shop pays for him and checks IsAtLimit first</summary>
         public void Buy()
         {

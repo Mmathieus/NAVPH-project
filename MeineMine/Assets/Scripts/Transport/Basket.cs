@@ -33,6 +33,11 @@ namespace MeineMine
             _upgrades.UpgradeBought -= OnUpgradeBought;
         }
 
+        public int CountOf(BlockType block)
+        {
+            return _pieces.GetValueOrDefault(block);
+        }
+
         /// <summary>One dug block is one piece, the caller checks IsFull first</summary>
         public void Add(BlockType block)
         {

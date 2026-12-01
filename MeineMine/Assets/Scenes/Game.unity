@@ -12078,6 +12078,7 @@ MonoBehaviour:
   _blackout: {fileID: 1894999382}
   _health: {fileID: 1767921629}
   _rescue: {fileID: 1767921632}
+  _session: {fileID: 2086246083}
 --- !u!114 &1080717332
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27781,6 +27782,7 @@ MonoBehaviour:
   _screens: {fileID: 1080717331}
   _dialog: {fileID: 373772094}
   _rescue: {fileID: 1767921632}
+  _session: {fileID: 2086246083}
   _continueButton: {fileID: 535871158}
   _settingsButton: {fileID: 1514244639}
   _menuButton: {fileID: 1487085680}
@@ -28242,6 +28244,59 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2085583267}
   m_CullTransparentMesh: 1
+--- !u!1 &2086246082
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2086246084}
+  - component: {fileID: 2086246083}
+  m_Layer: 0
+  m_Name: GameSession
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2086246083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2086246082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b78066a55653614aaa6b2fbeadfa758, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.GameSession
+  _board: {fileID: 1402703074}
+  _rescue: {fileID: 1767921632}
+  _ceiling: {fileID: 1799254674}
+  _world: {fileID: 1472607029}
+  _warehouse: {fileID: 792372628}
+  _carriers: {fileID: 1252080425}
+  _basket: {fileID: 1767921625}
+  _diamond: {fileID: 11400000, guid: fd27e475d815c9640bf2238d597c8e69, type: 2}
+  _collapseEndDelay: 1
+--- !u!4 &2086246084
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2086246082}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2090095992
 GameObject:
   m_ObjectHideFlags: 0
@@ -28996,3 +29051,4 @@ SceneRoots:
   - {fileID: 1528158310}
   - {fileID: 441761881}
   - {fileID: 1252080426}
+  - {fileID: 2086246084}

@@ -132,6 +132,21 @@ namespace MeineMine
             return _rocks[cell.x, cell.y];
         }
 
+        /// <summary>Blocks of the type in the whole world, it goes through every cell -> only on a rare event</summary>
+        public int CountOf(BlockType block)
+        {
+            int count = 0;
+            // foreach goes through every cell of a 2D array
+            foreach (BlockType cellBlock in _blocks)
+            {
+                if (cellBlock == block)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
         /// <summary>Whether the cell lies in the grid of the world, not in its edge or in the sky</summary>
         public bool IsInside(Vector2Int cell)
         {

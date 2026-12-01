@@ -24,6 +24,12 @@ namespace MeineMine
         /// <summary>When he is back with the miner, in Time.time</summary>
         public float ReturnTime => _returnTime;
 
+        /// <summary>Pieces of the block type he carries, 0 without a basket</summary>
+        public int CountOf(BlockType block)
+        {
+            return _pieces == null ? 0 : _pieces.GetValueOrDefault(block);
+        }
+
         /// <summary>Takes the pieces of the miner on a trip, routeTime in seconds one way, the time of the trip stays fixed</summary>
         public void Leave(Dictionary<BlockType, int> pieces, float routeTime, float stopTime)
         {

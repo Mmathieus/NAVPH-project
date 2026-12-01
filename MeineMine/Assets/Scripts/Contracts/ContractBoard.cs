@@ -44,6 +44,22 @@ namespace MeineMine
             return true;
         }
 
+        /// <summary>Pieces of a resource the contracts not completed yet want together</summary>
+        public int NeededCountOf(BlockType resource)
+        {
+            int count = 0;
+            // The offered ones and the ones still to come, every other contract is completed
+            foreach (Contract contract in _offers)
+            {
+                count += contract.CountOf(resource);
+            }
+            for (int i = _nextIndex; i < _contracts.Length; i++)
+            {
+                count += _contracts[i].CountOf(resource);
+            }
+            return count;
+        }
+
         /// <summary>Takes the pieces from the warehouse and pays the reward, the caller checks CanComplete first</summary>
         public void Complete(Contract contract)
         {
