@@ -6,6 +6,7 @@ The layout is the Screens canvas of the Game scene: a field of 320 x 180 in the 
 A frame of beams in the dark wood of the HUD lies round the field.
 The field is the paper of the notes on the board, in the shop it is a price list.
 The frame with the paper is one sprite for every screen and window, MeineMine/Assets/Sprites/UI/ScreenFrame.png.
+The dots of the end screen statistics are MeineMine/Assets/Sprites/UI/Leader.png, Unity tiles one dot with its gap.
 Rows are the Paper recess, buttons the Button and tiers the TierDot of art/ui.py.
 Text in a recess stays light as in the HUD, text straight on the field is dark.
 The previews go to art/previews/screens_board.png, screens_shop.png, screens_pause.png and screens_settings.png.
@@ -198,15 +199,16 @@ STATISTICS = ("Čas hry", "Najväčšia hĺbka", "Vykopané bloky", "Splnené z�
 # Each ending: the title, the sentence on its reason and the statistics of a game that ended so.
 # A miner dies after spending all 3 free rescues, so that game has at least 4 accidents.
 ENDINGS = (
-    ("Výhra", "Všetky zákazky splnené.", ("58 min", "99", "2 846", "11/11", "5 230", "2")),
-    ("Prehra", "Nedostatok peňazí na záchranu.", ("41 min", "74", "1 912", "6/11", "2 140", "5")),
-    ("Prehra", "Nedostatok diamantov na poslednú zákazku.", ("52 min", "98", "2 377", "10/11", "4 380", "2")),
+    ("Výhra", "Všetky zákazky splnené.", ("58 min", "99", "2846", "11/11", "5230", "2")),
+    ("Prehra", "Nedostatok peňazí na záchranu.", ("41 min", "74", "1912", "6/11", "2140", "5")),
+    ("Prehra", "Nedostatok diamantov na poslednú zákazku.", ("52 min", "98", "2377", "10/11", "4380", "2")),
 )
 # Rows of the statistics in the middle, with the step of the controls in the pause.
 # Left edge of the labels, top of the first row and the width to the right edge of the values.
 STATISTICS_ROWS = (78, 52, 164)
-# Dots leading from a label to its value are the ink thinned halfway into the paper
+# Dots leading from a label to its value are the ink thinned halfway into the paper, a dot every 3 px
 LEADER = tuple((ink + paper) // 2 for ink, paper in zip(INK, PAPER[BASE]))
+LEADER_STEP = 3
 
 
 def write(draw, left, top, text, color, width=0):
@@ -508,8 +510,8 @@ def end_content(image, coin, ending):
             # The coin of the HUD 5 px before the sum, as in the slots of the HUD
             image.alpha_composite(coin, (value_left - 5 - coin_right, row_top + picture_offset(coin_bottom - coin_top) - coin_top))
             value_left -= 5 + coin_right - coin_left
-        # A dot every 3 px on the bottom row of the digits, 3 px from the label and from the value
-        for x in range(left + part_width(label) + 3, value_left - 3, 3):
+        # Dots on the bottom row of the digits, 3 px from the label and from the value
+        for x in range(left + part_width(label) + 3, value_left - 3, LEADER_STEP):
             draw.point((x, row_top + DIGITS_BOTTOM - 1), LEADER)
     put_button(image, (FIELD[0] - WINDOW_BUTTON_WIDTH) // 2, FIELD[1] - 6 - ui.BUTTON_HEIGHT, WINDOW_BUTTON_WIDTH, "Do menu", True)
 
@@ -677,9 +679,17 @@ def end_screens(coin):
     save_preview(under_each_other(views), sprites.PREVIEWS / "screens_end.png")
 
 
+def leader():
+    """One dot of the leader and the gap to the next one, Unity tiles it from the label to the value."""
+    image = Image.new("RGBA", (LEADER_STEP, 1))
+    image.putpixel((0, 0), LEADER)
+    return image
+
+
 def save():
     ui.SPRITES.mkdir(parents=True, exist_ok=True)
     sprites.save_sprite(SCREEN_FRAME, ui.SPRITES / "ScreenFrame.png")
+    sprites.save_sprite(leader(), ui.SPRITES / "Leader.png")
 
 
 def preview():

@@ -23,6 +23,8 @@ namespace MeineMine
         [SerializeField] private GameObject _settingsScreen;
         [Tooltip("Settings/SettingsScreen/BackButton, the same step back as Esc")]
         [SerializeField] private Button _settingsBackButton;
+        [Tooltip("Shown after the blackout at the end of the game, Esc leaves it for the menu")]
+        [SerializeField] private EndScreen _endScreen;
         [Tooltip("Over everything, after an accident the miner is rescued in its dark")]
         [SerializeField] private Blackout _blackout;
         [SerializeField] private Health _health;
@@ -120,12 +122,16 @@ namespace MeineMine
             StartRescue(OnRescueFromPauseDark);
         }
 
-        // The settings go back to the pause, any other screen to the game (game.md §9)
+        // The settings go back to the pause, the end screen to the menu, any other screen to the game (game.md §9)
         private void StepBack()
         {
             if (_openScreen == _settingsScreen)
             {
                 Open(_pauseMenu);
+            }
+            else if (_openScreen == _endScreen.gameObject)
+            {
+                _endScreen.LeaveForMenu();
             }
             else
             {
@@ -150,12 +156,13 @@ namespace MeineMine
             StartRescue(_rescue.RescueMiner);
         }
 
-        // Every end darkens like an accident, the picture stays dark until the end screen.
+        // Every end darkens like an accident, the end screen shows at once after the dark (game.md §9).
         // StopGame turns off E too, which an open board screen keeps on to close it.
+        // The end screen counts as open -> ResumeGame after the blackout leaves the game stopped.
         private void OnGameEnded()
         {
             StopGame();
-            _blackout.Darken();
+            _blackout.Play(OpenEndScreen, ResumeGame);
         }
 
         // A rescue that would end the game ends it in its place -> the blackout knows from its start whether it brightens
@@ -169,6 +176,13 @@ namespace MeineMine
             {
                 _blackout.Play(onDark, ResumeGame);
             }
+        }
+
+        // In the dark -> the board open at a victory closes unseen
+        private void OpenEndScreen()
+        {
+            Open(_endScreen.gameObject);
+            _endScreen.Show();
         }
 
         // The blackout counts as open -> closing the pause leaves the game stopped

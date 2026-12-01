@@ -34,13 +34,6 @@ namespace MeineMine
             StartCoroutine(Run(onDark, onBright));
         }
 
-        /// <summary>Darkens the picture and leaves it dark, the game has ended</summary>
-        public void Darken()
-        {
-            _image.enabled = true;
-            StartCoroutine(Fade(0f, 1f, _darkenTime));
-        }
-
         private IEnumerator Run(Action onDark, Action onBright)
         {
             yield return Fade(0f, 1f, _darkenTime);
