@@ -8764,6 +8764,7 @@ GameObject:
   - component: {fileID: 519420034}
   - component: {fileID: 519420033}
   - component: {fileID: 519420035}
+  - component: {fileID: 519420036}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -8943,6 +8944,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.PointerView
   _pointer: {fileID: 2800000, guid: b968a47211f71904eb5bb532cb2ab582, type: 3}
+--- !u!114 &519420036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6509f712bf165fb4fad1935d1297b53d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.ScreenShake
+  _ceiling: {fileID: 1799254674}
+  _health: {fileID: 1767921629}
+  _movement: {fileID: 1767921623}
+  _rumblePixels: 3
+  _rumbleDuration: 0.6
+  _rumbleRange: 30
+  _rumbleFrequency: 20
+  _dipPixels: 6
+  _smallestDipPixels: 4
+  _dipDownTime: 0.06
+  _dipReturnTime: 0.2
 --- !u!1 &521245040
 GameObject:
   m_ObjectHideFlags: 0

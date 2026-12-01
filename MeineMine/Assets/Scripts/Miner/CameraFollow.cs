@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 namespace MeineMine
 {
     /// <summary>Smoothly follows the miner with the camera and stops it a margin past the world edge</summary>
-    [RequireComponent(typeof(PixelPerfectCamera))]
+    [RequireComponent(typeof(PixelPerfectCamera), typeof(ScreenShake))]
     public class CameraFollow : MonoBehaviour
     {
         [SerializeField] private World _world;
@@ -18,6 +18,9 @@ namespace MeineMine
         [SerializeField] private int _bottomMargin = 2;
 
         private PixelPerfectCamera _pixelPerfectCamera;
+        private ScreenShake _shake;
+        // Where the camera follows the miner, the shake is added only to the transform -> the follow does not carry it on
+        private Vector2 _followedPosition;
         // Blocks per second, SmoothDamp keeps it from frame to frame
         private Vector2 _velocity;
         // False before the first frame and after a wake-up -> the camera jumps onto the miner
@@ -33,6 +36,7 @@ namespace MeineMine
         private void Awake()
         {
             _pixelPerfectCamera = GetComponent<PixelPerfectCamera>();
+            _shake = GetComponent<ScreenShake>();
         }
 
         private void OnEnable()
@@ -54,12 +58,12 @@ namespace MeineMine
             );
             // The first frame jumps straight onto the miner -> the game does not start with the camera flying in.
             // Unscaled time -> behind an open screen the camera settles on the miner and does not catch up after it closes.
-            Vector2 position = _isFollowing
-                ? Vector2.SmoothDamp(transform.position, target, ref _velocity, _smoothTime, Mathf.Infinity, Time.unscaledDeltaTime)
+            _followedPosition = _isFollowing
+                ? Vector2.SmoothDamp(_followedPosition, target, ref _velocity, _smoothTime, Mathf.Infinity, Time.unscaledDeltaTime)
                 : target;
             _isFollowing = true;
             // The camera keeps its z, at z = 0 it would not see the world
-            transform.position = new Vector3(position.x, position.y, transform.position.z);
+            transform.position = new Vector3(_followedPosition.x, _followedPosition.y, transform.position.z) + (Vector3)_shake.Offset;
             Moved?.Invoke();
         }
 

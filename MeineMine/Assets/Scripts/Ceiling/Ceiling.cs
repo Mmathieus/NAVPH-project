@@ -74,7 +74,8 @@ namespace MeineMine
         public IReadOnlyList<CrackingGroup> CrackingGroups => _crackingGroups;
         public int CollapseDamage => _collapseDamage;
         public event Action CracksChanged;
-        public event Action CeilingCollapsed;
+        /// <summary>The group that collapsed, its cells hold rubble now</summary>
+        public event Action<CrackingGroup> CeilingCollapsed;
 
         private void OnEnable()
         {
@@ -470,7 +471,7 @@ namespace MeineMine
             {
                 _health.Damage(_collapseDamage);
             }
-            CeilingCollapsed?.Invoke();
+            CeilingCollapsed?.Invoke(group);
         }
 
         // Rubble on the miner stays loose -> it pours as soon as the body leaves the cell under it

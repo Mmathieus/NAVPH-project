@@ -60,7 +60,7 @@ namespace MeineMine
         }
 
         // The basket of the miner counts too -> a miner with diamonds in it does not lose by a collapse (game.md §3)
-        private void OnCeilingCollapsed()
+        private void OnCeilingCollapsed(CrackingGroup group)
         {
             if (DiamondsOutsideBasket() + _basket.CountOf(_diamond) < _board.NeededCountOf(_diamond))
             {
