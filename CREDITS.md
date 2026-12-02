@@ -16,3 +16,6 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
 - **Ston**: rockittt, „male pain sound effects“ z [Freesound](https://freesound.org/people/rockittt/sounds/442288/).
   - Súbor `MeineMine/Assets/Audio/Groan.wav`, prvý ston z nahrávky.
   - Creative Commons 0.
+- **Pád**: danhelbling, „Feet Land On Gravel“ z [Freesound](https://freesound.org/people/danhelbling/sounds/272376/).
+  - Súbor `MeineMine/Assets/Audio/Fall.wav`, jeden dopad z nahrávky.
+  - Creative Commons 0.
