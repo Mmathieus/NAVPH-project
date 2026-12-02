@@ -430,8 +430,6 @@ MonoBehaviour:
   _unlit:
   - {fileID: 5823875462328100932}
   - {fileID: 2976955351657665853}
-  _flickerDepth: 0.08
-  _flickerSpeed: 4
 --- !u!1 &5804646698233042203
 GameObject:
   m_ObjectHideFlags: 0

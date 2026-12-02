@@ -35,10 +35,6 @@ namespace MeineMine
         [Tooltip("Share of the way from white light to the warm color")]
         [FormerlySerializedAs("_lampTint")]
         [SerializeField] private float _warmTint = 0.3f;
-        [Tooltip("Share of brightness a torch or a lamp before the electric one loses at the deepest flicker")]
-        [SerializeField] private float _flickerDepth = 0.08f;
-        [Tooltip("Speed of the flicker, higher flickers faster")]
-        [SerializeField] private float _flickerSpeed = 4f;
         [Tooltip("Sprite light at the origin of the grid, every lit sprite is multiplied by its texture")]
         [SerializeField] private Light2D _light;
         [Tooltip("Only darkness, Sprite-Unlit-Default material, its renderer sorts above the miner and under the cursor")]
@@ -297,7 +293,7 @@ namespace MeineMine
         // Only brightness flickers, the radius stays -> the edges of the steps of light stand still
         private float FlickerOf(float noiseRow)
         {
-            return 1f - _flickerDepth * Mathf.PerlinNoise(Time.time * _flickerSpeed, noiseRow);
+            return 1f - Flicker.LossAt(Time.time, noiseRow);
         }
 
         private static Vector2 CenterOf(Vector2Int cell)
