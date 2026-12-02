@@ -22,12 +22,12 @@ namespace MeineMine
         [SerializeField] private int _firstPrice = 20;
         [Tooltip("Each next carrier costs this many times the one before, GDD chapter 5")]
         [SerializeField] private float _priceGrowth = 2f;
-        [Tooltip("Seconds per step sideways or onto a step, GDD 5.2")]
-        [SerializeField] private float _tripTimePerBlock = 0.8f;
-        [Tooltip("Seconds per block of a ladder, GDD 5.2")]
-        [SerializeField] private float _climbTimePerBlock = 1.6f;
-        [Tooltip("Seconds a carrier stops in the warehouse, GDD 5.2")]
-        [SerializeField] private float _stopTime = 5f;
+        [Tooltip("Seconds per block walked sideways, as the miner, GDD 5.2")]
+        [SerializeField] private float _tripTimePerBlock = 0.2f;
+        [Tooltip("Seconds per step of stairs up or down, as the miner on average, GDD 5.2")]
+        [SerializeField] private float _stairsTimePerBlock = 0.3f;
+        [Tooltip("Seconds per block of a ladder, as the miner, GDD 5.2")]
+        [SerializeField] private float _climbTimePerBlock = 0.4f;
 
         private readonly List<Carrier> _carriers = new List<Carrier>();
         private RouteFinder _routeFinder;
@@ -53,7 +53,7 @@ namespace MeineMine
 
         private void Awake()
         {
-            _routeFinder = new RouteFinder(_world, _tripTimePerBlock, _climbTimePerBlock);
+            _routeFinder = new RouteFinder(_world, _tripTimePerBlock, _stairsTimePerBlock, _climbTimePerBlock);
             for (int i = 0; i < _startCount; i++)
             {
                 _carriers.Add(new Carrier());
@@ -173,7 +173,7 @@ namespace MeineMine
         // The carrier takes the basket of the miner, his trip keeps the route time of now
         private void Swap(Carrier carrier, float routeTime)
         {
-            carrier.Leave(_basket.TakeAll(), routeTime, _stopTime);
+            carrier.Leave(_basket.TakeAll(), routeTime);
             BasketSwapped?.Invoke();
             CarriersChanged?.Invoke();
         }

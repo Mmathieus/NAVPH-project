@@ -31,11 +31,11 @@ namespace MeineMine
         }
 
         /// <summary>Takes the pieces of the miner on a trip, routeTime in seconds one way, the time of the trip stays fixed</summary>
-        public void Leave(Dictionary<BlockType, int> pieces, float routeTime, float stopTime)
+        public void Leave(Dictionary<BlockType, int> pieces, float routeTime)
         {
             _pieces = pieces;
             _arrivalTime = Time.time + routeTime;
-            _returnTime = _arrivalTime + stopTime + routeTime;
+            _returnTime = _arrivalTime + routeTime;
             _isIdle = false;
         }
 

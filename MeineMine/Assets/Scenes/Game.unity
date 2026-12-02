@@ -19482,9 +19482,9 @@ MonoBehaviour:
   _startCount: 2
   _firstPrice: 20
   _priceGrowth: 2
-  _tripTimePerBlock: 0.8
-  _climbTimePerBlock: 1.6
-  _stopTime: 5
+  _tripTimePerBlock: 0.2
+  _stairsTimePerBlock: 0.3
+  _climbTimePerBlock: 0.4
 --- !u!4 &1252080426
 Transform:
   m_ObjectHideFlags: 0

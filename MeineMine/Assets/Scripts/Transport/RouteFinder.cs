@@ -10,8 +10,10 @@ namespace MeineMine
         private static readonly int[] Sides = { -1, 1 };
 
         private readonly World _world;
-        // Seconds per step sideways or onto a step
+        // Seconds per block sideways
         private readonly float _tripTimePerBlock;
+        // Seconds per step of stairs, up or down
+        private readonly float _stairsTimePerBlock;
         // Seconds per block of a ladder, up or down
         private readonly float _climbTimePerBlock;
         // Seconds from the start, only for the cells a route leads to
@@ -20,10 +22,11 @@ namespace MeineMine
         // Vector2Int cannot be sorted -> the cell goes in as x and y, a set holds a value once and the cell keeps equal times apart.
         private readonly SortedSet<(float time, int x, int y)> _frontier = new SortedSet<(float time, int x, int y)>();
 
-        public RouteFinder(World world, float tripTimePerBlock, float climbTimePerBlock)
+        public RouteFinder(World world, float tripTimePerBlock, float stairsTimePerBlock, float climbTimePerBlock)
         {
             _world = world;
             _tripTimePerBlock = tripTimePerBlock;
+            _stairsTimePerBlock = stairsTimePerBlock;
             _climbTimePerBlock = climbTimePerBlock;
         }
 
@@ -48,12 +51,12 @@ namespace MeineMine
                     var stepUp = new Vector2Int(cell.x + side, cell.y + 1);
                     if (CanStep(cell, stepUp))
                     {
-                        Improve(stepUp, first.time + _tripTimePerBlock);
+                        Improve(stepUp, first.time + _stairsTimePerBlock);
                     }
                     var stepDown = new Vector2Int(cell.x + side, cell.y - 1);
                     if (CanStep(stepDown, cell))
                     {
-                        Improve(stepDown, first.time + _tripTimePerBlock);
+                        Improve(stepDown, first.time + _stairsTimePerBlock);
                     }
                 }
                 if (CanClimb(cell))
