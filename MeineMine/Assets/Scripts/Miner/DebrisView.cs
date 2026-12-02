@@ -18,6 +18,8 @@ namespace MeineMine
         [SerializeField] private Tilemap _blocks;
         [Tooltip("Ore overlays, a chip from a grain of the ore takes its colour")]
         [SerializeField] private Tilemap _ores;
+        [Tooltip("Rubble still falling into the dug cell, Blocks shows the back wall there")]
+        [SerializeField] private Tilemap _fallingRubble;
         [SerializeField] private ParticleSystem _debris;
         [Tooltip("Fewest chips of one hit")]
         [SerializeField] private int _minCount = 3;
@@ -56,7 +58,8 @@ namespace MeineMine
 
         private void OnDigProgressed(Vector2Int cell, float progress)
         {
-            _dugBlock = _blocks.GetSprite((Vector3Int)cell);
+            Sprite fallingRubble = _fallingRubble.GetSprite((Vector3Int)cell);
+            _dugBlock = fallingRubble != null ? fallingRubble : _blocks.GetSprite((Vector3Int)cell);
             _dugOre = _ores.GetSprite((Vector3Int)cell);
         }
 

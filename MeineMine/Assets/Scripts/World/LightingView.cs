@@ -16,6 +16,8 @@ namespace MeineMine
         private static readonly Vector2Int[] Sides = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
         [SerializeField] private World _world;
+        [Tooltip("Light goes through a cell its rubble still falls into")]
+        [SerializeField] private RubbleFallView _rubbleFalls;
         [Tooltip("The margin it shows past the world edge is lit and dark like the world")]
         [SerializeField] private CameraFollow _camera;
         [FormerlySerializedAs("_miner")]
@@ -221,7 +223,7 @@ namespace MeineMine
                         _litCells.Add(cell);
                     }
                     // The cell itself does not dim its own light, only the cells behind it
-                    int nextDepth = depth + (_world.IsEmpty(cell) ? 0 : 1);
+                    int nextDepth = depth + (_rubbleFalls.LooksEmpty(cell) ? 0 : 1);
                     if (nextDepth == _layers.Length)
                     {
                         continue;

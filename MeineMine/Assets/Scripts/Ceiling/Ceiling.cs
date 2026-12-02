@@ -76,6 +76,8 @@ namespace MeineMine
         public event Action CracksChanged;
         /// <summary>The group that collapsed, its cells hold rubble now</summary>
         public event Action<CrackingGroup> CeilingCollapsed;
+        /// <summary>One column of a collapse or a pour, its cells hold the rubble now</summary>
+        public event Action<RubbleFall> RubbleFell;
 
         private void OnEnable()
         {
@@ -459,6 +461,13 @@ namespace MeineMine
                 {
                     _world.PlaceBlock(filled, _world.GetRock(cell).Rubble);
                 }
+                int distance = cell.y - landing.y;
+                // On the body right under the block its rubble has nowhere to fall
+                if (distance > 0)
+                {
+                    // All the rubble comes out of the crushed block, the top piece ends in it
+                    RubbleFell?.Invoke(new RubbleFall(landing, distance + 1, distance, distance));
+                }
                 // A support on the crushed block falls with it, the ceiling above then cracks with its own warning
                 if (_world.HasSupport(cell + Vector2Int.up))
                 {
@@ -507,12 +516,17 @@ namespace MeineMine
         // Every piece keeps its rock -> the pile keeps the colours it fell with, in the same order.
         private void Pour(Vector2Int lowest)
         {
+            Vector2Int landing = LandingOf(lowest);
+            int height = 0;
             for (Vector2Int cell = lowest; IsRubble(cell); cell += Vector2Int.up)
             {
                 BlockType piece = _world.GetBlock(cell);
                 _world.RemoveBlock(cell);
                 _world.PlaceBlock(LandingOf(cell), piece);
+                height++;
             }
+            int distance = lowest.y - landing.y;
+            RubbleFell?.Invoke(new RubbleFall(landing, height, distance, distance + height - 1));
         }
 
         // A pile can reach the top of the world, above it is the sky

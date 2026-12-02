@@ -10,6 +10,8 @@ namespace MeineMine
         private static readonly Vector2Int[] EdgeSides = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
         [SerializeField] private World _world;
+        [Tooltip("A cell its rubble still falls into is drawn as dug")]
+        [SerializeField] private RubbleFallView _rubbleFalls;
         [Tooltip("The margin it shows past the world edge is drawn too, the world only goes on there")]
         [SerializeField] private CameraFollow _camera;
         [SerializeField] private Tilemap _blocks;
@@ -51,12 +53,14 @@ namespace MeineMine
         {
             _world.Filled += OnFilled;
             _world.CellChanged += OnCellChanged;
+            _rubbleFalls.LookChanged += OnCellChanged;
         }
 
         private void OnDisable()
         {
             _world.Filled -= OnFilled;
             _world.CellChanged -= OnCellChanged;
+            _rubbleFalls.LookChanged -= OnCellChanged;
         }
 
         private void OnFilled()
@@ -115,11 +119,11 @@ namespace MeineMine
 
         private TileBase BlockTileOf(Vector2Int cell)
         {
-            BlockType block = _world.GetBlock(cell);
-            if (block == null)
+            if (_rubbleFalls.LooksEmpty(cell))
             {
                 return _world.GetRock(cell).BackWallTile;
             }
+            BlockType block = _world.GetBlock(cell);
             if (block.IsOre)
             {
                 return _world.GetRock(cell).Tile;
@@ -155,15 +159,15 @@ namespace MeineMine
         /// <summary>Shadow on the back wall of a dug cell along its solid sides, or the edge of a block along its dug sides</summary>
         private TileBase EdgeTileOf(Vector2Int cell)
         {
-            bool isDug = _world.IsEmpty(cell);
+            bool isDug = _rubbleFalls.LooksEmpty(cell);
             int mask = 0;
             for (int side = 0; side < EdgeSides.Length; side++)
             {
                 Vector2Int neighbour = cell + EdgeSides[side];
                 // The sky above the surface is neither solid nor dug -> no shadow under it and no edge on the grass
                 bool isOpposite = isDug
-                    ? !_world.IsEmpty(neighbour)
-                    : _world.IsInside(neighbour) && _world.IsEmpty(neighbour);
+                    ? !_rubbleFalls.LooksEmpty(neighbour)
+                    : _world.IsInside(neighbour) && _rubbleFalls.LooksEmpty(neighbour);
                 if (isOpposite)
                 {
                     mask |= 1 << side;
