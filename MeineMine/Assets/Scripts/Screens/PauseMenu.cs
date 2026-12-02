@@ -8,9 +8,6 @@ namespace MeineMine
     /// <summary>Buttons of the pause: back to the game, the settings, leaving for the menu, the rescue and the free rescues left</summary>
     public class PauseMenu : MonoBehaviour
     {
-        // Scene of the main menu in the Build Profiles
-        private const string MenuScene = "MainMenu";
-
         [SerializeField] private Screens _screens;
         [SerializeField] private Dialog _dialog;
         [SerializeField] private Rescue _rescue;
@@ -75,7 +72,7 @@ namespace MeineMine
         // Screens gives back time and the controls as the scene goes
         private void OnLeaveConfirmed()
         {
-            SceneManager.LoadScene(MenuScene);
+            SceneManager.LoadScene(SceneNames.MainMenu);
         }
 
         // Giving up ends the game -> asked first like leaving for the menu.

@@ -8,9 +8,6 @@ namespace MeineMine
     /// <summary>Starts a new game, opens the settings or quits by the buttons of the main menu</summary>
     public class MainMenu : MonoBehaviour
     {
-        // Scene of the game in the Build Profiles, loaded anew for every new game
-        private const string GameScene = "Game";
-
         [Tooltip("UI/Cancel, Esc")]
         [SerializeField] private InputActionReference _cancel;
         [Tooltip("Parent of the buttons, hidden while the settings are open")]
@@ -51,7 +48,7 @@ namespace MeineMine
 
         private void OnNewGameClicked()
         {
-            SceneManager.LoadScene(GameScene);
+            SceneManager.LoadScene(SceneNames.Game);
         }
 
         private void OnSettingsClicked()

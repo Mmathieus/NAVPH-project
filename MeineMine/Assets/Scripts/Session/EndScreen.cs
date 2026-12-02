@@ -8,8 +8,6 @@ namespace MeineMine
     /// <summary>End screen over the background of the menu: whether the game was won, why it ended, the statistics and Do menu</summary>
     public class EndScreen : MonoBehaviour
     {
-        // Scene of the main menu in the Build Profiles
-        private const string MenuScene = "MainMenu";
         private const float SecondsPerMinute = 60f;
 
         [SerializeField] private GameSession _session;
@@ -63,7 +61,7 @@ namespace MeineMine
         /// <summary>Do menu and Esc, the menu is the only way on from the end (game.md §9)</summary>
         public void LeaveForMenu()
         {
-            SceneManager.LoadScene(MenuScene);
+            SceneManager.LoadScene(SceneNames.MainMenu);
         }
 
         // NoDiamonds is the only cause left for default
