@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.Serialization;
 using UnityEngine.Tilemaps;
 
 namespace MeineMine
@@ -20,7 +19,6 @@ namespace MeineMine
         [SerializeField] private RubbleFallView _rubbleFalls;
         [Tooltip("The margin it shows past the world edge is lit and dark like the world")]
         [SerializeField] private CameraFollow _camera;
-        [FormerlySerializedAs("_miner")]
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Upgrades _upgrades;
         [SerializeField] private UpgradeType _lamp;
@@ -30,10 +28,8 @@ namespace MeineMine
         [Tooltip("Blocks from a torch that is not fading to where full light ends, GDD chapter 4")]
         [SerializeField] private float _torchRadius = 4f;
         [Tooltip("Torch and lamp before the electric one, GDD chapter 8")]
-        [FormerlySerializedAs("_lampColor")]
         [SerializeField] private Color _warmColor = new Color32(0xFF, 0xD2, 0x7A, 0xFF);
         [Tooltip("Share of the way from white light to the warm color")]
-        [FormerlySerializedAs("_lampTint")]
         [SerializeField] private float _warmTint = 0.3f;
         [Tooltip("Sprite light at the origin of the grid, every lit sprite is multiplied by its texture")]
         [SerializeField] private Light2D _light;
