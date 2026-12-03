@@ -27758,11 +27758,11 @@ MonoBehaviour:
   _health: {fileID: 1767921629}
   _walkSpeed: 5
   _climbSpeed: 2.5
-  _fallAcceleration: 50
+  _fallAcceleration: 75
   _maxFallSpeed: 20
   _safeFallHeight: 4
   _fallDamagePerBlock: 10
-  _stepUpTime: 0.15
+  _stepUpTime: 0.17
   _spawnColumn: 67
 --- !u!114 &1767921624
 MonoBehaviour:

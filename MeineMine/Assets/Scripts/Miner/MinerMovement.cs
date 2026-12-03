@@ -28,7 +28,7 @@ namespace MeineMine
         [Tooltip("Blocks per second, up and down a ladder")]
         [SerializeField] private float _climbSpeed = 2.5f;
         [Tooltip("Blocks per second squared, how fast the fall speeds up")]
-        [SerializeField] private float _fallAcceleration = 50f;
+        [SerializeField] private float _fallAcceleration = 75f;
         [Tooltip("Blocks per second, the fall gets no faster")]
         [SerializeField] private float _maxFallSpeed = 20f;
         [Tooltip("Blocks, a fall this high or lower does not hurt, GDD chapter 4")]
@@ -36,7 +36,7 @@ namespace MeineMine
         [Tooltip("Points of health for each block of the fall above the safe height")]
         [SerializeField] private int _fallDamagePerBlock = 10;
         [Tooltip("Seconds, how long the body takes to rise by the 1 block of a step")]
-        [SerializeField] private float _stepUpTime = 0.15f;
+        [SerializeField] private float _stepUpTime = 0.17f;
         [Tooltip("Column where the miner starts on the surface, next to the contract board on its left")]
         [SerializeField] private int _spawnColumn = 67;
 
