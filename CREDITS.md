@@ -19,6 +19,9 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
 - **Pád**: danhelbling, „Feet Land On Gravel“ z [Freesound](https://freesound.org/people/danhelbling/sounds/272376/).
   - Súbor `MeineMine/Assets/Audio/Fall.wav`, jeden dopad z nahrávky.
   - Creative Commons 0.
+- **Kopanie hliny**: maxthrower, „dig.wav“ z [Freesound](https://freesound.org/people/maxthrower/sounds/168810/).
+  - Súbor `MeineMine/Assets/Audio/DigSoil.wav`, jeden úder z nahrávky.
+  - Creative Commons 0.
 - **Praskanie stropu**: Nightwatcher98, „Bone cracking sound“ z [Freesound](https://freesound.org/people/Nightwatcher98/sounds/407262/).
   - Súbory `MeineMine/Assets/Audio/Crack.wav` a `CrackStage2.wav`, dva úseky z nahrávky.
   - Creative Commons Attribution-NonCommercial 3.0.
