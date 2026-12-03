@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -8,6 +10,9 @@ namespace MeineMine
     /// <summary>Starts a new game, opens the settings or quits by the buttons of the main menu</summary>
     public class MainMenu : MonoBehaviour
     {
+        // Enough for the picture of the click frame to reach the screen
+        private const int FramesBeforeFreeze = 2;
+
         [Tooltip("UI/Cancel, Esc")]
         [SerializeField] private InputActionReference _cancel;
         [Tooltip("Parent of the buttons, hidden while the settings are open")]
@@ -48,7 +53,7 @@ namespace MeineMine
 
         private void OnNewGameClicked()
         {
-            SceneManager.LoadScene(SceneNames.Game);
+            StartCoroutine(RunAfterRelease(LoadGame));
         }
 
         private void OnSettingsClicked()
@@ -59,12 +64,27 @@ namespace MeineMine
         // Quits the build only, in the editor it does nothing
         private void OnQuitClicked()
         {
-            Application.Quit();
+            StartCoroutine(RunAfterRelease(Application.Quit));
         }
 
         private void OnSettingsBackClicked()
         {
             ShowSettings(false);
+        }
+
+        private void LoadGame()
+        {
+            SceneManager.LoadScene(SceneNames.Game);
+        }
+
+        // Loading and quitting freeze the picture -> the released button is drawn first
+        private IEnumerator RunAfterRelease(Action leave)
+        {
+            for (int frame = 0; frame < FramesBeforeFreeze; frame++)
+            {
+                yield return null;
+            }
+            leave();
         }
 
         // The settings take the place of the buttons, the frame covers the title on its board
