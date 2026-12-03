@@ -48,6 +48,8 @@ namespace MeineMine
         private readonly List<Vector2Int> _looseRubble = new List<Vector2Int>();
         // The bottom cell of each support with an empty cell under it
         private readonly List<Vector2Int> _looseSupports = new List<Vector2Int>();
+        // Every foundation block, it is never dug and never falls -> found once
+        private readonly List<Vector2Int> _foundationCells = new List<Vector2Int>();
         // Indexed [x, y] as in World, steps sideways to a column down to the bottom or a support, 0 in the column itself
         private int[,] _hangDistances;
         // Indexed the same, false in an empty cell
@@ -147,6 +149,11 @@ namespace MeineMine
                 for (int y = 0; y < _world.Height; y++)
                 {
                     _crackStartTimes[x, y] = Never;
+                    var cell = new Vector2Int(x, y);
+                    if (_world.GetBlock(cell) == _foundation)
+                    {
+                        _foundationCells.Add(cell);
+                    }
                 }
             }
             MarkOutdated();
@@ -196,15 +203,12 @@ namespace MeineMine
         {
             RefreshStrictHold();
             Recalculate(_hangDistancesAfterDig, _isStableAfterDig, cell, isStrict: true);
-            for (int x = 0; x < _world.Width; x++)
+            foreach (Vector2Int foundation in _foundationCells)
             {
-                for (int y = 0; y < _world.Height; y++)
+                // Only the hold the dig takes counts, a foundation that hangs already would refuse every dig
+                if (_isStableForFoundation[foundation.x, foundation.y] && !_isStableAfterDig[foundation.x, foundation.y])
                 {
-                    // Only the hold the dig takes counts, a foundation that hangs already would refuse every dig
-                    if (_world.GetBlock(new Vector2Int(x, y)) == _foundation && _isStableForFoundation[x, y] && !_isStableAfterDig[x, y])
-                    {
-                        return false;
-                    }
+                    return false;
                 }
             }
             return true;

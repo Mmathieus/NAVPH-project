@@ -17,9 +17,12 @@ namespace MeineMine
         private bool[,] _supports;
         // Cells with a torch, a set and not a grid -> the lighting goes through the torches without searching the whole world
         private HashSet<Vector2Int> _torches;
+        // Asked for every cell of the world -> kept here, GetLength on each ask is slow
+        private int _width;
+        private int _height;
 
-        public int Width => _blocks.GetLength(0);
-        public int Height => _blocks.GetLength(1);
+        public int Width => _width;
+        public int Height => _height;
         public IReadOnlyCollection<Vector2Int> TorchCells => _torches;
 
         public event Action Filled;
@@ -29,6 +32,8 @@ namespace MeineMine
         {
             _blocks = blocks;
             _rocks = rocks;
+            _width = blocks.GetLength(0);
+            _height = blocks.GetLength(1);
             _ladders = new bool[Width, Height];
             _supports = new bool[Width, Height];
             _torches = new HashSet<Vector2Int>();
