@@ -22,6 +22,18 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
 - **Kopanie hliny**: maxthrower, „dig.wav“ z [Freesound](https://freesound.org/people/maxthrower/sounds/168810/).
   - Súbor `MeineMine/Assets/Audio/DigSoil.wav`, jeden úder z nahrávky.
   - Creative Commons 0.
+- **Kopanie pieskovca**: cameronmusic, „Digging with pick axe.wav“ z [Freesound](https://freesound.org/people/cameronmusic/sounds/138412/).
+  - Súbor `MeineMine/Assets/Audio/DigSandstone.wav`, jeden úder z nahrávky.
+  - Creative Commons Attribution 3.0.
+- **Kopanie vápenca**: ryanconway, „Pickaxe mining stone“ z [Freesound](https://freesound.org/people/ryanconway/sounds/240801/).
+  - Súbor `MeineMine/Assets/Audio/DigLimestone.wav`, prvý úder z nahrávky.
+  - Creative Commons Attribution 4.0.
+- **Kopanie žuly**: bigal13, „Pickaxe striking hard rock.wav“ z [Freesound](https://freesound.org/people/bigal13/sounds/654499/).
+  - Súbor `MeineMine/Assets/Audio/DigGranite.wav`, úder z nahrávky.
+  - Creative Commons Attribution 4.0.
+- **Kopanie sutiny**: lolamadeus, „Gravel Impacts and Falls.wav“ z [Freesound](https://freesound.org/people/lolamadeus/sounds/179341/).
+  - Súbor `MeineMine/Assets/Audio/DigRubble.wav`, prvý úder z nahrávky.
+  - Creative Commons 0.
 - **Praskanie stropu**: Nightwatcher98, „Bone cracking sound“ z [Freesound](https://freesound.org/people/Nightwatcher98/sounds/407262/).
   - Súbory `MeineMine/Assets/Audio/Crack.wav` a `CrackStage2.wav`, dva úseky z nahrávky.
   - Creative Commons Attribution-NonCommercial 3.0.
