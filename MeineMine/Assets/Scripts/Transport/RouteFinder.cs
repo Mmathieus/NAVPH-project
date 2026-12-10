@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Finds the time from the start to every cell the miner stands in, only on routes he walks there and back</summary>
+    /// <summary>Finds the time from the start to every cell the miner can stand in, only on routes he walks there and back</summary>
     public class RouteFinder
     {
         // Left and right, the moves sideways and onto a step go both ways
@@ -30,7 +30,7 @@ namespace MeineMine
             _climbTimePerBlock = climbTimePerBlock;
         }
 
-        /// <summary>Finds the times from the start anew, by Dijkstra's algorithm over the cells the miner stands in</summary>
+        /// <summary>Finds the times from the start anew, by Dijkstra's algorithm over the cells the miner can stand in</summary>
         public void Find(Vector2Int start)
         {
             _times.Clear();

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>One carrier on his trip, the basket he carries to the warehouse and when he gets there and back to the miner</summary>
+    /// <summary>One carrier, idle with the miner or on his trip with a basket, and when he reaches the warehouse and gets back</summary>
     public class Carrier
     {
         // Pieces by block type from the swap until he unloads them in the warehouse, then null

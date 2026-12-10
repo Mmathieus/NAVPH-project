@@ -16,11 +16,11 @@ namespace MeineMine
         [SerializeField] private Warehouse _warehouse;
         [Tooltip("The warehouse, a route starts in front of its middle")]
         [SerializeField] private Building _warehouseBuilding;
-        [Tooltip("Carriers at the start of the game, GDD chapter 5")]
+        [Tooltip("Carriers at the start of the game, GDD 5.4")]
         [SerializeField] private int _startCount;
-        [Tooltip("Price of the first carrier, GDD chapter 5")]
+        [Tooltip("Price of the first carrier, GDD 5.2")]
         [SerializeField] private int _firstPrice = 20;
-        [Tooltip("Each next carrier costs this many times the one before, GDD chapter 5")]
+        [Tooltip("Each next carrier costs this many times the one before, GDD 5.2")]
         [SerializeField] private float _priceGrowth = 2f;
         [Tooltip("Seconds per block walked sideways, as the miner, GDD 5.2")]
         [SerializeField] private float _tripTimePerBlock = 0.2f;
