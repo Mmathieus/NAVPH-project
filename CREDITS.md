@@ -37,3 +37,9 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
 - **Praskanie stropu**: Nightwatcher98, „Bone cracking sound“ z [Freesound](https://freesound.org/people/Nightwatcher98/sounds/407262/).
   - Súbory `MeineMine/Assets/Audio/Crack.wav` a `CrackStage2.wav`, dva úseky z nahrávky.
   - Creative Commons Attribution-NonCommercial 3.0.
+- **Úder dreva**: obbus, „Wooden Impacts.aiff“ z [Freesound](https://freesound.org/people/obbus/sounds/676730/).
+  - Súbor `MeineMine/Assets/Audio/PlaceWood.wav`, desiaty úder z nahrávky.
+  - Creative Commons 0.
+- **Zapálenie fakle**: Joseph Sardin, „Gasoline fire #1“ z [BigSoundBank](https://bigsoundbank.com/gasoline-fire-1-s1340.html).
+  - Súbor `MeineMine/Assets/Audio/PlaceTorch.wav`, vzbĺknutie zo začiatku nahrávky.
+  - Creative Commons 0.
