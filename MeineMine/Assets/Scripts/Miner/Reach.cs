@@ -6,9 +6,6 @@ namespace MeineMine
     /// <summary>Tells which blocks and empty cells the miner reaches, never through a wall into the next tunnel or cave</summary>
     public class Reach
     {
-        // The four cells that share a side with a cell
-        private static readonly Vector2Int[] Sides = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
-
         private readonly World _world;
         // Blocks, from the middle of the miner to the middle of a cell
         private readonly float _distance;
@@ -27,7 +24,7 @@ namespace MeineMine
                 return false;
             }
             HashSet<Vector2Int> connected = ConnectedCells(minerCell);
-            foreach (Vector2Int side in Sides)
+            foreach (Vector2Int side in World.Sides)
             {
                 if (connected.Contains(block + side))
                 {
@@ -54,7 +51,7 @@ namespace MeineMine
             while (frontier.Count > 0)
             {
                 Vector2Int cell = frontier.Dequeue();
-                foreach (Vector2Int side in Sides)
+                foreach (Vector2Int side in World.Sides)
                 {
                     Vector2Int next = cell + side;
                     // Add returns false for a cell found before -> each cell is searched once

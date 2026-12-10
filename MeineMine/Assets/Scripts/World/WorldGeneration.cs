@@ -7,9 +7,6 @@ namespace MeineMine
     /// <summary>Builds a new world at the start of the game and hands it to World</summary>
     public class WorldGeneration : MonoBehaviour
     {
-        // The four cells that share a side with a cell
-        private static readonly Vector2Int[] Sides = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
-
         [SerializeField] private World _world;
         [Tooltip("Blocks")]
         [SerializeField] private int _width = 128;
@@ -65,7 +62,7 @@ namespace MeineMine
             // Blocks start as a copy of the rocks, the foundation, caves and ores then replace some of them
             var blocks = (BlockType[,])rocks.Clone();
             PlaceFoundation(blocks);
-            // Indexed as the blocks, true in the rock over a cave that its ceiling hangs on
+            // Indexed as the blocks, true in each cell of a cave ceiling
             var caveCeilings = new bool[_width, _depth];
             // Ores after caves -> they see where a ceiling is
             PlaceCaves(blocks, rocks, caveCeilings);
@@ -267,7 +264,7 @@ namespace MeineMine
             {
                 // A cell with the ore already fails CanHoldOre -> the walk never steps back into its vein
                 var steps = new List<Vector2Int>();
-                foreach (Vector2Int side in Sides)
+                foreach (Vector2Int side in World.Sides)
                 {
                     if (CanHoldOre(blocks, rocks, caveCeilings, ore, area, cell + side))
                     {

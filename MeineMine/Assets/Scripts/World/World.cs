@@ -21,6 +21,8 @@ namespace MeineMine
         private int _width;
         private int _height;
 
+        /// <summary>Steps to the four cells that share a side with a cell</summary>
+        public static Vector2Int[] Sides { get; } = new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
         public int Width => _width;
         public int Height => _height;
         public IReadOnlyCollection<Vector2Int> TorchCells => _torches;

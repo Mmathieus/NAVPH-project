@@ -9,8 +9,6 @@ namespace MeineMine
     {
         // Hang distance of a block that no column reaches through holding blocks
         private const int Unreachable = int.MaxValue;
-        // The four cells that share a side with a cell
-        private static readonly Vector2Int[] Sides = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
 
         private readonly World _world;
         // A support carries only while the block under it holds, the foundation check needs it
@@ -95,7 +93,7 @@ namespace MeineMine
         // The neighbours may now hang on the block or stand on it
         private void QueueNeighbours(Vector2Int cell)
         {
-            foreach (Vector2Int side in Sides)
+            foreach (Vector2Int side in World.Sides)
             {
                 Vector2Int neighbour = cell + side;
                 // A block at distance 0 holds and cannot do better, so neither can a column
@@ -145,7 +143,7 @@ namespace MeineMine
         private bool Settle(Vector2Int cell)
         {
             int distance = Unreachable;
-            foreach (Vector2Int side in Sides)
+            foreach (Vector2Int side in World.Sides)
             {
                 int through = HangDistanceOf(cell + side);
                 if (through != Unreachable)

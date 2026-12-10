@@ -11,7 +11,7 @@ namespace MeineMine
         [SerializeField] private string _displayName;
         [Tooltip("Points, dig time is hardness times the dig time per point of the pickaxe")]
         [SerializeField] private int _hardness;
-        [Tooltip("Blocks, how far from the nearest support the ceiling above still holds")]
+        [Tooltip("Blocks, how many steps sideways from a column down to the bottom or a support the block still holds")]
         [SerializeField] private int _stability;
         [Tooltip("Money per piece in a contract reward")]
         [SerializeField] private int _value;

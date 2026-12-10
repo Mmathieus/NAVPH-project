@@ -12,7 +12,6 @@ namespace MeineMine
         private const int SkyRows = 24;
         // Noise row of the lamp flicker, below the rows of all torches
         private const float LampFlickerRow = -1f;
-        private static readonly Vector2Int[] Sides = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
         [SerializeField] private World _world;
         [Tooltip("Light goes through a cell its rubble still falls into")]
@@ -220,7 +219,7 @@ namespace MeineMine
                     {
                         continue;
                     }
-                    foreach (Vector2Int side in Sides)
+                    foreach (Vector2Int side in World.Sides)
                     {
                         Vector2Int next = cell + side;
                         // The margin is rock like the world -> darkness never covers the part of the miner that reaches into it
