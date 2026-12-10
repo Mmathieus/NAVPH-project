@@ -47,6 +47,11 @@ namespace MeineMine
             _reach = new Reach(_world, _digReach);
         }
 
+        private void OnEnable()
+        {
+            _world.CellChanged += OnCellChanged;
+        }
+
         private void Update()
         {
             if (!_isDigHeld)
@@ -78,6 +83,11 @@ namespace MeineMine
             BlockDug?.Invoke(_target, block);
         }
 
+        private void OnDisable()
+        {
+            _world.CellChanged -= OnCellChanged;
+        }
+
         /// <summary>Called every frame while the player holds the dig button, another cell starts from zero</summary>
         public void Dig(Vector2Int cell)
         {
@@ -96,6 +106,16 @@ namespace MeineMine
             ResetProgress();
             _isDigHeld = false;
             _isRejected = false;
+        }
+
+        // A collapse crushes the block being dug into rubble -> a new block, its digging starts over (GDD 3.3).
+        // The block dug out in Update has no progress left by then.
+        private void OnCellChanged(Vector2Int cell)
+        {
+            if (cell == _target)
+            {
+                ResetProgress();
+            }
         }
 
         private bool CanDig(Vector2Int cell)
