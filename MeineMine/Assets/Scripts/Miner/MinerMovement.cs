@@ -73,6 +73,8 @@ namespace MeineMine
         public bool IsClimbing => _motion == Motion.Climbing || (_motion == Motion.Walking && _world.HasLadder(Cell) && !HasFloor());
         /// <summary>Blocks the miner moved in the last Update, being placed at the start of the game is no move</summary>
         public Vector2 LastMove => _lastMove;
+        public float FallAcceleration => _fallAcceleration;
+        public float MaxFallSpeed => _maxFallSpeed;
         /// <summary>The miner woke up somewhere else after a rescue, the camera jumps there</summary>
         public event Action WokeUp;
 

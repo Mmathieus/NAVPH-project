@@ -21114,9 +21114,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.RubbleFallView
   _world: {fileID: 1472607029}
   _ceiling: {fileID: 1799254674}
+  _movement: {fileID: 1767921623}
   _fallingRubble: {fileID: 2122652539}
-  _acceleration: 50
-  _maxSpeed: 20
   _pieceDelay: 0.05
 --- !u!1 &1392945693
 GameObject:

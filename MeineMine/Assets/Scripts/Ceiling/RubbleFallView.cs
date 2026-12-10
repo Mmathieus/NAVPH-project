@@ -10,12 +10,10 @@ namespace MeineMine
     {
         [SerializeField] private World _world;
         [SerializeField] private Ceiling _ceiling;
+        [Tooltip("Rubble falls with the acceleration and top speed of the miner")]
+        [SerializeField] private MinerMovement _movement;
         [Tooltip("Only falling rubble, its renderer sorts above Edges, as high as Ladders: rubble breaks the ladders it falls on")]
         [SerializeField] private Tilemap _fallingRubble;
-        [Tooltip("Blocks per second squared, how fast the fall speeds up, as the fall of the miner")]
-        [SerializeField] private float _acceleration = 50f;
-        [Tooltip("Blocks per second, the fall gets no faster, as the fall of the miner")]
-        [SerializeField] private float _maxSpeed = 20f;
         [Tooltip("Seconds a piece of a collapse starts after the one under it, a collapse fills the room from the floor up")]
         [SerializeField] private float _pieceDelay = 0.05f;
 
@@ -41,7 +39,7 @@ namespace MeineMine
             _lifted.Clear();
             foreach (KeyValuePair<Vector2Int, FallingPiece> entry in _pieces)
             {
-                entry.Value.Fall(Time.deltaTime, _acceleration, _maxSpeed);
+                entry.Value.Fall(Time.deltaTime, _movement.FallAcceleration, _movement.MaxFallSpeed);
                 if (entry.Value.Remaining > 0f)
                 {
                     Draw(entry.Key, entry.Value);
