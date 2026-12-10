@@ -12,7 +12,7 @@ namespace MeineMine
         [SerializeField] private Ceiling _ceiling;
         [Tooltip("Rubble falls with the acceleration and top speed of the miner")]
         [SerializeField] private MinerMovement _movement;
-        [Tooltip("Only falling rubble, its renderer sorts above Edges, as high as Ladders: rubble breaks the ladders it falls on")]
+        [Tooltip("Only falling rubble, its renderer sorts above Ladders, as high as Supports: rubble never falls into a support")]
         [SerializeField] private Tilemap _fallingRubble;
         [Tooltip("Seconds a piece of a collapse starts after the one under it, a collapse fills the room from the floor up")]
         [SerializeField] private float _pieceDelay = 0.05f;
@@ -23,8 +23,13 @@ namespace MeineMine
         private readonly Dictionary<Vector2Int, FallingPiece> _lifted = new Dictionary<Vector2Int, FallingPiece>();
         // Cells of the pieces that landed in this frame, kept for every frame
         private readonly List<Vector2Int> _landed = new List<Vector2Int>();
+        // Ladders and torches the rubble broke, shown until the first piece reaches their cell
+        private readonly HashSet<Vector2Int> _brokenLadders = new HashSet<Vector2Int>();
+        private readonly HashSet<Vector2Int> _brokenTorches = new HashSet<Vector2Int>();
 
-        /// <summary>The cell started or stopped to look empty, World did not change</summary>
+        /// <summary>Torches the rubble broke, World has none of them, they shine until the first piece reaches them</summary>
+        public IReadOnlyCollection<Vector2Int> BrokenTorches => _brokenTorches;
+        /// <summary>The look of the cell changed, World did not change</summary>
         public event Action<Vector2Int> LookChanged;
 
         private void OnEnable()
@@ -40,6 +45,7 @@ namespace MeineMine
             foreach (KeyValuePair<Vector2Int, FallingPiece> entry in _pieces)
             {
                 entry.Value.Fall(Time.deltaTime, _movement.FallAcceleration, _movement.MaxFallSpeed);
+                HideReached(entry.Key, entry.Value);
                 if (entry.Value.Remaining > 0f)
                 {
                     Draw(entry.Key, entry.Value);
@@ -71,6 +77,18 @@ namespace MeineMine
             return _world.IsEmpty(cell) || _pieces.ContainsKey(cell);
         }
 
+        /// <summary>Whether the cell has a ladder to see, in World or broken by rubble that has not reached it yet</summary>
+        public bool ShowsLadder(Vector2Int cell)
+        {
+            return _world.HasLadder(cell) || _brokenLadders.Contains(cell);
+        }
+
+        /// <summary>Whether the cell has a torch to see, like ShowsLadder</summary>
+        public bool ShowsTorch(Vector2Int cell)
+        {
+            return _world.HasTorch(cell) || _brokenTorches.Contains(cell);
+        }
+
         // World holds rubble in the cell of every piece -> a change there means the rubble was dug or pours on
         private void OnCellChanged(Vector2Int cell)
         {
@@ -78,11 +96,18 @@ namespace MeineMine
             {
                 _lifted[cell] = piece;
                 _fallingRubble.SetTile((Vector3Int)cell, null);
+                // The rubble that broke them is gone from the cell, they go with it
+                _brokenLadders.Remove(cell);
+                _brokenTorches.Remove(cell);
+                // WorldView may have drawn the cell before this listener -> it draws it again without them
+                LookChanged?.Invoke(cell);
             }
         }
 
         private void OnRubbleFell(RubbleFall fall)
         {
+            _brokenLadders.UnionWith(fall.BrokenLadders);
+            _brokenTorches.UnionWith(fall.BrokenTorches);
             // Every piece is added before the first event -> a listener sees the whole column at once
             for (int row = 0; row < fall.Height; row++)
             {
@@ -111,6 +136,22 @@ namespace MeineMine
             }
             piece.Lower(fall.Distance);
             return piece;
+        }
+
+        // The ladder and torch the rubble broke disappear when the first piece reaches their cell -> no piece falls through them
+        private void HideReached(Vector2Int landing, FallingPiece piece)
+        {
+            // Rubble lay above the start of the piece -> every broken one from its bottom up to the highest row is one it reached
+            for (int row = Mathf.FloorToInt(landing.y + piece.Remaining); row <= piece.HighestRow; row++)
+            {
+                var cell = new Vector2Int(landing.x, row);
+                bool hadLadder = _brokenLadders.Remove(cell);
+                bool hadTorch = _brokenTorches.Remove(cell);
+                if (hadLadder || hadTorch)
+                {
+                    LookChanged?.Invoke(cell);
+                }
+            }
         }
 
         // Moves the piece up from its landing cell by the rest of its fall

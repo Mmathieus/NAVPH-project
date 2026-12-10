@@ -303,16 +303,18 @@ namespace MeineMine
             foreach (Vector2Int cell in group.Cells)
             {
                 Vector2Int landing = LandingOf(cell);
+                var brokenLadders = new List<Vector2Int>();
+                var brokenTorches = new List<Vector2Int>();
                 for (Vector2Int filled = cell; filled.y >= landing.y; filled += Vector2Int.down)
                 {
-                    _world.PlaceBlock(filled, _world.GetRock(cell).Rubble);
+                    PlaceRubble(filled, _world.GetRock(cell).Rubble, brokenLadders, brokenTorches);
                 }
                 int distance = cell.y - landing.y;
-                // On the body right under the block its rubble has nowhere to fall
+                // On the body right under the block its rubble has nowhere to fall, the crushed block had no ladder or torch
                 if (distance > 0)
                 {
                     // All the rubble comes out of the crushed block, the top piece ends in it
-                    RubbleFell?.Invoke(new RubbleFall(landing, distance + 1, distance, distance));
+                    RubbleFell?.Invoke(new RubbleFall(landing, distance + 1, distance, distance, brokenLadders, brokenTorches));
                 }
                 // A support on the crushed block falls with it, the ceiling above then cracks with its own warning
                 if (_world.HasSupport(cell + Vector2Int.up))
@@ -363,16 +365,32 @@ namespace MeineMine
         private void Pour(Vector2Int lowest)
         {
             Vector2Int landing = LandingOf(lowest);
+            var brokenLadders = new List<Vector2Int>();
+            var brokenTorches = new List<Vector2Int>();
             int height = 0;
             for (Vector2Int cell = lowest; IsRubble(cell); cell += Vector2Int.up)
             {
                 BlockType piece = _world.GetBlock(cell);
                 _world.RemoveBlock(cell);
-                _world.PlaceBlock(LandingOf(cell), piece);
+                PlaceRubble(LandingOf(cell), piece, brokenLadders, brokenTorches);
                 height++;
             }
             int distance = lowest.y - landing.y;
-            RubbleFell?.Invoke(new RubbleFall(landing, height, distance, distance + height - 1));
+            RubbleFell?.Invoke(new RubbleFall(landing, height, distance, distance + height - 1, brokenLadders, brokenTorches));
+        }
+
+        // World breaks the ladder and the torch in the cell, the fall lists them -> RubbleFallView shows them until rubble reaches them
+        private void PlaceRubble(Vector2Int cell, BlockType rubble, List<Vector2Int> brokenLadders, List<Vector2Int> brokenTorches)
+        {
+            if (_world.HasLadder(cell))
+            {
+                brokenLadders.Add(cell);
+            }
+            if (_world.HasTorch(cell))
+            {
+                brokenTorches.Add(cell);
+            }
+            _world.PlaceBlock(cell, rubble);
         }
 
         // A pile can reach the top of the world, above it is the sky

@@ -14,7 +14,8 @@ namespace MeineMine
         [Tooltip("Last seconds of burning in which the light radius shrinks to 0, GDD chapter 4")]
         [SerializeField] private float _fadeTime = 60f;
 
-        // Time.time when each torch in the world burns out, it stops with the time behind an open screen
+        // Time.time when each placed torch burns out, it stops with the time behind an open screen.
+        // A torch the rubble broke keeps it until then -> it shines with its radius until rubble reaches it.
         private readonly Dictionary<Vector2Int, float> _burnOutTimes = new Dictionary<Vector2Int, float>();
         // Torches that burn out in this frame, removing one changes the dictionary -> they are picked before any is removed
         private readonly List<Vector2Int> _burningOut = new List<Vector2Int>();
@@ -22,7 +23,6 @@ namespace MeineMine
         private void OnEnable()
         {
             _placing.SupplyPlaced += OnSupplyPlaced;
-            _world.CellChanged += OnCellChanged;
         }
 
         private void Update()
@@ -35,23 +35,31 @@ namespace MeineMine
                     _burningOut.Add(torch.Key);
                 }
             }
-            // The removed torch comes back through CellChanged -> it is forgotten there, like a torch under rubble
             foreach (Vector2Int cell in _burningOut)
             {
-                _world.RemoveTorch(cell);
+                _burnOutTimes.Remove(cell);
+                // A torch the rubble broke is gone from World already, World.PlaceBlock removed it
+                if (_world.HasTorch(cell))
+                {
+                    _world.RemoveTorch(cell);
+                }
             }
         }
 
         private void OnDisable()
         {
             _placing.SupplyPlaced -= OnSupplyPlaced;
-            _world.CellChanged -= OnCellChanged;
         }
 
         /// <summary>Share of the full light radius, 1 until the fade, then evenly down to 0 when the torch burns out</summary>
         public float RadiusShareOf(Vector2Int torch)
         {
-            return Mathf.Clamp01((_burnOutTimes[torch] - Time.time) / _fadeTime);
+            // A torch the rubble broke can burn out before rubble reaches it, then it is forgotten and gives no light
+            if (!_burnOutTimes.TryGetValue(torch, out float burnOutTime))
+            {
+                return 0f;
+            }
+            return Mathf.Clamp01((burnOutTime - Time.time) / _fadeTime);
         }
 
         // A new torch replaces the one in the cell -> it burns from the start, a fading one too
@@ -60,15 +68,6 @@ namespace MeineMine
             if (supply == _torch)
             {
                 _burnOutTimes[cell] = Time.time + _burnTime;
-            }
-        }
-
-        // Rubble removes the torch in World.PlaceBlock, a burnt out torch is removed in Update
-        private void OnCellChanged(Vector2Int cell)
-        {
-            if (!_world.HasTorch(cell))
-            {
-                _burnOutTimes.Remove(cell);
             }
         }
     }

@@ -10,7 +10,7 @@ namespace MeineMine
         private static readonly Vector2Int[] EdgeSides = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
         [SerializeField] private World _world;
-        [Tooltip("A cell its rubble still falls into is drawn as dug")]
+        [Tooltip("A cell its rubble still falls into is drawn as dug, with the ladder and torch the rubble broke")]
         [SerializeField] private RubbleFallView _rubbleFalls;
         [Tooltip("The margin it shows past the world edge is drawn too, the world only goes on there")]
         [SerializeField] private CameraFollow _camera;
@@ -102,9 +102,9 @@ namespace MeineMine
             _blocks.SetTile((Vector3Int)cell, BlockTileOf(cell));
             _ores.SetTile((Vector3Int)cell, OreTileOf(cell));
             _edges.SetTile((Vector3Int)cell, EdgeTileOf(cell));
-            _ladders.SetTile((Vector3Int)cell, _world.HasLadder(cell) ? _ladder : null);
+            _ladders.SetTile((Vector3Int)cell, _rubbleFalls.ShowsLadder(cell) ? _ladder : null);
             _supports.SetTile((Vector3Int)cell, SupportTileOf(cell));
-            _torches.SetTile((Vector3Int)cell, _world.HasTorch(cell) ? _torch : null);
+            _torches.SetTile((Vector3Int)cell, _rubbleFalls.ShowsTorch(cell) ? _torch : null);
         }
 
         // A cell of the margin shows the rock of the nearest cell of the world, never dug and without ores

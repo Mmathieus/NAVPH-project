@@ -14,7 +14,7 @@ namespace MeineMine
         private const float LampFlickerRow = -1f;
 
         [SerializeField] private World _world;
-        [Tooltip("Light goes through a cell its rubble still falls into")]
+        [Tooltip("Light goes through a cell its rubble still falls into, a torch the rubble broke shines until rubble reaches it")]
         [SerializeField] private RubbleFallView _rubbleFalls;
         [Tooltip("The margin it shows past the world edge is lit and dark like the world")]
         [SerializeField] private CameraFollow _camera;
@@ -97,13 +97,12 @@ namespace MeineMine
             );
             foreach (Vector2Int torch in _world.TorchCells)
             {
-                // Noise rows more than 1 apart barely match -> torches side by side flicker on their own
-                AddLight(
-                    CenterOf(torch),
-                    _torchRadius * _torches.RadiusShareOf(torch),
-                    FlickerOf(torch.x * 1.7f + torch.y * 2.9f),
-                    warm
-                );
+                AddTorchLight(torch, warm);
+            }
+            // World has no torch the rubble broke
+            foreach (Vector2Int torch in _rubbleFalls.BrokenTorches)
+            {
+                AddTorchLight(torch, warm);
             }
             Draw();
         }
@@ -183,6 +182,17 @@ namespace MeineMine
             // Below full daylight each row is one more rock block for the light
             int rocks = depth - _fullDaylightDepth + 1;
             return rocks < _brightnessThroughRock.Length ? _brightnessThroughRock[rocks] : 0f;
+        }
+
+        private void AddTorchLight(Vector2Int torch, Color warm)
+        {
+            // Noise rows more than 1 apart barely match -> torches side by side flicker on their own
+            AddLight(
+                CenterOf(torch),
+                _torchRadius * _torches.RadiusShareOf(torch),
+                FlickerOf(torch.x * 1.7f + torch.y * 2.9f),
+                warm
+            );
         }
 
         // Raises the brightness of each cell the light reaches by distance and rock blocks on the way
