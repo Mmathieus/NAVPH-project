@@ -4,7 +4,7 @@ namespace MeineMine
     public static class SceneNames
     {
         public const string MainMenu = "MainMenu";
-        // Loaded anew for every new game
+        /// <summary>Loaded anew for every new game</summary>
         public const string Game = "Game";
     }
 }

@@ -26,11 +26,12 @@ namespace MeineMine
         // False before the first frame and after a wake-up -> the camera jumps onto the miner
         private bool _isFollowing;
 
-        // The world view and the lighting draw the margin too -> the number is only here
+        /// <summary>The world view and the lighting draw the margin too -> they read it here and the number is in one place</summary>
         public int SideMargin => _sideMargin;
+        /// <summary>Read by the world view and the lighting like SideMargin</summary>
         public int BottomMargin => _bottomMargin;
 
-        // The background moves after it in the same frame, in its own LateUpdate it could run before the camera
+        /// <summary>The background moves after it in the same frame, in its own LateUpdate it could run before the camera</summary>
         public event Action Moved;
 
         private void Awake()

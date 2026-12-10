@@ -68,7 +68,7 @@ namespace MeineMine
             Show(question, _yesButton, _noButton);
         }
 
-        // OK, Nie and Esc do nothing more than this
+        /// <summary>OK, Nie and Esc do nothing more than this</summary>
         public void Close()
         {
             gameObject.SetActive(false);

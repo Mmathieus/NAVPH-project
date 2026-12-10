@@ -6,7 +6,7 @@ namespace MeineMine
     /// <summary>Keeps the volume of the music and the sounds between launches and switches between fullscreen and a window</summary>
     public class Settings : MonoBehaviour
     {
-        // Full volume on a slider, also the volume before the player changes it
+        /// <summary>Full volume on a slider, also the volume before the player changes it</summary>
         public const int MaxVolume = 100;
         // Names of the volumes in PlayerPrefs, the same as their exposed parameters in the mixer
         private const string MusicVolumeName = "MusicVolume";
@@ -34,7 +34,7 @@ namespace MeineMine
             set => SetVolume(SoundVolumeName, value);
         }
 
-        // Unity remembers the screen mode between launches by itself, Alt+Enter switches it too
+        /// <summary>Unity remembers the screen mode between launches by itself, Alt+Enter switches it too</summary>
         public bool IsFullscreen
         {
             get => Screen.fullScreen;

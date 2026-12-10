@@ -107,7 +107,7 @@ namespace MeineMine
             _torches.SetTile((Vector3Int)cell, _world.HasTorch(cell) ? _torch : null);
         }
 
-        /// <summary>A cell of the margin shows the rock of the nearest cell of the world, never dug and without ores</summary>
+        // A cell of the margin shows the rock of the nearest cell of the world, never dug and without ores
         private void DrawMarginCell(Vector2Int cell)
         {
             // Beside the world the cell in the same row, under it the bottom row
@@ -156,7 +156,7 @@ namespace MeineMine
             return _supportTiles[height - 1];
         }
 
-        /// <summary>Shadow on the back wall of a dug cell along its solid sides, or the edge of a block along its dug sides</summary>
+        // Shadow on the back wall of a dug cell along its solid sides, or the edge of a block along its dug sides
         private TileBase EdgeTileOf(Vector2Int cell)
         {
             bool isDug = _rubbleFalls.LooksEmpty(cell);
@@ -181,7 +181,7 @@ namespace MeineMine
             return isDug ? _backWallShadowTiles[mask] : _rockEdgeTiles[mask];
         }
 
-        /// <summary>Plain tile for each sprite, created at runtime instead of 16 tile assets per sheet</summary>
+        // Plain tile for each sprite, created at runtime instead of 16 tile assets per sheet
         private static Tile[] TilesOf(Sprite[] sprites)
         {
             var tiles = new Tile[sprites.Length];

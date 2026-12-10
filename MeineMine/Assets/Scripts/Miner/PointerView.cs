@@ -43,7 +43,7 @@ namespace MeineMine
             Destroy(_enlarged);
         }
 
-        /// <summary>Fills the copy with the pointer, each pixel as a square of the scale</summary>
+        // Fills the copy with the pointer, each pixel as a square of the scale
         private void Enlarge()
         {
             _enlarged.Reinitialize(_pointer.width * _scale, _pointer.height * _scale);

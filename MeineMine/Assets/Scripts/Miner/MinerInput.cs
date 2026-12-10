@@ -30,7 +30,7 @@ namespace MeineMine
         [SerializeField] private Health _health;
         [SerializeField] private Carriers _carriers;
 
-        // The Grid sits at the origin with cells of 1 unit -> the cell is the point rounded down
+        /// <summary>The Grid sits at the origin with cells of 1 unit -> the cell is the point rounded down</summary>
         public Vector2Int CursorCell => Vector2Int.FloorToInt(_camera.ScreenToWorldPoint(_point.action.ReadValue<Vector2>()));
 
         private void Update()

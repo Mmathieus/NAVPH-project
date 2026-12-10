@@ -80,7 +80,7 @@ namespace MeineMine
             }
         }
 
-        // A fall dips more the more it hurts, a fall deeper than the whole health no more than the whole health
+        // An injury dips more the more it hurts, one over the whole health no more than the whole health
         private void OnDamaged(int points)
         {
             float strength = Mathf.Clamp(_dipPixels * points / _health.MaxPoints, _smallestDipPixels, _dipPixels);

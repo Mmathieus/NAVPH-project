@@ -182,7 +182,7 @@ namespace MeineMine
             return step < _brightnessThroughRock.Length ? _brightnessThroughRock[step] : 0f;
         }
 
-        /// <summary>Raises the brightness of each cell the light reaches by distance and rock blocks on the way</summary>
+        // Raises the brightness of each cell the light reaches by distance and rock blocks on the way
         private void AddLight(Vector2 center, float radius, float flicker, Color tint)
         {
             // Search in layers by rock blocks on the way: first every cell reached through dug cells only, then behind 1 block.
@@ -240,7 +240,7 @@ namespace MeineMine
             }
         }
 
-        /// <summary>Draws the cells the lights reach now or reached last frame, then puts this frame's cells back to daylight</summary>
+        // Draws the cells the lights reach now or reached last frame, then puts this frame's cells back to daylight
         private void Draw()
         {
             // Last frame's cells are drawn too -> a cell the light left shows daylight again
@@ -266,7 +266,7 @@ namespace MeineMine
             _litCells.Clear();
         }
 
-        /// <summary>Brightness of one cell into the light texture, its darkness block only when its alpha changed</summary>
+        // Brightness of one cell into the light texture, its darkness block only when its alpha changed
         private void DrawCell(Vector2Int cell)
         {
             Vector2Int pixel = cell + _origin;
