@@ -31,6 +31,11 @@ namespace MeineMine
         /// <summary>Takes the points of damage, health never goes below 0, at 0 an accident happens</summary>
         public void Damage(int points)
         {
+            // The accident has happened already -> a second injury in its frame would start a second rescue
+            if (_points == 0)
+            {
+                return;
+            }
             _points = Mathf.Max(_points - points, 0);
             HealthChanged?.Invoke();
             Damaged?.Invoke(points);

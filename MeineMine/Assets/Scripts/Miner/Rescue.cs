@@ -56,7 +56,11 @@ namespace MeineMine
             {
                 _freeRescues--;
             }
-            _wallet.Pay(paid);
+            // Without any money nothing is paid -> no change of the money is announced
+            if (paid > 0)
+            {
+                _wallet.Pay(paid);
+            }
             // Only the basket of the miner is lost, the baskets of the carriers still reach the warehouse
             Dictionary<BlockType, int> lostPieces = _basket.TakeAll();
             // A rescue from the pause with more health keeps it
