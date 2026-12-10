@@ -6,7 +6,7 @@ namespace MeineMine
     public class Clouds : MonoBehaviour
     {
         [SerializeField] private CameraFollow _camera;
-        [Tooltip("Clouds to move, x of each in the scene is its place on the loop at the start")]
+        [Tooltip("Clouds to move, their x in the scene spaces them on the loop, the wind and the camera move them all alike")]
         [SerializeField] private Transform[] _clouds;
         [Tooltip("Share of the camera movement by which the clouds pass on the screen, the world passes by all of it")]
         [Range(0f, 1f)]

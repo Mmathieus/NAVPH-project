@@ -6,14 +6,14 @@ namespace MeineMine
     public static class Flicker
     {
         // Share of brightness a light loses at the deepest flicker
-        private const float Depth = 0.08f;
+        private const float MaxLoss = 0.08f;
         // Higher flickers faster
         private const float Speed = 4f;
 
         /// <summary>Share of brightness a light loses at the time, each light reads its own row of the noise</summary>
         public static float LossAt(float time, float noiseRow)
         {
-            return Depth * Mathf.PerlinNoise(time * Speed, noiseRow);
+            return MaxLoss * Mathf.PerlinNoise(time * Speed, noiseRow);
         }
     }
 }

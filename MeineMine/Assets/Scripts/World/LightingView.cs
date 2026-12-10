@@ -41,7 +41,7 @@ namespace MeineMine
         [SerializeField] private float _falloffBrightness = 0.5f;
         [Tooltip("Brightness by rock blocks the light passed through, the first for none, darkness past the last, GDD chapter 4")]
         [SerializeField] private float[] _brightnessThroughRock = { 1f, 0.55f, 0.3f };
-        [Tooltip("Depth in blocks down to which daylight is full, deeper it fades in the steps of light through rock, GDD chapter 4")]
+        [Tooltip("Top rows of the world in full daylight, deeper it fades in the steps of light through rock, GDD chapter 4")]
         [SerializeField] private int _fullDaylightDepth = 3;
         [Tooltip("Share of the darkness block over a dim cell for each missing brightness, so the steps join the darkness")]
         [SerializeField] private float _darknessBlend = 0.7f;
@@ -57,21 +57,24 @@ namespace MeineMine
         // Indexed the same without the sky rows, alpha of the darkness block in each cell under the surface, only a change is drawn
         private float[,] _drawnDarkness;
         private Texture2D _texture;
+        // Size of the light texture in pixels, read for every cell -> kept here, the size of a texture is a call into the engine
+        private int _textureWidth;
+        private int _textureHeight;
         private Color32[] _pixels;
         // Cells the lights raised above daylight this frame and last frame, only these are drawn again
         private List<Vector2Int> _litCells = new List<Vector2Int>();
         private List<Vector2Int> _lastLitCells = new List<Vector2Int>();
         // Rock blocks the light passed through before each cell it reached, for the light being added
-        private readonly Dictionary<Vector2Int, int> _rockDepths = new Dictionary<Vector2Int, int>();
+        private readonly Dictionary<Vector2Int, int> _rockCounts = new Dictionary<Vector2Int, int>();
         // Cells waiting to be searched, one queue for each count of rock blocks
-        private Queue<Vector2Int>[] _layers;
+        private Queue<Vector2Int>[] _queues;
 
         private void Awake()
         {
-            _layers = new Queue<Vector2Int>[_brightnessThroughRock.Length];
-            for (int depth = 0; depth < _layers.Length; depth++)
+            _queues = new Queue<Vector2Int>[_brightnessThroughRock.Length];
+            for (int rocks = 0; rocks < _queues.Length; rocks++)
             {
-                _layers[depth] = new Queue<Vector2Int>();
+                _queues[rocks] = new Queue<Vector2Int>();
             }
         }
 
@@ -118,40 +121,40 @@ namespace MeineMine
         private void OnFilled()
         {
             _origin = new Vector2Int(_camera.SideMargin, _camera.BottomMargin);
-            int width = _world.Width + 2 * _origin.x;
-            int height = _origin.y + _world.Height + SkyRows;
-            _brightness = new float[width, height];
-            _tints = new Color[width, height];
-            _daylight = new float[width, height];
-            for (int x = 0; x < width; x++)
+            _textureWidth = _world.Width + 2 * _origin.x;
+            _textureHeight = _origin.y + _world.Height + SkyRows;
+            _brightness = new float[_textureWidth, _textureHeight];
+            _tints = new Color[_textureWidth, _textureHeight];
+            _daylight = new float[_textureWidth, _textureHeight];
+            for (int x = 0; x < _textureWidth; x++)
             {
-                for (int y = 0; y < height; y++)
+                for (int y = 0; y < _textureHeight; y++)
                 {
                     _daylight[x, y] = DaylightAt(new Vector2Int(x, y) - _origin);
                     _brightness[x, y] = _daylight[x, y];
                     _tints[x, y] = Color.white;
                 }
             }
-            _drawnDarkness = new float[width, _origin.y + _world.Height];
+            _drawnDarkness = new float[_textureWidth, _origin.y + _world.Height];
             // Without mipmaps and filtering each pixel stays one sharp cell.
             // An sRGB texture like the sprites -> brightness 0.5 halves their color as in the preview.
-            _texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            _texture = new Texture2D(_textureWidth, _textureHeight, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp
             };
-            _pixels = new Color32[width * height];
+            _pixels = new Color32[_textureWidth * _textureHeight];
             // 1 pixel per unit -> 1 pixel per cell, a tight outline would follow the still empty texture -> FullRect.
             // The pivot is a share of the size, in the pixel of the cell (0, 0) -> it lies on the light at the origin of the grid.
             _light.lightCookieSprite = Sprite.Create(
                 _texture,
-                new Rect(0, 0, width, height),
-                new Vector2((float)_origin.x / width, (float)_origin.y / height),
+                new Rect(0, 0, _textureWidth, _textureHeight),
+                new Vector2((float)_origin.x / _textureWidth, (float)_origin.y / _textureHeight),
                 1,
                 0,
                 SpriteMeshType.FullRect
             );
-            for (int x = 0; x < width; x++)
+            for (int x = 0; x < _textureWidth; x++)
             {
                 for (int y = 0; y < _origin.y + _world.Height; y++)
                 {
@@ -160,9 +163,9 @@ namespace MeineMine
                 }
             }
             // Daylight never changes -> every cell is drawn once here, later only the cells the lights reach
-            for (int x = 0; x < width; x++)
+            for (int x = 0; x < _textureWidth; x++)
             {
-                for (int y = 0; y < height; y++)
+                for (int y = 0; y < _textureHeight; y++)
                 {
                     DrawCell(new Vector2Int(x, y) - _origin);
                 }
@@ -177,33 +180,31 @@ namespace MeineMine
             {
                 return 1f;
             }
-            int step = depth - _fullDaylightDepth + 1;
-            return step < _brightnessThroughRock.Length ? _brightnessThroughRock[step] : 0f;
+            // Below full daylight each row is one more rock block for the light
+            int rocks = depth - _fullDaylightDepth + 1;
+            return rocks < _brightnessThroughRock.Length ? _brightnessThroughRock[rocks] : 0f;
         }
 
         // Raises the brightness of each cell the light reaches by distance and rock blocks on the way
         private void AddLight(Vector2 center, float radius, float flicker, Color tint)
         {
-            // Search in layers by rock blocks on the way: first every cell reached through dug cells only, then behind 1 block.
-            // A cell found again behind fewer blocks moves to the lower layer, its entry in the higher one is skipped.
-            _rockDepths.Clear();
-            // The size of a texture is a call into the engine -> read once, not for every cell
-            int width = _texture.width;
-            int height = _texture.height;
+            // Search by rock blocks on the way: first every cell reached through dug cells only, then behind 1 block.
+            // A cell found again behind fewer blocks moves to the queue of that count, its old entry is skipped.
+            _rockCounts.Clear();
             var start = Vector2Int.FloorToInt(center);
-            _rockDepths[start] = 0;
-            _layers[0].Enqueue(start);
-            for (int depth = 0; depth < _layers.Length; depth++)
+            _rockCounts[start] = 0;
+            _queues[0].Enqueue(start);
+            for (int rocks = 0; rocks < _queues.Length; rocks++)
             {
-                while (_layers[depth].Count > 0)
+                while (_queues[rocks].Count > 0)
                 {
-                    Vector2Int cell = _layers[depth].Dequeue();
-                    if (_rockDepths[cell] < depth)
+                    Vector2Int cell = _queues[rocks].Dequeue();
+                    if (_rockCounts[cell] < rocks)
                     {
                         continue;
                     }
-                    float step = Vector2.Distance(CenterOf(cell), center) <= radius ? 1f : _falloffBrightness;
-                    float brightness = step * _brightnessThroughRock[depth];
+                    bool isInRadius = Vector2.Distance(CenterOf(cell), center) <= radius;
+                    float brightness = (isInRadius ? 1f : _falloffBrightness) * _brightnessThroughRock[rocks];
                     Vector2Int pixel = cell + _origin;
                     // The strongest light gives the cell its brightness and tint, lights do not add up
                     if (brightness > _brightness[pixel.x, pixel.y])
@@ -214,8 +215,8 @@ namespace MeineMine
                         _litCells.Add(cell);
                     }
                     // The cell itself does not dim its own light, only the cells behind it
-                    int nextDepth = depth + (_rubbleFalls.LooksEmpty(cell) ? 0 : 1);
-                    if (nextDepth == _layers.Length)
+                    int nextRocks = rocks + (_rubbleFalls.LooksEmpty(cell) ? 0 : 1);
+                    if (nextRocks == _queues.Length)
                     {
                         continue;
                     }
@@ -224,15 +225,16 @@ namespace MeineMine
                         Vector2Int next = cell + side;
                         // The margin is rock like the world -> darkness never covers the part of the miner that reaches into it
                         Vector2Int nextPixel = next + _origin;
-                        bool isOnTexture = nextPixel.x >= 0 && nextPixel.x < width && nextPixel.y >= 0 && nextPixel.y < height;
+                        bool isOnTexture = nextPixel.x >= 0 && nextPixel.x < _textureWidth
+                            && nextPixel.y >= 0 && nextPixel.y < _textureHeight;
                         if (!isOnTexture || Vector2.Distance(CenterOf(next), center) > radius + _falloffBlocks)
                         {
                             continue;
                         }
-                        if (!_rockDepths.TryGetValue(next, out int known) || nextDepth < known)
+                        if (!_rockCounts.TryGetValue(next, out int known) || nextRocks < known)
                         {
-                            _rockDepths[next] = nextDepth;
-                            _layers[nextDepth].Enqueue(next);
+                            _rockCounts[next] = nextRocks;
+                            _queues[nextRocks].Enqueue(next);
                         }
                     }
                 }
@@ -271,7 +273,7 @@ namespace MeineMine
             Vector2Int pixel = cell + _origin;
             // Color converts to Color32 on its own, each channel rounded to 0 to 255
             Color color = _tints[pixel.x, pixel.y] * _brightness[pixel.x, pixel.y];
-            _pixels[pixel.y * _texture.width + pixel.x] = new Color(color.r, color.g, color.b, 1f);
+            _pixels[pixel.y * _textureWidth + pixel.x] = new Color(color.r, color.g, color.b, 1f);
             // The sky rows have no darkness block
             if (cell.y >= _world.Height)
             {
