@@ -31,7 +31,7 @@ namespace MeineMine
         public bool NeedsFreeRescue => !_wallet.CanPay(Price);
         /// <summary>
         /// The money a rescue takes now, the price or all the money when a free rescue pays the rest.
-        /// All -> a player just under the price never ends better than one just over it (game.md §3).
+        /// All -> a player just under the price never ends better than one just over it.
         /// </summary>
         public int Payment => NeedsFreeRescue ? _wallet.Money : Price;
         /// <summary>No money for the price and no free rescue left -> the miner dies</summary>
@@ -57,7 +57,7 @@ namespace MeineMine
                 _freeRescues--;
             }
             _wallet.Pay(paid);
-            // Only the basket of the miner is lost, the baskets of the carriers still reach the warehouse (game.md §5)
+            // Only the basket of the miner is lost, the baskets of the carriers still reach the warehouse
             Dictionary<BlockType, int> lostPieces = _basket.TakeAll();
             // A rescue from the pause with more health keeps it
             if (_health.Points < _minHealth)

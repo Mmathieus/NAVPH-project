@@ -24,7 +24,7 @@ SIZE = sprites.SIZE
 CELL = 48
 SPRITES = sprites.SPRITES / "Miner"
 
-# Colours outside the GDD palette are picked for the miner here (game.md 10).
+# Colours outside the GDD palette are picked for the miner here.
 # The shirt check needs a stronger contrast.
 OUTLINE = palette.hex_to_rgb("221812") + (255,)
 SHIRT = palette.ramp("CC362C", 1.5)
@@ -154,7 +154,7 @@ class Pickaxe(NamedTuple):
     handle: int
 
 
-# Neutral metals only, ore colours belong to ores, a better tier has cleaner and lighter steel (game.md 10)
+# Neutral metals only, ore colours belong to ores, a better tier has cleaner and lighter steel
 # The grip sits in the same place in every tier, rows 13 and 14 in the middle of the template
 PICKAXES = {
     # Old iron, short head with blunt ends, raw wood
@@ -245,7 +245,7 @@ class Pose(NamedTuple):
 # Pickaxe against the arm: carried on the shoulder or flung up in a fall
 CARRIED = -75
 FLUNG = 165
-# On a ladder the pickaxe lies on the back, its centre in the cell and its angle, the head over the right shoulder (game.md 10)
+# On a ladder the pickaxe lies on the back, its centre in the cell and its angle, the head over the right shoulder
 ON_BACK = ((28, 31), -35)
 
 
@@ -269,7 +269,7 @@ POSES = {
     "Idle": [Pose(0, 0, 22, CARRIED), Pose(0, 0, 18, CARRIED)],
     "Walk": [walk_pose(index) for index in range(8)],
     # Swings at a block to the side, above and below, each frame as the arm and handle angle.
-    # Only the straight arm turns in the shoulder and the pickaxe with it, the body stands (game.md 10).
+    # Only the straight arm turns in the shoulder and the pickaxe with it, the body stands.
     "DigSide": [swing_pose(115, 137), swing_pose(98, 118), swing_pose(75, 90)],
     "DigUp": [swing_pose(105, 140), swing_pose(125, 160), swing_pose(145, 180)],
     "DigDown": [swing_pose(70, 95), swing_pose(50, 75), swing_pose(30, 50)],
@@ -384,7 +384,7 @@ def body(pose, tier):
     cell.alpha_composite(template_image(HEAD + TORSO, FRONT), (UPPER_BODY[0], UPPER_BODY[1] + drop))
     shoulder = (HIP[0], HIP[1] + drop - SHOULDER_HEIGHT)
     arm = math.radians(pose.arm)
-    # The grip in a pixel centre keeps the handle a clean line, the pickaxe moves by whole pixels (game.md 10)
+    # The grip in a pixel centre keeps the handle a clean line, the pickaxe moves by whole pixels
     grip = (math.floor(shoulder[0] + ARM_LENGTH * math.sin(arm)) + 0.5, math.floor(shoulder[1] + ARM_LENGTH * math.cos(arm)) + 0.5)
     pickaxe = PICKAXE_PARTS[tier]
     stamp(cell, pickaxe, (pickaxe.width / UPSCALE / 2, 13.5), grip, pose.arm + pose.pickaxe)
@@ -424,7 +424,7 @@ def sideways_legs(step):
     """Legs from behind on a ladder sideways, the leg of the reaching side 1 px out."""
     cell = Image.new("RGBA", (CELL, CELL))
     back_legs = template_image(BACK_LEGS, FRONT)
-    # Nothing rises, else the miner seems to climb up and down (game.md 10)
+    # Nothing rises, else the miner seems to climb up and down
     for left, side in ((4, -1), (8, 1)):
         out = side if step == side else 0
         cell.alpha_composite(back_legs.crop((left, 0, left + 4, back_legs.height)), (UPPER_BODY[0] + left + out, HIP[1]))
@@ -518,7 +518,7 @@ def preview(sheets, rocks):
     # A swing is a slow wind up, a quick swing and a held hit, in ms
     swing = [180, 80, 160]
     swing_ends = list(itertools.accumulate(swing))
-    # The Walk state plays the clip of 11 samples at Speed 1.11 (game.md 10), in ms
+    # The Walk state plays the clip of 11 samples at Speed 1.11, in ms
     walk_frame = 1000 / 11 / 1.11
     animations = {
         "walk": ([frame(*pair) for pair in zip(walking, sheets["MinerBodyWalkPickaxe1"])], round(walk_frame)),

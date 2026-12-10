@@ -122,7 +122,7 @@ namespace MeineMine
         }
 
         // Nothing to dig is no rejected action -> dragging the cursor over a dug tunnel does not flash.
-        // The rock past the world edge looks like blocks -> it is rejected like a block that cannot be dug (game.md 8).
+        // The rock past the world edge looks like blocks -> it is rejected like a block that cannot be dug.
         private void Reject()
         {
             if (_isRejected || !IsSolid(_target))
@@ -133,7 +133,7 @@ namespace MeineMine
             ActionRejected?.Invoke();
         }
 
-        // A block dug only in part keeps no progress (GDD 3.1)
+        // A block dug only in part keeps no progress (GDD 3.3)
         private void ResetProgress()
         {
             // Only a started digging is reported -> no event every frame while the button is up

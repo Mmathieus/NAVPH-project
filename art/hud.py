@@ -3,7 +3,7 @@ Sketch of the HUD in Meine Mine: one layout with the panels of art/ui.py, over t
 
 Run from the repo root: python art/hud.py
 Only a preview, the panels are tiled from the sprite the way Unity draws it.
-The layout is the HUD of the game, GDD 7.2 and game.md 9.
+The layout is the HUD of the game, GDD 7.2.
 The preview goes to art/previews/hud.png: the surface on the left and the mine on the right, at 2x.
 """
 from PIL import Image, ImageDraw, ImageFont
@@ -21,7 +21,7 @@ VIEW = background.VIEW
 SCALE = 2
 FONT = ImageFont.truetype(str(icons.FONT), 12.5)
 
-# Colours outside the GDD palette are picked for the HUD here (assets.md 2)
+# Colours outside the GDD palette are picked for the HUD here
 TEXT = (220, 214, 204, 255)
 KEY = (160, 152, 140, 255)
 # Bars stay white as in the game, red is for warnings only
@@ -63,7 +63,7 @@ def hud(view, sheets):
             image.alpha_composite(end, (left + width - 4 - end.getbbox()[2], top + 2))
 
     # Top: health on the left, the basket right after it and the carriers after the basket
-    # A row of 4 carriers ends in the middle of the screen, before the money (game.md 9)
+    # A row of 4 carriers ends in the middle of the screen, before the money
     bar(4, 4, 120, "Zdravie", "80", 0.8)
     bar(128, 4, 120, "Kôš", "26/40", 26 / 40)
     on_trip, idle, _ = sheets["CarrierIcon"]
@@ -73,7 +73,7 @@ def hud(view, sheets):
         slot(252 + column * 64, 4, 60, icon, label, end=direction)
 
     # Right: money and depth, under them the contracts, the first one can be completed
-    # The coin is the label of the money, its sum ends on the same edge as the depth and the contracts (game.md 9)
+    # The coin is the label of the money, its sum ends on the same edge as the depth and the contracts
     field(556, 4, 80, sheets["CoinIcon"][0], "260")
     field(556, 28, 80, "Hĺbka", "82")
     contracts = (

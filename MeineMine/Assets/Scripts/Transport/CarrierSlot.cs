@@ -40,7 +40,7 @@ namespace MeineMine
             }
             else
             {
-                // Up it counts to the warehouse, down back to the miner (game.md §9)
+                // Up it counts to the warehouse, down back to the miner
                 bool isGoingUp = Time.time < carrier.ArrivalTime;
                 _icon.sprite = _onTripIcon;
                 _arrow.sprite = isGoingUp ? _upArrow : _downArrow;

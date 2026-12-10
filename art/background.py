@@ -5,7 +5,7 @@ Run from the repo root: python art/background.py
 Only nature, mountains and forest are two layers of parallax: the camera passes them slower than the world, the mountains slowest.
 The sky is the plain camera colour Sky, it needs no sprite.
 Layers repeat sideways without a seam, a block of each lies under the horizon and hides behind the grass.
-The forest past the world edge does not move, it stands on the surface beside the world and the miner stops at it (game.md 8).
+The forest past the world edge does not move, it stands on the surface beside the world and the miner stops at it.
 Sheets go to MeineMine/Assets/Sprites/Background/.
 The preview goes to art/previews/background.png: the sprites, then the camera view at the buildings.
 The animation goes to art/previews/background.gif: the miner walks past the buildings, then a gust of wind blows leaves.
@@ -32,7 +32,7 @@ PERIOD = 640
 MOUNTAINS_HEIGHT = 96
 FOREST_HEIGHT = 56
 
-# Colours outside the GDD palette are picked for the background here (assets.md 2).
+# Colours outside the GDD palette are picked for the background here.
 # The background has no outline and fades into the haze of the sky, so it stays calmer than the world in front.
 SKY = palette.hex_to_rgb(palette.SKY) + (255,)
 HAZE = (240, 240, 228, 255)

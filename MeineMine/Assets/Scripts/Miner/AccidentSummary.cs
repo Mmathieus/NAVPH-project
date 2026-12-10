@@ -6,7 +6,7 @@ namespace MeineMine
     /// <summary>Shows in the window what a rescue took: the price, the pieces lost from the basket and the free rescues left</summary>
     public class AccidentSummary : MonoBehaviour
     {
-        // Joins a name with its count -> TextMeshPro never wraps a line between them (game.md §9)
+        // Joins a name with its count -> TextMeshPro never wraps a line between them
         private const char NoBreakSpace = ' ';
 
         [SerializeField] private Rescue _rescue;
@@ -43,7 +43,7 @@ namespace MeineMine
             );
         }
 
-        // Names with counts from the most valuable resource, the spoil last as one (game.md §9)
+        // Names with counts from the most valuable resource, the spoil last as one
         private string Lost(Dictionary<BlockType, int> pieces)
         {
             if (pieces.Count == 0)

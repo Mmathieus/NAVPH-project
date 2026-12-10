@@ -2,7 +2,7 @@
 Preview of the light model in a tunnel, the reference for lighting in Unity.
 
 Run from the repo root: python art/lighting_preview.py
-Writes art/previews/lighting.png and art/previews/lighting_flicker.gif, the rules are in internal/game.md 7.
+Writes art/previews/lighting.png and art/previews/lighting_flicker.gif.
 Light sources are plain markers, the miner and the torch sprite are not part of this preview.
 """
 import heapq
@@ -26,7 +26,7 @@ FALLOFF_LEVEL = 0.5
 # Brightness by rock blocks the light passed through before reaching a cell, past the last level is darkness.
 # An exposed block has none in front of it, a tunnel behind a wall of 1 block has one.
 ROCK_LEVELS = (1.0, 0.55, 0.3)
-# Torch and lamp share one warm tint of the palette LAMP colour, internal/game.md 7
+# Torch and lamp share one warm tint of the palette LAMP colour
 WARM_TINT = 0.3
 FLICKER = 0.08
 

@@ -53,7 +53,7 @@ namespace MeineMine
 
         // One press is one step back: the window, else the screen, else the pause opens.
         // Only here, a window reading Esc too would close itself and the screen under it with one press.
-        // A blackout has nothing to step back from, Esc waits for its end (game.md §9).
+        // A blackout has nothing to step back from, Esc waits for its end.
         private void Update()
         {
             if (!_cancel.action.WasPressedThisFrame() || _blackout.IsPlaying)
@@ -122,7 +122,7 @@ namespace MeineMine
             StartRescue(OnRescueFromPauseDark);
         }
 
-        // The settings go back to the pause, the end screen to the menu, any other screen to the game (game.md §9)
+        // The settings go back to the pause, the end screen to the menu, any other screen to the game
         private void StepBack()
         {
             if (_openScreen == _settingsScreen)
@@ -156,7 +156,7 @@ namespace MeineMine
             StartRescue(_rescue.RescueMiner);
         }
 
-        // Every end darkens like an accident, the end screen shows at once after the dark (game.md §9).
+        // Every end darkens like an accident, the end screen shows at once after the dark.
         // StopGame turns off E too, which an open board screen keeps on to close it.
         // The end screen counts as open -> ResumeGame after the blackout leaves the game stopped.
         private void OnGameEnded()

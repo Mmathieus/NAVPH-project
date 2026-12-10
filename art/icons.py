@@ -26,7 +26,7 @@ SIZE = sprites.SIZE
 SPRITES = sprites.SPRITES / "Icons"
 FONT = sprites.REPOSITORY / "MeineMine" / "Assets" / "Fonts" / "VT323.ttf"
 
-# Colours outside the GDD palette are picked for the icons here (assets.md 2).
+# Colours outside the GDD palette are picked for the icons here.
 # Red belongs to warnings in the HUD, so the first aid kit is green with a white cross.
 OUTLINE = miner.OUTLINE
 COIN = palette.ramp("E8B23A")
@@ -121,7 +121,7 @@ FIRST_AID_KIT = (
 
 # Sticking plaster of the treatment from the bottom left to the top right, lit from the top left.
 # Digits are tones of the strip and 0 its holes, a, b and c the dark, base and light tone of the pad in the middle.
-# The cross belongs to the first aid kit and a heart would be red like the warnings (game.md 10).
+# The cross belongs to the first aid kit and a heart would be red like the warnings.
 BANDAGE = (
     "................",
     "..........OOO...",
@@ -246,7 +246,7 @@ def coin():
 
 
 def carriers():
-    """Carrier on a trip with the basket, idle without it and idle crossed out when no route leads to the miner (game.md 9)."""
+    """Carrier on a trip with the basket, idle without it and idle crossed out when no route leads to the miner."""
     idle = miner.template_image(CARRIER_IDLE, colors_of(CARRIER_MARKS))
     return [miner.template_image(CARRIER, colors_of(CARRIER_MARKS)), idle, crossed(idle)]
 
@@ -415,7 +415,7 @@ def preview(sheets):
             tile.alpha_composite(frame)
             catalog.paste(tile.resize((cell, cell), Image.NEAREST), (label_width + column * (cell + gap), top))
 
-    # VT323 at the size of the game (game.md 10), smoothed like TextMeshPro draws it
+    # VT323 at the size of the game, smoothed like TextMeshPro draws it
     font = ImageFont.truetype(str(FONT), 12.5)
     game = Image.new("RGBA", (360, 68))
     darkness = blocks.build_darkness()
@@ -443,7 +443,7 @@ def preview(sheets):
     carrier_slots = ((idle, "voľný", None), (on_trip, "12 s", up), (on_trip, "5 s", down), (no_route, "voľný", None))
     for column, (icon, label, direction) in enumerate(carrier_slots):
         slot(8 + column * 64, 8, 60, icon, label, end=direction)
-    # The coin is the label of the money, its sum is on the right like the depth under it in the HUD (game.md 9)
+    # The coin is the label of the money, its sum is on the right like the depth under it in the HUD
     slot(280, 8, 80, sheets["CoinIcon"][0], "")
     draw.text((280 + 80 - 5, 8 + 3), "260", font=font, fill=text, anchor="ra")
     # The support is placed by the right mouse button, the mouse stands for its key in the colour of the keys

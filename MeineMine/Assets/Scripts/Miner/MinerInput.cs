@@ -76,7 +76,7 @@ namespace MeineMine
             {
                 _health.UseFirstAidKit();
             }
-            // Only on a press, a held 1 would reject the basket it just sent as empty
+            // Only on a press, a held C would reject the basket it just sent as empty
             if (_haul.action.WasPressedThisFrame())
             {
                 _carriers.Haul();

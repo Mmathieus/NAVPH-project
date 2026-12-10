@@ -276,7 +276,7 @@ def build_foundation():
     return [foundation(random_source) for _ in range(VARIANTS)]
 
 
-# Colour outside the GDD palette, picked for the grass here (assets.md 2)
+# Colour outside the GDD palette, picked for the grass here
 GRASS = "6FA83A"
 
 

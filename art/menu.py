@@ -1,5 +1,5 @@
 """
-Background of the main menu in Meine Mine: the timbered entrance of an adit in a hillside at dusk (game.md 10).
+Background of the main menu in Meine Mine: the timbered entrance of an adit in a hillside at dusk.
 
 Run from the repo root: python art/menu.py
 The menu tells nothing of the game, the stars, the forest and the adit give it the mood of nature and mining.
@@ -68,7 +68,7 @@ BOARD = ui.panel(TITLE_BOX[2] // MENU_SCALE + 18, TITLE_HEIGHT + 12)
 BOARD_TOP = OPENING_TOP - BEAM - BOARD.height + 1
 TITLE_MIDDLE = OPENING_TOP - BEAM - BOARD.height // 2
 BUTTONS_TOP = OPENING_TOP + (OPENING[1] - BUTTONS_HEIGHT) // 2
-# Colours outside the GDD palette are picked for the menu here (assets.md 2).
+# Colours outside the GDD palette are picked for the menu here.
 # Bands of the sky from the top, the last one at the horizon behind the hill: height and colour.
 # The horizon is warm, without the gold of a sunset.
 # The bands beside the clouds stay dark, a purple band there would blend with them.
@@ -360,7 +360,7 @@ def land(lit):
     image.alpha_composite(multiplied(forest, NEAR), (0, HILL_TOP + 14 - 72))
     for layer, position, light in (
         (hill(), (0, HILL_TOP), steady(DUSK[0])),
-        # The whole frame stays in the dusk, its posts take no light from the tunnel (game.md 10)
+        # The whole frame stays in the dusk, its posts take no light from the tunnel
         (portal(), (OPENING_LEFT - BEAM - OVERHANG, OPENING_TOP - BEAM), steady(DUSK[0])),
         (BOARD, ((ART[0] - BOARD.width) // 2, BOARD_TOP), steady(DUSK[0])),
     ):

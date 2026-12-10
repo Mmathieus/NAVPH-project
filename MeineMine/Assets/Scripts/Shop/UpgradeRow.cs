@@ -37,14 +37,14 @@ namespace MeineMine
 
         public void Show()
         {
-            // The icon and the full dots both show the bought tier, counted from 1 (game.md §9)
+            // The icon and the full dots both show the bought tier, counted from 1
             int tier = _upgrades.TierOf(_upgrade);
             _icon.sprite = _tierIcons[tier - 1];
             for (int i = 0; i < _tierDots.Length; i++)
             {
                 _tierDots[i].sprite = i < tier ? _fullDot : _emptyDot;
             }
-            // At the last tier there is nothing to buy -> a disabled price would say that more money is enough (game.md §9)
+            // At the last tier there is nothing to buy -> a disabled price would say that more money is enough
             bool isMaxed = _upgrades.IsMaxed(_upgrade);
             _buyButton.gameObject.SetActive(!isMaxed);
             if (isMaxed)

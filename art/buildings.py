@@ -23,7 +23,7 @@ from palette import BASE, DARK, DARKEST, LIGHT, LIGHTEST
 SIZE = sprites.SIZE
 SPRITES = sprites.SPRITES / "Buildings"
 
-# Colours outside the GDD palette are picked for the buildings here (assets.md 2).
+# Colours outside the GDD palette are picked for the buildings here.
 # They stay calm, the ores are the most saturated colours of the game.
 OUTLINE = miner.OUTLINE
 HIGHLIGHT = blocks.EDGE_LIGHT + (255,)

@@ -7,7 +7,7 @@ namespace MeineMine
     /// <summary>Carriers and their trips, an idle carrier takes the basket of the miner to the warehouse, full or on key C</summary>
     public class Carriers : MonoBehaviour
     {
-        /// <summary>One HUD slot each, the price is tuned instead (game.md §5)</summary>
+        /// <summary>One HUD slot each, the price is tuned instead</summary>
         public const int Limit = 4;
 
         [SerializeField] private World _world;

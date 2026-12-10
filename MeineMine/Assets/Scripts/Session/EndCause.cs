@@ -1,6 +1,6 @@
 namespace MeineMine
 {
-    /// <summary>Why the game ended, the end screen tells it under its title (game.md §9)</summary>
+    /// <summary>Why the game ended, the end screen tells it under its title</summary>
     public enum EndCause
     {
         AllContracts,

@@ -28,9 +28,9 @@ namespace MeineMine
 
         public void Show()
         {
-            // Carriers are pieces, not tiers -> a count like a supply, not dots like an upgrade (game.md §9)
+            // Carriers are pieces, not tiers -> a count like a supply, not dots like an upgrade
             _count.text = $"{_carriers.All.Count}/{Carriers.Limit}";
-            // At the limit there is nothing to buy -> a disabled price would say that more money is enough (game.md §9)
+            // At the limit there is nothing to buy -> a disabled price would say that more money is enough
             _buyButton.gameObject.SetActive(!_carriers.IsAtLimit);
             if (_carriers.IsAtLimit)
             {

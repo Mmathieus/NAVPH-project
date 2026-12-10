@@ -89,7 +89,7 @@ namespace MeineMine
             }
         }
 
-        // The button tells beforehand what the rescue does (game.md §9).
+        // The button tells beforehand what the rescue does.
         // The game stands while the pause is open -> set once as it opens, also on the way back from the settings.
         private void ShowRescue()
         {

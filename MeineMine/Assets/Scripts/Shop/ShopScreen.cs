@@ -64,7 +64,7 @@ namespace MeineMine
         }
 
         // The money decides every disabled button -> all rows redraw together.
-        // The screen does not show the money, the HUD above it does (game.md §9).
+        // The screen does not show the money, the HUD above it does.
         private void Draw()
         {
             foreach (UpgradeRow row in _upgradeRows)

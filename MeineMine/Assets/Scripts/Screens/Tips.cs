@@ -79,7 +79,7 @@ namespace MeineMine
             {
                 Trigger(TipTrigger.Crack, _crackTip);
             }
-            // A tip triggered under a screen, a window or a blackout waits for the game (game.md §9).
+            // A tip triggered under a screen, a window or a blackout waits for the game.
             // The accident summary opens in the dark of the blackout -> it always comes before the tips.
             if (_waiting.Count > 0 && !_screens.IsOpen)
             {
@@ -105,7 +105,7 @@ namespace MeineMine
             }
         }
 
-        // Until the end of the game, the tips are not remembered between games (game.md §9)
+        // Until the end of the game, the tips are not remembered between games
         private void OnTipsDisabled()
         {
             _areTipsEnabled = false;
@@ -159,7 +159,7 @@ namespace MeineMine
             }
         }
 
-        // An idle carrier with a route swaps the full basket in this frame -> a tip would advise for nothing (game.md §9)
+        // An idle carrier with a route swaps the full basket in this frame -> a tip would advise for nothing
         private void CheckFullBasket()
         {
             if (!_basket.IsFull)
@@ -176,7 +176,7 @@ namespace MeineMine
             }
         }
 
-        // Cracks farther away the player neither hears nor sees (game.md §9)
+        // Cracks farther away the player neither hears nor sees
         private bool IsCrackInRange()
         {
             foreach (CrackingGroup group in _ceiling.CrackingGroups)

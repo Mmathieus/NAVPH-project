@@ -33,7 +33,7 @@ namespace MeineMine
         {
             if (!_colors.TryGetValue(sprite, out Color[] colors))
             {
-                // The texture needs Read/Write in its import settings (assets.md 3)
+                // The texture needs Read/Write in its import settings
                 Rect rect = sprite.rect;
                 colors = sprite.texture.GetPixels((int)rect.x, (int)rect.y, (int)rect.width, (int)rect.height);
                 _colors.Add(sprite, colors);

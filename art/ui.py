@@ -27,7 +27,7 @@ from palette import BASE, DARK, DARKEST, LIGHT, LIGHTEST
 
 SPRITES = sprites.SPRITES / "UI"
 
-# Colours outside the GDD palette are picked for the UI here (assets.md 2)
+# Colours outside the GDD palette are picked for the UI here
 WOOD_COLOR = "4A3428"
 WOOD_CONTRAST = 0.6
 # Boxes sunk into a panel are the darkest tone of its wood

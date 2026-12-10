@@ -12,7 +12,7 @@ namespace MeineMine
         [SerializeField] private MinerMovement _movement;
         [Tooltip("Seconds, about how long the camera takes to catch up with the miner, 0 follows at once")]
         [SerializeField] private float _smoothTime = 0.2f;
-        [Tooltip("Blocks the view goes past the sides of the world, with fewer the HUD covers the miner at the edge (game.md 8)")]
+        [Tooltip("Blocks the view goes past the sides of the world, with fewer the HUD covers the miner at the edge")]
         [SerializeField] private int _sideMargin = 8;
         [Tooltip("Blocks the view goes under the bottom of the world")]
         [SerializeField] private int _bottomMargin = 2;

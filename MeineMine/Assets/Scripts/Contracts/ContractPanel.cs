@@ -38,7 +38,7 @@ namespace MeineMine
             Draw();
         }
 
-        // Only the warehouse counts, not the basket -> the panel shows the same numbers as the board (game.md §9)
+        // Only the warehouse counts, not the basket -> the panel shows the same numbers as the board
         private void Draw()
         {
             for (int i = 0; i < _slots.Length; i++)

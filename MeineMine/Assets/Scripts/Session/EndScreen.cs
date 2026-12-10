@@ -58,7 +58,7 @@ namespace MeineMine
             _accidentsRow.Show(_statistics.Accidents.ToString());
         }
 
-        /// <summary>Do menu and Esc, the menu is the only way on from the end (game.md §9)</summary>
+        /// <summary>Do menu and Esc, the menu is the only way on from the end</summary>
         public void LeaveForMenu()
         {
             SceneManager.LoadScene(SceneNames.MainMenu);

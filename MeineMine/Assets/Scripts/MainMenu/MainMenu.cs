@@ -34,7 +34,7 @@ namespace MeineMine
             _settingsBackButton.onClick.AddListener(OnSettingsBackClicked);
         }
 
-        // Esc is a step back (game.md §9) -> it closes the settings, in the menu itself it has nowhere to go
+        // Esc is a step back -> it closes the settings, in the menu itself it has nowhere to go
         private void Update()
         {
             if (_settingsScreen.activeSelf && _cancel.action.WasPressedThisFrame())

@@ -20,7 +20,7 @@ from palette import BASE, DARK, LIGHT, LIGHTEST
 SIZE = sprites.SIZE
 SPRITES = sprites.SPRITES / "Supplies"
 
-# Colour outside the GDD palette, picked for the torch bracket here (assets.md 2)
+# Colour outside the GDD palette, picked for the torch bracket here
 BRACKET = palette.ramp("6B6870")
 FLAME = palette.ramp(palette.TORCH)
 GLOW = palette.ramp(palette.LAMP)

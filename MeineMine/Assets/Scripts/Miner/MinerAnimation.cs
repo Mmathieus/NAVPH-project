@@ -86,7 +86,7 @@ namespace MeineMine
                 Vector2Int landing = _movement.Cell + 2 * Vector2Int.down;
                 _isLongFall = _world.IsEmpty(landing) && !_world.HasLadder(landing);
             }
-            // A step down shows the walk like a step up (game.md 10)
+            // A step down shows the walk like a step up
             bool isFalling = _movement.IsFalling && _isLongFall;
             // Against a wall the player holds a direction but the miner stays -> the legs stand
             Vector2 movement = _movement.LastMove;
@@ -138,7 +138,7 @@ namespace MeineMine
             _movement.WokeUp -= OnWokeUp;
         }
 
-        // The override controllers swap only the clips, the states and transitions stay (architecture.md §5).
+        // The override controllers swap only the clips, the states and transitions stay.
         // A new controller starts the body in its default state -> only in the shop with time stopped, LateUpdate sets it right.
         private void OnUpgradeBought(UpgradeType upgrade)
         {
@@ -195,7 +195,7 @@ namespace MeineMine
 
         // A released button stops the swing at once, another block starts its own swing.
         // A missed block keeps it while the button is held -> it plays out as a hit into the air, without Idle in between.
-        // After a dug block the swing plays out, nothing on the screen jumps (game.md 10).
+        // After a dug block the swing plays out, nothing on the screen jumps.
         // A new block cuts it once the hit has shown as long as in the fastest swing -> the tempo stays the same from block to block.
         // A block dug sooner than the fastest swing thus never cuts it before its hit.
         private bool IsSwingCut()
@@ -216,7 +216,7 @@ namespace MeineMine
             return Mathf.Max(_minSwingDuration, remainingDigTime / (hits - 1 + HitFraction));
         }
 
-        // -1 down, 0 to the side, 1 up, picked by the row of the block (game.md 10).
+        // -1 down, 0 to the side, 1 up, picked by the row of the block.
         // Over the head the swing goes up, in the row of the head or the feet to the side, under the feet down.
         private float SwingHeightFor(Vector2Int target)
         {
@@ -228,7 +228,7 @@ namespace MeineMine
             return rowsAboveFeet < 0 ? -1f : 0f;
         }
 
-        // -1 left, 1 right, 0 keeps the side, toward the block while swinging, else where the player walks (game.md 10)
+        // -1 left, 1 right, 0 keeps the side, toward the block while swinging, else where the player walks
         private int FacingDirection(bool hasFallStarted)
         {
             if (_isSwinging)

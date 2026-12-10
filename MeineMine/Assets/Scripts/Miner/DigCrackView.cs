@@ -35,7 +35,7 @@ namespace MeineMine
         private void OnDigProgressed(Vector2Int cell, float progress)
         {
             _progress = progress;
-            // The digging stopped before the block was dug, its progress is lost (GDD 3.1) -> so is its crack
+            // The digging stopped before the block was dug, its progress is lost (GDD 3.3) -> so is its crack
             if (progress == 0f)
             {
                 _digCracks.SetTile((Vector3Int)cell, null);

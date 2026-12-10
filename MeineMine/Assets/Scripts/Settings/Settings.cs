@@ -16,7 +16,7 @@ namespace MeineMine
         // Title bar of a window in pixels, with room for display scaling up to 150 %
         private const int TitleBarHeight = 48;
 
-        // Picture of the game, a window is its whole multiple (game.md §9)
+        // Picture of the game, a window is its whole multiple
         private static readonly Vector2Int ReferenceResolution = new Vector2Int(640, 360);
 
         [Tooltip("Mixer with the groups Music and Sound")]

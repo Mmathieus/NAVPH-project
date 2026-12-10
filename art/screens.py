@@ -11,18 +11,18 @@ Rows are the Paper recess, buttons the Button and tiers the TierDot of art/ui.py
 Text in a recess stays light as in the HUD, text straight on the field is dark.
 The previews go to art/previews/screens_board.png, screens_shop.png, screens_pause.png and screens_settings.png.
 They show the surface with the HUD at 2x.
-Every screen dims the whole picture behind it, the HUD too (game.md 10).
-screens_rescue.png has the pause with each state of the rescue button (game.md 9).
+Every screen dims the whole picture behind it, the HUD too.
+screens_rescue.png has the pause with each state of the rescue button.
 The tip goes to screens_tip.png in the mine, screens_tips.png has all tips of GDD 7.3 on one sheet.
-A window fits its text, a sentence on a line in the middle (game.md 9).
+A window fits its text, a sentence on a line in the middle.
 Unity cuts a window out of the frame in Tiled mode, the corners stay and the beams and paper between them are cut to its size.
 No window is larger than the screens, so nothing repeats.
 The tip, the accident summary and the questions are such windows.
 The accident summary goes to screens_summary.png.
 A rescue paid in money with 4 kinds of lost pieces is over a free rescue with 6 kinds, which wrap to a second line.
 screens_questions.png has the questions before leaving to the menu and before giving up over the pause.
-The settings replace the pause in its frame (game.md 9).
-The end screen has a title for the victory and each reason of a defeat (game.md 3), the statistics and Do menu.
+The settings replace the pause in its frame.
+The end screen has a title for the victory and each reason of a defeat, the statistics and Do menu.
 It stands over the dimmed background of the menu, screens_end.png has each ending under each other.
 """
 import random
@@ -89,7 +89,7 @@ SUPPLIES = (
 )
 # Health of the HUD sketch and the price of the treatment
 TREATMENT = ("80/100", 20)
-# Rows of the shop: upgrades and the carrier on the left, supplies on the right (game.md 9)
+# Rows of the shop: upgrades and the carrier on the left, supplies on the right
 SHOP_ROW = (151, 27)
 SHOP_COLUMNS = (6, 163)
 SHOP_ROWS_TOP = 20
@@ -110,7 +110,7 @@ PAUSE_BUTTONS = ("Pokračovať", "Nastavenia", "Do menu")
 # The rescue that pays all money and spends a free rescue needs the width, every button of the pause has it
 PAUSE_BUTTON_WIDTH = 150
 PAUSE_BUTTONS_STEP = 25
-# States of the rescue button (game.md 9): free rescues left, label, money paid, what more it spends and whether it is enabled.
+# States of the rescue button: free rescues left, label, money paid, what more it spends and whether it is enabled.
 # It pays the price, depth 82 makes it 214, or it pays all money and spends a free rescue, or the game is lost.
 # On the surface it is disabled, the price at depth 0 is 50.
 RESCUES = {
@@ -155,7 +155,7 @@ WINDOW_BUTTON_WIDTH = 70
 WINDOW_MARGIN = 6
 # The digits of a line sit on the middle of an icon in it, as in a row of the shop
 DIGITS_TOP, DIGITS_BOTTOM = FONT.getbbox("0")[1::2]
-# Questions of game.md 9 over the pause with the rescue state that leads to them, Esc is Nie
+# Questions over the pause with the rescue state that leads to them, Esc is Nie
 QUESTIONS = (
     ("paid", ("Hra sa neuloží a celý postup sa stratí.", "Odísť do menu?")),
     ("defeat", ("Hra skončí prehrou.", "Vzdať sa?")),
@@ -193,7 +193,7 @@ SETTINGS_CONTROLS_LEFT = 90
 SLIDER_HEIGHT = 9
 HANDLE = (7, 13)
 SWITCH_SIZE = 11
-# End screen of GDD 7.1, the title is twice the 12.5 of VT323 (game.md 10)
+# End screen of GDD 7.1, the title is twice the 12.5 of VT323
 TITLE_FONT = ImageFont.truetype(str(icons.FONT), 25)
 STATISTICS = ("Čas hry", "Najväčšia hĺbka", "Vykopané bloky", "Splnené zákazky", "Zarobené peniaze", "Nehody")
 # Each ending: the title, the sentence on its reason and the statistics of a game that ended so.
@@ -596,7 +596,7 @@ def lost_lines(pieces):
     The lost pieces after their label on lines of at most TEXT_WIDTH, a piece is never split from its count.
     TextMeshPro wraps the same way with a no-break space between the name and the count.
     """
-    # From the basket, the baskets of the carriers reach the warehouse (game.md 5)
+    # From the basket, the baskets of the carriers reach the warehouse
     lines = ["Stratené z koša:"]
     for index, (name, count) in enumerate(pieces):
         piece = f"{name} {count}" + ("," if index < len(pieces) - 1 else "")

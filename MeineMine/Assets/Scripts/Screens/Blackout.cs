@@ -9,11 +9,11 @@ namespace MeineMine
     [RequireComponent(typeof(Image))]
     public class Blackout : MonoBehaviour
     {
-        [Tooltip("Seconds until the picture is dark, game.md §9")]
+        [Tooltip("Seconds until the picture is dark")]
         [SerializeField] private float _darkenTime = 1f;
-        [Tooltip("Seconds the picture stays fully dark, game.md §9")]
+        [Tooltip("Seconds the picture stays fully dark")]
         [SerializeField] private float _darkTime = 0.5f;
-        [Tooltip("Seconds until the picture is bright again, 0 shows it at once, game.md §9")]
+        [Tooltip("Seconds until the picture is bright again, 0 shows it at once")]
         [SerializeField] private float _brightenTime;
 
         // Over the whole canvas, its color is the color of the blackout.

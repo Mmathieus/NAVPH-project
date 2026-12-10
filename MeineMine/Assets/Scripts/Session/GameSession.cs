@@ -14,9 +14,9 @@ namespace MeineMine
         [SerializeField] private Warehouse _warehouse;
         [SerializeField] private Carriers _carriers;
         [SerializeField] private Basket _basket;
-        [Tooltip("Lost in a collapse and with the basket in a rescue, the world never adds more (game.md §8)")]
+        [Tooltip("Lost in a collapse and with the basket in a rescue, the world never adds more")]
         [SerializeField] private BlockType _diamond;
-        [Tooltip("Seconds the game runs on after a collapse that ends it, game.md §9")]
+        [Tooltip("Seconds the game runs on after a collapse that ends it")]
         [SerializeField] private float _collapseEndDelay = 1f;
 
         private bool _hasEnded;
@@ -46,11 +46,11 @@ namespace MeineMine
         /// <summary>Ends the game in place of a rescue, the caller checks RescueEndsGame first</summary>
         public void EndByRescue()
         {
-            // Death comes before the basket is lost -> it is the cause when both would end the game (game.md §9)
+            // Death comes before the basket is lost -> it is the cause when both would end the game
             End(_rescue.IsFatal ? EndCause.NoMoney : EndCause.NoDiamonds);
         }
 
-        // The order of handing in is up to the player -> the last one completed wins, whichever it is (game.md §2)
+        // The order of handing in is up to the player -> the last one completed wins, whichever it is
         private void OnContractCompleted()
         {
             if (_board.CompletedCount == _board.ContractCount)
@@ -59,7 +59,7 @@ namespace MeineMine
             }
         }
 
-        // The basket of the miner counts too -> a miner with diamonds in it does not lose by a collapse (game.md §3)
+        // The basket of the miner counts too -> a miner with diamonds in it does not lose by a collapse
         private void OnCeilingCollapsed(CrackingGroup group)
         {
             if (DiamondsOutsideBasket() + _basket.CountOf(_diamond) < _board.NeededCountOf(_diamond))
@@ -68,7 +68,7 @@ namespace MeineMine
             }
         }
 
-        // The player sees what lost the game, then it stops (game.md §9).
+        // The player sees what lost the game, then it stops.
         // On scaled time -> a screen opened meanwhile holds it back.
         private IEnumerator EndAfterCollapse()
         {

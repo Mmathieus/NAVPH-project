@@ -25,7 +25,7 @@ namespace MeineMine
                 if (i < _carriers.All.Count)
                 {
                     Carrier carrier = _carriers.All[i];
-                    // Only an idle carrier is crossed out, one on his trip comes back by the route he left on (game.md §9)
+                    // Only an idle carrier is crossed out, one on his trip comes back by the route he left on
                     _slots[i].Show(carrier, carrier.IsIdle && !_carriers.HasRoute, _haul.action.IsPressed());
                 }
                 else
