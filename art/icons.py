@@ -1,5 +1,5 @@
 """
-Icons of Meine Mine for the HUD and the shop, with a preview.
+Icons of Meine Mine for the HUD and the shop and the icon of the game, with a preview.
 
 Run from the repo root: python art/icons.py
 Every icon is 16 x 16 px and shown at the scale of the game like the font, a pixel of an icon is a pixel of the game.
@@ -8,7 +8,9 @@ The mouse with its right button lit stands for the key of the support.
 Shop: a frame for every tier of the pickaxe, lamp and basket, the carrier on a trip from the HUD, a bandage for the treatment.
 Support, torch and ladder come from the sprites of art/supplies.py, the pickaxe from its template in art/miner.py.
 Sheets go to MeineMine/Assets/Sprites/Icons/, frames side by side, tiers from the first.
-The preview goes to art/previews/icons.png: every icon, then the HUD at the game's 3x scale, the shop is in art/screens.py.
+The game icon is a pickaxe of 32 x 32 px, enlarged to GameIcon.png in the same folder for the taskbar and the window of Windows.
+The preview goes to art/previews/icons.png: every icon, the game icon, then the HUD at the game's 3x scale.
+The shop is in art/screens.py.
 """
 from typing import NamedTuple
 
@@ -38,6 +40,10 @@ WOOD = palette.ramp(palette.WOOD)
 WARNING = palette.ramp(palette.WARNING)
 STRIP = palette.ramp("D49A66")
 PAD = palette.ramp("EFE3CC")
+STEEL = palette.ramp("C6CED8")
+CHERRY = palette.ramp("9A4A33")
+# Taskbars of Windows in the dark and the light theme
+TASKBARS = ((32, 32, 32), (243, 243, 243))
 
 # Letters of the carrier as a ramp and its tone, Z is the leather strap, digits are tones of the wicker basket and x, n, g its ore
 CARRIER_MARKS = {
@@ -193,6 +199,48 @@ LAMPS = {
     2: LampTier(palette.LAMP, 4),
     3: LampTier(palette.ELECTRIC_LAMP, 6),
 }
+
+# Game icon: a pickaxe across the icon with a polished steel head and a cherry handle, lit from the top left.
+# Drawn at 32 px, the taskbar of Windows at 125 % shows 30 px and a 16 px icon there would have coarse pixels.
+# Digits are tones of the steel and letters a to e tones of the cherry, both from the darkest.
+# The handle is equally thick all along like on a real pickaxe, the socket around it is the steel in shade.
+GAME_ICON = (
+    "................................",
+    "................................",
+    ".......OOOOOOO..................",
+    "......O4344443OOO...............",
+    ".......OO00022343OO.............",
+    ".........OOO0012243OO...........",
+    "............OO0012243OO.........",
+    "..............OO01222O4O........",
+    "................O002O421O.......",
+    ".................OOO42100O......",
+    "..................O42100OO......",
+    "..................OO100O22O.....",
+    ".................OecO0O221O.....",
+    "................OecaOOO3221O....",
+    "...............OebaO..O2221O....",
+    "..............OecaO....O2211O...",
+    ".............OecaO......O321O...",
+    "............OecaO.......O220O...",
+    "...........OecaO.........O311O..",
+    "..........OebaO..........O220O..",
+    ".........OecaO............O30O..",
+    "........OecaO.............O30O..",
+    ".......OecaO..............O30O..",
+    "......OebaO................O1O..",
+    ".....OecaO.................O0O..",
+    "....OecaO...................O...",
+    "...OecaO........................",
+    "..OecaO.........................",
+    "..ObaO..........................",
+    "...OO...........................",
+    "................................",
+    "................................",
+)
+GAME_ICON_MARKS = {**{str(tone): (STEEL, tone) for tone in range(5)}, **{"abcde"[tone]: (CHERRY, tone) for tone in range(5)}}
+# Unity scales the icon down to every size of Windows, 256 px is the largest one
+GAME_ICON_SCALE = 8
 
 # Width of the body under the rim, height of the basket and of the heap of ore over it, a bigger basket carries more
 BASKETS = {1: (8, 9, 3), 2: (10, 10, 4), 3: (12, 11, 5)}
@@ -370,6 +418,10 @@ def basket(tier):
     return centered(image)
 
 
+def game_icon():
+    return miner.template_image(GAME_ICON, colors_of(GAME_ICON_MARKS))
+
+
 def build():
     """Renders every sheet, returns {file name: frames}."""
     return {
@@ -388,14 +440,16 @@ def build():
     }
 
 
-def save(sheets):
+def save(sheets, icon):
     SPRITES.mkdir(parents=True, exist_ok=True)
     for name, frames in sheets.items():
         sprites.save_sprite(sprites.sheet(frames), SPRITES / f"{name}.png")
+    enlarged = icon.resize((icon.width * GAME_ICON_SCALE, icon.height * GAME_ICON_SCALE), Image.NEAREST)
+    sprites.save_sprite(enlarged, SPRITES / "GameIcon.png")
 
 
-def preview(sheets):
-    """Every icon enlarged, then the HUD over the darkness at the game's 3x scale, with the font of the game."""
+def preview(sheets, icon):
+    """Every icon enlarged, the game icon, then the HUD over the darkness at the game's 3x scale, with the font of the game."""
     scale = 6
     label_width = 170
     gap = 8
@@ -403,7 +457,7 @@ def preview(sheets):
     label_font = ImageFont.load_default(14)
 
     cell = SIZE * scale
-    catalog = Image.new("RGB", (label_width + 4 * (cell + gap), gap + len(sheets) * (cell + gap)), background)
+    catalog = Image.new("RGB", (label_width + 4 * (cell + gap), gap + len(sheets) * (cell + gap) + 2 * cell + gap), background)
     draw = ImageDraw.Draw(catalog)
     for row, (name, frames) in enumerate(sheets.items()):
         top = gap + row * (cell + gap)
@@ -413,6 +467,15 @@ def preview(sheets):
             tile = Image.new("RGBA", (SIZE, SIZE), ui.WOOD[BASE])
             tile.alpha_composite(frame)
             catalog.paste(tile.resize((cell, cell), Image.NEAREST), (label_width + column * (cell + gap), top))
+    # The game icon enlarged, then as drawn on a dark and a light taskbar
+    top = gap + len(sheets) * (cell + gap)
+    draw.text((16, top + cell - 8), "GameIcon", font=label_font, fill=sprites.PREVIEW_LABEL)
+    enlarged = icon.resize((2 * cell, 2 * cell), Image.NEAREST)
+    catalog.paste(enlarged, (label_width, top), enlarged)
+    for index, taskbar in enumerate(TASKBARS):
+        left = label_width + 2 * cell + gap + index * (cell + gap)
+        draw.rectangle((left, top, left + cell - 1, top + cell - 1), fill=taskbar)
+        catalog.paste(icon, (left + (cell - icon.width) // 2, top + (cell - icon.height) // 2), icon)
 
     game = Image.new("RGBA", (360, 68))
     darkness = blocks.build_darkness()
@@ -452,5 +515,6 @@ def preview(sheets):
 
 if __name__ == "__main__":
     built = build()
-    save(built)
-    preview(built)
+    pickaxe_icon = game_icon()
+    save(built, pickaxe_icon)
+    preview(built, pickaxe_icon)
