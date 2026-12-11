@@ -22,6 +22,9 @@ namespace MeineMine
         [Tooltip("Mixer with the groups Music and Sound")]
         [SerializeField] private AudioMixer _mixer;
 
+        // Screen mode in the last frame, Alt+Enter changes it past IsFullscreen
+        private bool _wasFullscreen;
+
         public int MusicVolume
         {
             get => PlayerPrefs.GetInt(MusicVolumeName, MaxVolume);
@@ -53,11 +56,26 @@ namespace MeineMine
             }
         }
 
+        private void Awake()
+        {
+            _wasFullscreen = Screen.fullScreen;
+        }
+
         // The mixer applies its snapshot after Awake -> a volume set there would be lost
         private void Start()
         {
             ApplyVolume(MusicVolumeName, MusicVolume);
             ApplyVolume(SoundVolumeName, SoundVolume);
+        }
+
+        // Alt+Enter sizes the window from the Player settings -> the mode is set again as from the switch
+        private void Update()
+        {
+            if (Screen.fullScreen != _wasFullscreen)
+            {
+                _wasFullscreen = Screen.fullScreen;
+                IsFullscreen = _wasFullscreen;
+            }
         }
 
         private void SetVolume(string name, int volume)
