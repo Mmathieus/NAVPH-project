@@ -262,10 +262,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
+    x: -0.05944056
+    y: -0.059006214
+    width: 1.1188811
+    height: 1.1180124
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 34
@@ -758,6 +758,7 @@ GameObject:
   - component: {fileID: 1794780817}
   - component: {fileID: 1794780816}
   - component: {fileID: 1794780820}
+  - component: {fileID: 1794780821}
   m_Layer: 5
   m_Name: MainMenu
   m_TagString: Untagged
@@ -794,7 +795,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 1
+  m_UiScaleMode: 0
   m_ReferencePixelsPerUnit: 16
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 640, y: 360}
@@ -873,6 +874,19 @@ MonoBehaviour:
   _dim: {fileID: 1335454190}
   _settingsScreen: {fileID: 156225857}
   _settingsBackButton: {fileID: 409297710181364130}
+--- !u!114 &1794780821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1794780815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8815b37a19e9bc41b92525e4a37139f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeineMine.PixelPerfectCanvas
+  _camera: {fileID: 519420034}
 --- !u!224 &1936726177 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8154452385714325122, guid: b571682e65f1b9b418ff2da3ed6ef8da, type: 3}
