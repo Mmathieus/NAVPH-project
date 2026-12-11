@@ -23,8 +23,8 @@ from palette import BASE, DARK, DARKEST, LIGHT, LIGHTEST
 SIZE = sprites.SIZE
 SPRITES = sprites.SPRITES / "Buildings"
 
-# Colours outside the GDD palette are picked for the buildings here.
-# They stay calm, the ores are the most saturated colours of the game.
+# Colors outside the GDD palette are picked for the buildings here.
+# They stay calm, the ores are the most saturated colors of the game.
 OUTLINE = miner.OUTLINE
 HIGHLIGHT = blocks.EDGE_LIGHT + (255,)
 WOOD = palette.ramp(palette.WOOD)
@@ -58,7 +58,7 @@ BARREL = (
 )
 BARREL_COLORS = {"O": OUTLINE, "m": STEEL[DARK], "M": STEEL[BASE]} | {str(shade): color for shade, color in enumerate(WOOD)}
 
-# Spoil heap: soil and rubble in the colours of their blocks
+# Spoil heap: soil and rubble in the colors of their blocks
 HEAP_STAGES = 7
 # Rise per pixel across, a low slope of loose spoil, about 34 degrees
 HEAP_SLOPE = 2 / 3
@@ -168,7 +168,7 @@ def warehouse():
         for depth, shade in enumerate((LIGHT, BASE, BASE, DARKEST)):
             pixels[x, top + depth] = METAL[shade]
 
-    # Louvred vent in the gable
+    # Louvered vent in the gable
     draw.rectangle((58, 8, 69, 17), fill=OUTLINE)
     for y in range(9, 17, 2):
         draw.line((59, y, 68, y), fill=WOOD[BASE])
@@ -257,7 +257,7 @@ def contract_board():
 
 
 def shelf_goods(random_source, width, height):
-    """Two shelves of small goods in muted colours, the inside of the shop seen through a pane."""
+    """Two shelves of small goods in muted colors, the inside of the shop seen through a pane."""
     image = Image.new("RGBA", (width, height))
     draw = ImageDraw.Draw(image)
     for shelf in (7, 14):
@@ -530,8 +530,8 @@ def preview(sheets, rocks):
             left += image.width + 16
         top += images[0].height + 16
 
-    # Camera view 40 x 22.5 blocks as in GDD chapter 6, the surface 11.25 blocks above the bottom edge
-    # The foundation at blocks 3 to 36, the biggest heap at 5 to 12, the buildings 1 block after it and 2 blocks apart
+    # Camera view 40 x 22.5 blocks as in GDD chapter 6, the surface 11.25 blocks above the bottom edge.
+    # The foundation at blocks 3 to 36, the biggest heap at 5 to 12, the buildings 1 block after it and 2 blocks apart.
     ground = 180
     layers = ["Soil"] * 8 + ["Sandstone"] * 4
     view = Image.new("RGBA", (40 * SIZE, ground + len(layers) * SIZE), sky)

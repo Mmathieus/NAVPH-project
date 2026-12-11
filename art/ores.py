@@ -15,19 +15,19 @@ import sprites
 
 SIZE = sprites.SIZE
 
-# Grain shapes, digits are tones of the ore ramp from 0 darkest to 4 lightest
-# o is the outline, a dot stays transparent, every pixel keeps the colour of its ore
+# Grain shapes, digits are tones of the ore ramp from 0 darkest to 4 lightest.
+# o is the outline, a dot stays transparent, every pixel keeps the color of its ore.
 SMALL_GRAINS = ((".oo.", "o43o", "o21o", ".oo."), (".o.", "o3o", ".o."), (".oo.", "o32o", ".oo."))
 COAL_CHUNKS = ((".00.", "0310", "0110", ".00."), ("000", "031", "000"), (".0", "03", "0."))
 DIAMOND_CRYSTALS = ((".o.", "o4o", "o2o", ".o."), (".o.", "o4o", "o1o", ".o."), (".o.", "o3o", ".o."))
 
-# Rocks an ore lies in by the depth ranges of GDD table 6.2, boundaries wave by 3 blocks
+# Rocks an ore can lie in by its depth range in GDD 6.2 and boundaries that wave by 3 blocks, the main rock first
 HOSTS = {
-    "Coal": ("Sandstone",),
+    "Coal": ("Sandstone", "Limestone"),
     "CopperOre": ("Sandstone", "Limestone"),
-    "IronOre": ("Limestone", "Granite"),
+    "IronOre": ("Limestone", "Sandstone", "Granite"),
     "SilverOre": ("Limestone", "Granite"),
-    "GoldOre": ("Granite",),
+    "GoldOre": ("Granite", "Limestone"),
     "Diamond": ("Granite",),
 }
 
@@ -54,7 +54,7 @@ def vein_cells(random_source, horizontal, taken):
             x, y = x + math.cos(angle), y + math.sin(angle)
         if random_source.random() < 0.5:
             branch_x, branch_y = cells[len(cells) // 2]
-            turn = angle + random_source.choice((-1, 1)) * 1.0
+            turn = angle + random_source.choice((-1, 1))
             cells += [(int(branch_x + math.cos(turn) * step), int(branch_y + math.sin(turn) * step)) for step in (1, 2)]
         cells = set(cells)
         if all(1 <= cell_x < SIZE - 1 and 1 <= cell_y < SIZE - 1 for cell_x, cell_y in cells) and not cells & taken:
@@ -74,7 +74,7 @@ def around(cells, reach):
 
 
 def vein_marks(random_source, cells):
-    """Tone marks of a thin crack, base colour with a lighter pixel here and there."""
+    """Tone marks of a thin crack, base color with a lighter pixel here and there."""
     return {cell: "3" if random_source.random() < 0.3 else "2" for cell in cells}
 
 
@@ -92,9 +92,7 @@ class Overlay:
 
     def vein(self, colors, horizontal, halo=None):
         cells = vein_cells(self.random_source, horizontal, self.taken)
-        if halo is not None:
-            self.paint(around(cells, 1), halo)
-        self.paint(around(cells, 1) if halo is None else set(), colors["o"])
+        self.paint(around(cells, 1), colors["o"] if halo is None else halo)
         for cell, mark in vein_marks(self.random_source, cells).items():
             self.image.putpixel(cell, colors[mark])
         self.taken |= cells | around(cells, 1)
@@ -141,7 +139,7 @@ def iron(random_source):
     """A rusty crack that stains the rock right around it, small grains."""
     overlay = Overlay(random_source)
     colors = colors_of(palette.IRON, -2.5, 150)
-    overlay.vein(colors, False, halo=palette.hex_to_rgb(palette.IRON) + (70,))
+    overlay.vein(colors, False, palette.hex_to_rgb(palette.IRON) + (70,))
     overlay.grains(SMALL_GRAINS, colors, random_source.randint(3, 4))
     return overlay.image
 
@@ -252,7 +250,7 @@ def preview(ores, rocks):
         "Diamond": [(33, 10), (34, 10), (34, 11)],
     }
     ore_at = {cell_position: name for name, cells in veins.items() for cell_position in cells}
-    dug = {(x, y) for x in range(12, 32) for y in (5, 6) if (x, y) not in ore_at} - {(24, 5), (25, 5), (25, 6)}
+    dug = {(x, y) for x in range(12, 32) for y in (5, 6) if (x, y) not in ore_at}
     source = random.Random(9)
     scene = Image.new("RGBA", (scene_columns * SIZE, scene_rows * SIZE))
     for y in range(scene_rows):

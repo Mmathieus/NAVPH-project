@@ -2,7 +2,7 @@
 Game palette and the shade ramps that sprites are built from.
 
 Imported by the art scripts, not run on its own.
-Base colours are copied from the palette* colours in docs/gdd/preamble.tex, a change goes to both places.
+Base colors are copied from the palette* colors in docs/gdd/preamble.tex, a change goes to both places.
 """
 import colorsys
 
@@ -37,13 +37,13 @@ def hex_to_rgb(color):
 
 
 def lean_hue(hue, target, amount):
-    """Move a hue towards the target hue along the shorter way round the colour wheel."""
+    """Move a hue towards the target hue along the shorter way around the color wheel."""
     difference = (target - hue + 0.5) % 1 - 0.5
     return (hue + difference * amount) % 1
 
 
 def shade(color, step, contrast=1.0):
-    """Shade of a base colour, step 0 is the base, negative darker, positive lighter."""
+    """Shade of a base color, step 0 is the base, negative darker, positive lighter."""
     red, green, blue = (channel / 255 for channel in hex_to_rgb(color))
     hue, saturation, value = colorsys.rgb_to_hsv(red, green, blue)
     amount = step * contrast
@@ -63,7 +63,7 @@ DARKEST, DARK, BASE, LIGHT, LIGHTEST = range(5)
 
 
 def ramp(color, contrast=1.0):
-    """Five shades from DARKEST to LIGHTEST, BASE is the base colour itself."""
+    """Five shades from DARKEST to LIGHTEST, BASE is the base color itself."""
     return [shade(color, step, contrast) for step in (-2, -1, 0, 1, 2)]
 
 

@@ -20,7 +20,7 @@ from palette import BASE, DARK, LIGHT, LIGHTEST
 SIZE = sprites.SIZE
 SPRITES = sprites.SPRITES / "Supplies"
 
-# Colour outside the GDD palette, picked for the torch bracket here
+# Color outside the GDD palette, picked for the torch bracket here
 BRACKET = palette.ramp("6B6870")
 FLAME = palette.ramp(palette.TORCH)
 GLOW = palette.ramp(palette.LAMP)
@@ -193,7 +193,7 @@ def preview(sheets, rocks):
         scene.alpha_composite(support_frame, (x * SIZE, (floor - 2) * SIZE))
     for x, y in ((8, 5), (12, 5), (3, 1)):
         scene.alpha_composite(torch_frames[0], (x * SIZE, y * SIZE))
-    # Miner cells are 48 px wide with the feet at the bottom centre, so a cell starts a block left of its column
+    # Miner cells are 48 px wide with the feet at the bottom center, so a cell starts a block left of its column
     for legs, body, (x, floor) in (
         (miner.climbing_legs(0), miner.climbing_body(0, 1), (3, 3)),
         (miner.legs(miner.POSES["Idle"][0]), miner.body(miner.POSES["Idle"][0], 1), (16, 6)),

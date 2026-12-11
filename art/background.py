@@ -2,8 +2,9 @@
 Background of the surface in Meine Mine: mountains, forest, clouds, birds and leaves in the wind, with a preview.
 
 Run from the repo root: python art/background.py
-Only nature, mountains and forest are two layers of parallax: the camera passes them slower than the world, the mountains slowest.
-The sky is the plain camera colour Sky, it needs no sprite.
+The background is only nature.
+Mountains and forest are two layers of parallax: the camera passes them slower than the world, the mountains slowest.
+The sky is the plain camera color Sky, it needs no sprite.
 Layers repeat sideways without a seam, a block of each lies under the horizon and hides behind the grass.
 The forest past the world edge does not move, it stands on the surface beside the world and the miner stops at it.
 Sheets go to MeineMine/Assets/Sprites/Background/.
@@ -32,7 +33,7 @@ PERIOD = 640
 MOUNTAINS_HEIGHT = 96
 FOREST_HEIGHT = 56
 
-# Colours outside the GDD palette are picked for the background here.
+# Colors outside the GDD palette are picked for the background here.
 # The background has no outline and fades into the haze of the sky, so it stays calmer than the world in front.
 SKY = palette.hex_to_rgb(palette.SKY) + (255,)
 HAZE = (240, 240, 228, 255)
@@ -42,7 +43,7 @@ WHITE = (255, 255, 252, 255)
 # Birds are far away, darkness mixed with the sky
 BIRD_MIX = 0.35
 LEAVES = (palette.ramp("6E9A3C"), palette.ramp("D4A03C"))
-# The forest past the world edge stands in front, with the outline of the buildings and fuller colours than the far forest
+# The forest past the world edge stands in front, with the outline of the buildings and fuller colors than the far forest
 SPRUCE = palette.ramp("3F6E4A")
 FOLIAGE = palette.ramp("5E8C3E")
 TRUNK = palette.ramp("6E4C34")
@@ -63,8 +64,8 @@ EDGE_TREES = (
 CLEAR_DISTANCE = 15
 CLEAR_HEIGHT = 38
 
-# Ridges from the back: number of peaks, their height and slope range, haze
-# Slope is the rise in pixels per pixel across, the far ridge is paler
+# Ridges from the back: number of peaks, their height and slope range, haze.
+# Slope is the rise in pixels per pixel across, the far ridge is paler.
 RIDGES = (
     (7, (46, 74), (0.4, 0.7), 0.5),
     (10, (24, 44), (0.45, 0.8), 0.28),
@@ -98,12 +99,12 @@ CLOUD_WIND = 5
 
 
 def mix(color, other, amount):
-    """Colour moved towards the other one, amount 0 keeps it, 1 gives the other one."""
+    """Color moved towards the other one, amount 0 keeps it, 1 gives the other one."""
     return tuple(round(channel + (target - channel) * amount) for channel, target in zip(color[:3], other[:3])) + (255,)
 
 
 def offset(x, center):
-    """Signed distance across the period from the centre, the shorter way round."""
+    """Signed distance across the period from the center, the shorter way around."""
     return (x - center + PERIOD / 2) % PERIOD - PERIOD / 2
 
 
@@ -153,7 +154,7 @@ def mountains():
 
 
 def put(tones, x, level, tone):
-    """Tone of a pixel at a height above the horizon, the pixel wraps round the period."""
+    """Tone of a pixel at a height above the horizon, the pixel wraps around the period."""
     row = len(tones) - UNDER - 1 - level
     if 0 <= row < len(tones):
         tones[row][x % PERIOD] = tone
@@ -243,14 +244,11 @@ def cloud(random_source, width, height):
     return frame
 
 
-def pixels(rows, colors, size, corner):
-    """Frame drawn from a character map, a character without a colour stays clear."""
-    image = Image.new("RGBA", size)
-    for y, row in enumerate(rows):
-        for x, key in enumerate(row):
-            if key in colors:
-                image.putpixel((corner[0] + x, corner[1] + y), colors[key])
-    return image
+def framed(rows, colors, size, corner):
+    """Letter template in a frame of the given size, its top left corner at the corner."""
+    frame = Image.new("RGBA", size)
+    frame.alpha_composite(miner.template_image(rows, colors), corner)
+    return frame
 
 
 def shifted(colors, tone, shift):
@@ -263,8 +261,8 @@ def outlined(layer):
     edge = [
         (x, y) for y in range(layer.height) for x in range(layer.width)
         if pixels[x, y][3] == 0 and any(
-            0 <= x + dx < layer.width and 0 <= y + dy < layer.height and pixels[x + dx, y + dy][3] == 255
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+            0 <= x + offset_x < layer.width and 0 <= y + offset_y < layer.height and pixels[x + offset_x, y + offset_y][3] == 255
+            for offset_x, offset_y in ((1, 0), (-1, 0), (0, 1), (0, -1))
         )
     ]
     for x, y in edge:
@@ -390,7 +388,7 @@ def edge_forest(side):
     image = Image.new("RGBA", EDGE_FRAME)
     for kind, distance, size, is_back in EDGE_TREES:
         shift = -1 if is_back else 0
-        # The trunk is 4 px wide from 2 left of its centre -> a trunk at distance 2 starts right on the edge
+        # The trunk is 4 px wide from 2 left of its center -> a trunk at distance 2 starts right on the edge
         center = EDGE_OVERHANG + distance if side > 0 else EDGE_FRAME[0] - EDGE_OVERHANG - distance - 1
         if kind == "spruce":
             layer = edge_spruce(random_source, center, size, shift)
@@ -416,11 +414,11 @@ def build():
         "EdgeForest": [edge_forest(1), edge_forest(-1)],
         "Clouds": [cloud(random_source, *size) for size in CLOUD_SIZES],
         "Bird": [
-            pixels(frame, {"x": mix(palette.hex_to_rgb(palette.DARKNESS), SKY, BIRD_MIX)}, BIRD_FRAME, (0, 1))
+            framed(frame, {"x": mix(palette.hex_to_rgb(palette.DARKNESS), SKY, BIRD_MIX)}, BIRD_FRAME, (0, 1))
             for frame in BIRD_FRAMES
         ],
         "Leaf": [
-            pixels(frame, {"L": colors[LIGHT], "B": colors[BASE], "D": colors[DARK]}, LEAF_FRAME, (0, 0))
+            framed(frame, {"L": colors[LIGHT], "B": colors[BASE], "D": colors[DARK]}, LEAF_FRAME, (0, 0))
             for colors in LEAVES
             for frame in LEAF_FRAMES
         ],
@@ -439,7 +437,7 @@ def grid(frames, columns):
 def save(sheets):
     SPRITES.mkdir(parents=True, exist_ok=True)
     for name, frames in sheets.items():
-        # A row of leaves for each colour, a particle takes a random row and tumbles along it
+        # A row of leaves for each color, a particle takes a random row and tumbles along it
         image = grid(frames, len(LEAF_FRAMES)) if name == "Leaf" else sprites.sheet(frames)
         sprites.save_sprite(image, SPRITES / f"{name}.png")
 
@@ -448,7 +446,7 @@ def save(sheets):
 VIEW = (640, 360)
 GROUND = VIEW[1] // 2 + SIZE
 WORLD_BLOCKS = 80
-# Clouds wrap round this many pixels: x, height of the bottom above the surface, cloud
+# Clouds wrap around this many pixels: x, height of the bottom above the surface, cloud
 CLOUD_SPAN = 1600
 CLOUDS = ((60, 150, 0), (430, 118, 2), (700, 172, 1), (980, 132, 3), (1250, 160, 0), (1460, 106, 2))
 # Flock of birds: offset of each bird and its phase in the wing beat

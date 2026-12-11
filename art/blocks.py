@@ -120,7 +120,7 @@ def sandstone(random_source):
 
 
 def limestone(random_source):
-    """Light grey and smooth: soft light patches and shallow pits, sometimes a crack or a fossil shell."""
+    """Light gray and smooth: soft light patches and shallow pits, sometimes a crack or a fossil shell."""
     tones = new_tones()
     for x, y in spread_points(random_source, 3, 7):
         for cell_x, cell_y in blob(random_source, x, y, random_source.uniform(2.0, 3.2), random_source.uniform(1.2, 1.8)):
@@ -205,7 +205,7 @@ def build():
     return rocks
 
 
-# Chunks of a rubble tile broken off the rock, the largest ones, the rest stays rubble grey
+# Chunks of a rubble tile broken off the rock, the largest ones, the rest stays rubble gray
 ROCK_CHUNKS = 3
 
 
@@ -229,23 +229,23 @@ def rubble_chunks(random_source):
 
 
 def rubble(layout, rock_tones, rock_colors):
-    """Loose broken rock: grey chunks parted by dark gaps, the largest chunks keep the look of the rock they broke off."""
+    """Loose broken rock: gray chunks parted by dark gaps, the largest chunks keep the look of the rock they broke off."""
     chunks, owner = layout
     rock_chunks = {index for index, _ in Counter(index for index in owner.values() if index is not None).most_common(ROCK_CHUNKS)}
-    grey = palette.ramp(palette.RUBBLE, 1.3)
+    gray = palette.ramp(palette.RUBBLE, 1.3)
     pixels = []
     for y in range(SIZE):
         for x in range(SIZE):
             index = owner[(x, y)]
             if index is None:
-                pixels.append(grey[DARKEST])
+                pixels.append(gray[DARKEST])
                 continue
             # Lit from above like soil clods, the top edge of a chunk catches light and its bottom edge sits in shadow
             shift = (owner[(x, (y - 1) % SIZE)] is None) - (owner[(x, (y + 1) % SIZE)] is None)
             if index in rock_chunks:
                 pixels.append(rock_colors[min(LIGHTEST, max(DARKEST, rock_tones[y][x] + shift))])
             else:
-                pixels.append(grey[chunks[index][2] + shift])
+                pixels.append(gray[chunks[index][2] + shift])
     image = Image.new("RGBA", (SIZE, SIZE))
     image.putdata(pixels)
     return image
@@ -264,7 +264,7 @@ def build_rubble():
 
 
 def foundation(random_source):
-    """Cast concrete under the buildings, one even colour with a few small pores."""
+    """Cast concrete under the buildings, one even color with a few small pores."""
     tones = new_tones()
     for _ in range(6):
         tones[random_source.randrange(SIZE)][random_source.randrange(SIZE)] = DARK
@@ -276,7 +276,7 @@ def build_foundation():
     return [foundation(random_source) for _ in range(VARIANTS)]
 
 
-# Colour outside the GDD palette, picked for the grass here
+# Color outside the GDD palette, picked for the grass here
 GRASS = "6FA83A"
 
 
@@ -324,8 +324,8 @@ SIDES = (TOP, RIGHT, BOTTOM, LEFT)
 EDGE_LIGHT = (255, 244, 224)
 EDGE_DARK = palette.hex_to_rgb(palette.DARKNESS)
 
-# Back wall of a dug cell, the bit is set where the neighbour is solid
-# Rock overhead casts the deepest shadow, walls a shorter one, the floor only a thin line
+# Back wall of a dug cell, the bit is set where the neighbor is solid.
+# Rock overhead casts the deepest shadow, walls a shorter one, the floor only a thin line.
 BACK_WALL_SHADOW = {
     TOP: [(EDGE_DARK, 200), (EDGE_DARK, 130), (EDGE_DARK, 70), (EDGE_DARK, 30)],
     RIGHT: [(EDGE_DARK, 140), (EDGE_DARK, 60)],
@@ -333,8 +333,8 @@ BACK_WALL_SHADOW = {
     LEFT: [(EDGE_DARK, 140), (EDGE_DARK, 60)],
 }
 
-# Rock next to a dug cell, the bit is set where the neighbour is dug
-# A dark rim parts rock from the dug cell, then a floor catches light and a ceiling darkens on its underside
+# Rock next to a dug cell, the bit is set where the neighbor is dug.
+# A dark rim parts rock from the dug cell, then a floor catches light and a ceiling darkens on its underside.
 ROCK_EDGE = {
     TOP: [(EDGE_DARK, 170), (EDGE_LIGHT, 120), (EDGE_LIGHT, 40)],
     RIGHT: [(EDGE_DARK, 150), (EDGE_LIGHT, 55)],
@@ -344,7 +344,7 @@ ROCK_EDGE = {
 
 
 def edge_frame(mask, bands):
-    """Transparent overlay with bands of colour along the sides in the mask, the stronger band wins in a corner."""
+    """Transparent overlay with bands of color along the sides in the mask, the stronger band wins in a corner."""
     pixels = {}
     for side in SIDES:
         if not mask & side:
@@ -448,7 +448,7 @@ def dig_crack_cells(random_source):
             wander += random_source.choice((-0.4, 0, 0, 0, 0.4))
             x = round(center[0] + direction_x * distance - direction_y * wander)
             y = round(center[1] + direction_y * distance + direction_x * wander)
-            # 1 px off the edge -> the crack never runs into the neighbour like a crack of the ceiling
+            # 1 px off the edge -> the crack never runs into the neighbor like a crack of the ceiling
             if not (1 <= x <= SIZE - 2 and 1 <= y <= SIZE - 2):
                 break
             # One pixel at a time, a diagonal move fills the corner too -> the line never breaks or turns into a checker
@@ -528,7 +528,7 @@ def preview(rocks):
                 big = tile.resize((SIZE * scale, SIZE * scale), Image.NEAREST)
                 catalog.paste(big, (label_width + column * (SIZE * scale + 8), top), big)
 
-    # Darkness, then every edge frame laid over a mid grey so its bands show
+    # Darkness, then every edge frame laid over a mid gray so its bands show
     scale_small = 3
     rows_of_extras = [("Darkness", build_darkness())] + list(build_edges().items())
     extras = Image.new("RGB", (label_width + 16 * (SIZE * scale_small + 6), len(rows_of_extras) * (SIZE * scale_small + 12)), background)
@@ -551,7 +551,7 @@ def preview(rocks):
     layer_rows = [("Soil", 5), ("Sandstone", 6), ("Limestone", 6), ("Granite", 5)]
     layer_of_row = [name for name, count in layer_rows for _ in range(count)]
 
-    # Right of column 29 the boundary of limestone waves 3 rows up, the ceiling of the upper tunnel lies on it
+    # From column 29 on the boundary of limestone waves 3 rows up, the ceiling of the upper tunnel lies on it
     def layer_at(x, y):
         return "Limestone" if x >= 29 and 8 <= y < 11 else layer_of_row[y]
 

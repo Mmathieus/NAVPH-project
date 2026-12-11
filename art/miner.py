@@ -4,7 +4,7 @@ Miner sprites of Meine Mine, legs and body apart, with a preview.
 Run from the repo root: python art/miner.py
 The miner is 1 x 2 blocks, built from rigid parts turned in their joints, and faces right, Unity flips the sprites for the left.
 Legs and body are separate sprites, so the legs can walk while the body digs.
-Every animation is a sheet of 48 x 48 frames in MeineMine/Assets/Sprites/Miner/, the feet stand at the bottom centre.
+Every animation is a sheet of 48 x 48 frames in MeineMine/Assets/Sprites/Miner/, the feet stand at the bottom center.
 Body sheets that show the pickaxe come once for every pickaxe tier.
 The preview goes to art/previews/miner.png, GIFs of the animations next to it.
 """
@@ -24,7 +24,7 @@ SIZE = sprites.SIZE
 CELL = 48
 SPRITES = sprites.SPRITES / "Miner"
 
-# Colours outside the GDD palette are picked for the miner here.
+# Colors outside the GDD palette are picked for the miner here.
 # The shirt check needs a stronger contrast.
 OUTLINE = palette.hex_to_rgb("221812") + (255,)
 SHIRT = palette.ramp("CC362C", 1.5)
@@ -154,8 +154,8 @@ class Pickaxe(NamedTuple):
     handle: int
 
 
-# Neutral metals only, ore colours belong to ores, a better tier has cleaner and lighter steel
-# The grip sits in the same place in every tier, rows 13 and 14 in the middle of the template
+# Neutral metals only, ore colors belong to ores, a better tier has cleaner and lighter steel.
+# The grip sits in the same place in every tier, rows 13 and 14 in the middle of the template.
 PICKAXES = {
     # Old iron, short head with blunt ends, raw wood
     1: Pickaxe(
@@ -228,7 +228,7 @@ UPPER_BODY = (16, 17)  # top left corner of the head and torso templates
 SHOULDER_HEIGHT = 8
 SHIN_LENGTH = 6.5
 ARM_LENGTH = 6.0  # from the shoulder to the grip
-FOOT_TILT = 0.2  # the foot turns by a fifth of the leg angle, so it stays almost level
+FOOT_TILT = 0.2  # share of the leg angle the foot turns by
 
 
 class Pose(NamedTuple):
@@ -237,7 +237,7 @@ class Pose(NamedTuple):
     back_leg: float
     arm: float
     pickaxe: float  # against the arm
-    # Px a leg is drawn higher, its foot leaves the floor
+    # Pixels a leg is drawn higher, its foot leaves the floor
     front_lift: int = 0
     back_lift: int = 0
 
@@ -245,7 +245,7 @@ class Pose(NamedTuple):
 # Pickaxe against the arm: carried on the shoulder or flung up in a fall
 CARRIED = -75
 FLUNG = 165
-# On a ladder the pickaxe lies on the back, its centre in the cell and its angle, the head over the right shoulder
+# On a ladder the pickaxe lies on the back, its center in the cell and its angle, the head over the right shoulder
 ON_BACK = ((28, 31), -35)
 
 
@@ -282,7 +282,7 @@ CLIMB_STEPS = (1, 0, -1, 0)
 
 
 def colors_of(marks, shift=0):
-    """Colours of the template letters, a negative shift darkens every tone."""
+    """Colors of the template letters, a negative shift darkens every tone."""
     return {"O": OUTLINE, "E": OUTLINE} | {mark: ramp[max(DARKEST, tone + shift)] for mark, (ramp, tone) in marks.items()}
 
 
@@ -384,7 +384,7 @@ def body(pose, tier):
     cell.alpha_composite(template_image(HEAD + TORSO, FRONT), (UPPER_BODY[0], UPPER_BODY[1] + drop))
     shoulder = (HIP[0], HIP[1] + drop - SHOULDER_HEIGHT)
     arm = math.radians(pose.arm)
-    # The grip in a pixel centre keeps the handle a clean line, the pickaxe moves by whole pixels
+    # The grip in a pixel center keeps the handle a clean line, the pickaxe moves by whole pixels
     grip = (math.floor(shoulder[0] + ARM_LENGTH * math.sin(arm)) + 0.5, math.floor(shoulder[1] + ARM_LENGTH * math.cos(arm)) + 0.5)
     pickaxe = PICKAXE_PARTS[tier]
     stamp(cell, pickaxe, (pickaxe.width / UPSCALE / 2, 13.5), grip, pose.arm + pose.pickaxe)
@@ -434,7 +434,7 @@ def sideways_legs(step):
 def sideways_body(step, tier):
     """Body from behind on a ladder sideways, the arm of the reaching side turns 20 degrees out of straight up."""
     cell = Image.new("RGBA", (CELL, CELL))
-    # The body does not bob like the legs do not rise
+    # The body does not bob, just as the legs do not rise
     cell.alpha_composite(template_image(BACK_HEAD + BACK_TORSO, FRONT), UPPER_BODY)
     for x, side in ((18, -1), (29, 1)):
         stamp(cell, ARM_PART, (2, 0.5), (x, 33), 180 - 20 * side if step == side else 180)
