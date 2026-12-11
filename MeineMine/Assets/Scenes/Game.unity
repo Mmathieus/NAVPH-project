@@ -27854,7 +27854,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1880b90f8ad8da6438c7203aabe9dd11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.MinerAnimation
-  _world: {fileID: 1472607029}
   _movement: {fileID: 1767921623}
   _digging: {fileID: 1767921624}
   _legs: {fileID: 753891468}

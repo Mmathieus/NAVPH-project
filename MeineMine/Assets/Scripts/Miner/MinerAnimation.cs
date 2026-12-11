@@ -19,7 +19,6 @@ namespace MeineMine
         private static readonly int SwingProgressId = Animator.StringToHash("SwingProgress");
         private static readonly int SwingHeightId = Animator.StringToHash("SwingHeight");
 
-        [SerializeField] private World _world;
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private MinerDigging _digging;
         [SerializeField] private Animator _legs;
@@ -39,8 +38,10 @@ namespace MeineMine
         [SerializeField] private float _minSwingDuration = 0.15f;
 
         private bool _wasFalling;
-        // The fall goes down at least 2 blocks, a drop of 1 block is a step down the stairs
+        // The fall goes down at least 2 blocks -> the legs show the fall pose
         private bool _isLongFall;
+        // A drop of 1 block right after a step over an edge, the walk goes on through it like a step up
+        private bool _isStepDown;
         // The walk the sprites show, it may go on a moment after the miner stops
         private bool _isWalking;
         // Seconds since the shown walk started
@@ -76,26 +77,26 @@ namespace MeineMine
         private void LateUpdate()
         {
             bool hasFallStarted = _movement.IsFalling && !_wasFalling;
-            // A fall of at least 2 blocks landed in this frame
-            bool hasLongFallEnded = !_movement.IsFalling && _wasFalling && _isLongFall;
+            bool hasFallEnded = !_movement.IsFalling && _wasFalling;
             _wasFalling = _movement.IsFalling;
             if (hasFallStarted)
             {
-                // At the start of a fall the feet are still in the row above the hole.
-                // A block or a ladder 2 rows under them catches the miner after 1 block.
-                Vector2Int landing = _movement.Cell + 2 * Vector2Int.down;
-                _isLongFall = _world.IsEmpty(landing) && !_world.HasLadder(landing);
+                // At the start of a fall the feet are still in the row above the hole
+                _isLongFall = _movement.Cell.y - _movement.LandingCell.y >= 2;
+                // The step over the edge is in the same frame as the start of the fall.
+                // A miner standing still drops with the legs standing, also against a wall with A or D held.
+                _isStepDown = !_isLongFall && _movement.LastMove.x != 0f;
             }
-            // A step down shows the walk like a step up
             bool isFalling = _movement.IsFalling && _isLongFall;
+            // Only a step down shows the walk, also as it lands.
+            // Any other fall ends standing, its last move down is no step.
+            bool isFallWithoutStep = (_movement.IsFalling || hasFallEnded) && !_isStepDown;
             // Against a wall the player holds a direction but the miner stays -> the legs stand
             Vector2 movement = _movement.LastMove;
             bool isMoving = movement != Vector2.zero;
             // On a ladder the miner climbs, also sideways.
-            // A long fall ends standing, its last move down is no step.
             // A tap moves the miner only for a moment -> the walk plays on until it shows a step.
-            bool isWalking = !isFalling && !_movement.IsClimbing && !hasLongFallEnded
-                && (isMoving || _isWalking && _walkTime < _minWalkDuration);
+            bool isWalking = !isFallWithoutStep && !_movement.IsClimbing && (isMoving || _isWalking && _walkTime < _minWalkDuration);
             _walkTime = isWalking && _isWalking ? _walkTime + Time.deltaTime : 0f;
             _isWalking = isWalking;
             // A miner hanging still holds the frame where it stopped

@@ -33,8 +33,6 @@ namespace MeineMine
         private RouteFinder _routeFinder;
         // A changed cell can change any route -> the routes are found again once, when a route is needed next
         private bool _areRoutesStale = true;
-        // Where the miner last stood
-        private Vector2Int _minerCell;
 
         /// <summary>In the order they were bought, the HUD gives each his own slot</summary>
         public IReadOnlyList<Carrier> All => _carriers;
@@ -69,11 +67,6 @@ namespace MeineMine
         // Every frame, so a full basket waiting for a carrier or a route goes as soon as both are there.
         private void LateUpdate()
         {
-            // Falling or stepping up the feet are between rows, in a cell with no floor -> the cell from before counts
-            if (!_movement.IsFalling && !_movement.IsSteppingUp)
-            {
-                _minerCell = _movement.Cell;
-            }
             bool hasChanged = false;
             foreach (Carrier carrier in _carriers)
             {
@@ -167,7 +160,9 @@ namespace MeineMine
                 _routeFinder.Find(_warehouseBuilding.FrontCell);
                 _areRoutesStale = false;
             }
-            return _routeFinder.TryGetTime(_minerCell, out time);
+            // Falling or stepping up the cell of the feet may have no floor -> the cell where they land counts.
+            // A block dug under the feet thus never cuts the route for the moment of the fall.
+            return _routeFinder.TryGetTime(_movement.LandingCell, out time);
         }
 
         // The carrier takes the basket of the miner, his trip keeps the route time of now

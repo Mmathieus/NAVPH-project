@@ -63,12 +63,25 @@ namespace MeineMine
 
         /// <summary>Cell of the feet, in the column under the middle of the body</summary>
         public Vector2Int Cell => new Vector2Int(Mathf.FloorToInt(transform.position.x), _row);
+        /// <summary>Cell where the feet stand or a fall ends, the first one down from Cell that a block or a rung holds</summary>
+        public Vector2Int LandingCell
+        {
+            get
+            {
+                Vector2Int cell = Cell;
+                // The world edge is a floor under the bottom -> the search always ends
+                while (!IsHeld(cell))
+                {
+                    cell += Vector2Int.down;
+                }
+                return cell;
+            }
+        }
         /// <summary>Blocks from the surface down to the feet, 0 on the surface, the depth of the block the miner stands on</summary>
         public int Depth => _world.DepthOf(Cell) + 1;
         /// <summary>-1 left, 0 none, 1 right, the direction the player holds even when a wall stops the miner</summary>
         public int WalkDirection => _walkDirection;
         public bool IsFalling => _motion == Motion.Falling;
-        public bool IsSteppingUp => _motion == Motion.SteppingUp;
         /// <summary>A ladder holds the miner: between rows, or on a rung at the feet with no block under them</summary>
         public bool IsClimbing => _motion == Motion.Climbing || (_motion == Motion.Walking && _world.HasLadder(Cell) && !HasFloor());
         /// <summary>Blocks the miner moved in the last Update, being placed at the start of the game is no move</summary>
@@ -341,7 +354,7 @@ namespace MeineMine
             {
                 _row--;
                 // The falling miner meets the top of a ladder first and catches it there
-                if (HasFloor() || IsOnLadder())
+                if (IsHeld(Cell))
                 {
                     _motion = Motion.Walking;
                     transform.position = new Vector2(x, _row);
@@ -398,6 +411,12 @@ namespace MeineMine
         private bool IsOnLadder()
         {
             return _world.HasLadder(Cell) || _world.HasLadder(Cell + Vector2Int.down);
+        }
+
+        // A block under the cell, a rung in it or a rung under it holds the feet -> a fall ends in the cell
+        private bool IsHeld(Vector2Int cell)
+        {
+            return !_world.IsEmpty(cell + Vector2Int.down) || _world.HasLadder(cell) || _world.HasLadder(cell + Vector2Int.down);
         }
     }
 }
