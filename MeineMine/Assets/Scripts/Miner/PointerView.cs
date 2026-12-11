@@ -1,4 +1,7 @@
+using System;
+using System.Runtime.InteropServices;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 
 namespace MeineMine
@@ -15,6 +18,8 @@ namespace MeineMine
         private Texture2D _enlarged;
         // Multiple the copy is enlarged by, 0 before the first frame
         private int _scale;
+        // Size of the window in pixels in the last frame
+        private Vector2Int _windowSize;
 
         private void Awake()
         {
@@ -23,6 +28,7 @@ namespace MeineMine
             _enlarged = new Texture2D(1, 1, TextureFormat.RGBA32, false);
             // A texture made by code filters bilinearly -> the pointer blurs whenever Unity scales or shifts it
             _enlarged.filterMode = FilterMode.Point;
+            _windowSize = new Vector2Int(Screen.width, Screen.height);
         }
 
         private void LateUpdate()
@@ -34,6 +40,16 @@ namespace MeineMine
                 Enlarge();
                 // Unity draws the pointer with the game image -> it moves together with the cursor frame
                 Cursor.SetCursor(_enlarged, Vector2.zero, CursorMode.ForceSoftware);
+            }
+            var windowSize = new Vector2Int(Screen.width, Screen.height);
+            if (windowSize != _windowSize)
+            {
+                _windowSize = windowSize;
+                // In the editor the game is a panel of the editor window -> Windows would give the cursor in the wrong window
+                if (!Application.isEditor)
+                {
+                    MoveToSystemCursor();
+                }
             }
         }
 
@@ -59,5 +75,27 @@ namespace MeineMine
             _enlarged.SetPixels32(pixels);
             _enlarged.Apply();
         }
+
+        // Windows sends no mouse move when the window changes size -> Unity would draw the pointer at its old pixel of the window
+        private static void MoveToSystemCursor()
+        {
+            GetCursorPos(out Vector2Int cursor);
+            // Fails without an active game window -> the pointer waits for the next mouse move
+            if (ScreenToClient(GetActiveWindow(), ref cursor))
+            {
+                // Windows counts from the top left corner of the window, Unity from the bottom left
+                Mouse.current.WarpCursorPosition(new Vector2(cursor.x, Screen.height - cursor.y));
+            }
+        }
+
+        // Functions of Windows, its POINT is two ints like Vector2Int
+        [DllImport("user32.dll")]
+        private static extern bool GetCursorPos(out Vector2Int point);
+
+        [DllImport("user32.dll")]
+        private static extern bool ScreenToClient(IntPtr window, ref Vector2Int point);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetActiveWindow();
     }
 }
