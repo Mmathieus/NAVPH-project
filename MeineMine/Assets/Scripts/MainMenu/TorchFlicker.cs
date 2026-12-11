@@ -6,7 +6,7 @@ namespace MeineMine
     /// <summary>Flickers the torch light in the adit of the menu by brightness only, as LightingView flickers torches in the game</summary>
     public class TorchFlicker : MonoBehaviour
     {
-        [Tooltip("The adit without the light of each torch over the lit background, Unlit_0 and Unlit_1")]
+        [Tooltip("LeftUnlit and RightUnlit, the adit without the light of one torch over the lit Picture")]
         [SerializeField] private Image[] _unlit;
 
         // Unscaled time -> the torches flicker on under the end screen too, the background is not the game
