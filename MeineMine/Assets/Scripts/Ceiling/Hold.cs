@@ -77,7 +77,7 @@ namespace MeineMine
             while (JoinHangingSupports());
         }
 
-        // Every queued block takes the shortest hang, a block that holds better than before queues its neighbours
+        // Every queued block takes the shortest hang, a block that holds better than before queues its neighbors
         private void Spread()
         {
             while (_unsettled.Count > 0)
@@ -85,21 +85,21 @@ namespace MeineMine
                 Vector2Int cell = _unsettled.Dequeue();
                 if (Settle(cell))
                 {
-                    QueueNeighbours(cell);
+                    QueueNeighbors(cell);
                 }
             }
         }
 
-        // The neighbours may now hang on the block or stand on it
-        private void QueueNeighbours(Vector2Int cell)
+        // The neighbors may now hang on the block or stand on it
+        private void QueueNeighbors(Vector2Int cell)
         {
             foreach (Vector2Int side in World.Sides)
             {
-                Vector2Int neighbour = cell + side;
+                Vector2Int neighbor = cell + side;
                 // A block at distance 0 holds and cannot do better, so neither can a column
-                if (_world.IsInside(neighbour) && BlockAt(neighbour) != null && _hangDistances[neighbour.x, neighbour.y] != 0)
+                if (_world.IsInside(neighbor) && BlockAt(neighbor) != null && _hangDistances[neighbor.x, neighbor.y] != 0)
                 {
-                    _unsettled.Enqueue(neighbour);
+                    _unsettled.Enqueue(neighbor);
                 }
             }
         }
@@ -134,12 +134,12 @@ namespace MeineMine
             {
                 _hangDistances[cell.x, cell.y] = 0;
                 _isStable[cell.x, cell.y] = true;
-                QueueNeighbours(cell);
+                QueueNeighbors(cell);
                 cell += Vector2Int.up;
             }
         }
 
-        // Takes the shortest hang through holding neighbours, true when the block now holds better than before
+        // Takes the shortest hang through holding neighbors, true when the block now holds better than before
         private bool Settle(Vector2Int cell)
         {
             int distance = Unreachable;

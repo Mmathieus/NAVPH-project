@@ -26,7 +26,7 @@ FALLOFF_LEVEL = 0.5
 # Brightness by rock blocks the light passed through before reaching a cell, past the last level is darkness.
 # An exposed block has none in front of it, a tunnel behind a wall of 1 block has one.
 ROCK_LEVELS = (1.0, 0.55, 0.3)
-# Torch and lamp share one warm tint of the palette LAMP colour
+# Torch and lamp share one warm tint of the palette LAMP color
 WARM_TINT = 0.3
 FLICKER = 0.08
 
@@ -51,7 +51,7 @@ DUG = tunnel()
 TORCH_CELL = (10, 8)
 # Feet of the miner, the body covers this cell and the one above
 MINER_CELL = (21, 9)
-# Centre x, centre y, radius, colour, tint, flicker phase
+# Center x, center y, radius, color, tint, flicker phase
 LIGHTS = (
     (TORCH_CELL[0] + 0.5, TORCH_CELL[1] + 0.5, TORCH_RADIUS, palette.LAMP, WARM_TINT, 0.0),
     (MINER_CELL[0] + 0.5, MINER_CELL[1] - 0.5, LAMP_RADIUS, palette.LAMP, WARM_TINT, 1.7),
@@ -86,6 +86,7 @@ DEPTHS = [rock_depths(*light[:3]) for light in LIGHTS]
 
 
 def tint_of(color, strength):
+    """Factor of each channel for light tinted by a color at a strength from 0 to 1, the brightest channel stays 1."""
     channels = palette.hex_to_rgb(color)
     return tuple(1 - strength + strength * channel / max(channels) for channel in channels)
 
@@ -108,12 +109,12 @@ def light_at(x, y, frame):
 
 
 def side_mask(x, y, want_dug):
-    """Sides whose neighbour is dug (or solid), as the bits of blocks.SIDES."""
+    """Sides whose neighbor is dug (or solid), as the bits of blocks.SIDES."""
     mask = 0
     for bit, (offset_x, offset_y) in zip(blocks.SIDES, ((0, -1), (1, 0), (0, 1), (-1, 0))):
-        neighbour = (x + offset_x, y + offset_y)
-        inside = 0 <= neighbour[0] < COLUMNS and 0 <= neighbour[1] < ROWS
-        if inside and (neighbour in DUG) == want_dug:
+        neighbor = (x + offset_x, y + offset_y)
+        inside = 0 <= neighbor[0] < COLUMNS and 0 <= neighbor[1] < ROWS
+        if inside and (neighbor in DUG) == want_dug:
             mask |= bit
     return mask
 
@@ -140,7 +141,7 @@ def cell_image(x, y, frame, rocks, darkness, edges, variant):
 
 
 def markers(image):
-    """Torch and miner as plain shapes in their palette colours."""
+    """Torch and miner as plain shapes in their palette colors."""
     size = sprites.SIZE
     torch_x, torch_y = TORCH_CELL[0] * size + 7, TORCH_CELL[1] * size + 4
     image.paste(palette.hex_to_rgb(palette.WOOD), (torch_x, torch_y + 4, torch_x + 2, torch_y + 11))

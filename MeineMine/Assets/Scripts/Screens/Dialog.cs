@@ -8,7 +8,7 @@ namespace MeineMine
     /// <summary>Window over the game that fits its text: a tip, the accident summary or a question</summary>
     public class Dialog : MonoBehaviour
     {
-        // Paper round the text and the buttons in px of the game picture, as dialog_window in art/screens.py
+        // Paper around the text and the buttons in px of the game picture, as dialog_window in art/screens.py
         private const int Margin = 6;
         private const int TextTop = 4;
         // Lines of VT323 12.5 with Line Spacing -12, a line with the coin is 2 px taller

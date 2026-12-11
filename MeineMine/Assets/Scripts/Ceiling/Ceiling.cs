@@ -10,7 +10,7 @@ namespace MeineMine
         // Time of what has not happened, a block that does not crack has it as its crack start
         private const float Never = float.PositiveInfinity;
         // The eight cells that share a side or a corner with a cell, cracking blocks touching like this fall together
-        private static readonly Vector2Int[] Neighbours =
+        private static readonly Vector2Int[] Neighbors =
         {
             Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right,
             new Vector2Int(-1, 1), new Vector2Int(1, 1), new Vector2Int(-1, -1), new Vector2Int(1, -1),
@@ -237,19 +237,19 @@ namespace MeineMine
             _isGrouped[first.x, first.y] = true;
             float startTime = _crackStartTimes[first.x, first.y];
             float warning = WarningOf(_world.GetBlock(first));
-            // The list grows while it is read, every added block gets its neighbours looked at too
+            // The list grows while it is read, every added block gets its neighbors looked at too
             for (int index = 0; index < cells.Count; index++)
             {
                 Vector2Int cell = cells[index];
                 startTime = Mathf.Min(startTime, _crackStartTimes[cell.x, cell.y]);
                 warning = Mathf.Min(warning, WarningOf(_world.GetBlock(cell)));
-                foreach (Vector2Int direction in Neighbours)
+                foreach (Vector2Int direction in Neighbors)
                 {
-                    Vector2Int neighbour = cell + direction;
-                    if (_world.IsInside(neighbour) && IsCracking(neighbour) && !_isGrouped[neighbour.x, neighbour.y])
+                    Vector2Int neighbor = cell + direction;
+                    if (_world.IsInside(neighbor) && IsCracking(neighbor) && !_isGrouped[neighbor.x, neighbor.y])
                     {
-                        _isGrouped[neighbour.x, neighbour.y] = true;
-                        cells.Add(neighbour);
+                        _isGrouped[neighbor.x, neighbor.y] = true;
+                        cells.Add(neighbor);
                     }
                 }
             }

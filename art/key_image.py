@@ -66,7 +66,7 @@ SUPPLIES = supplies.build()
 
 
 def lights():
-    """Centre column, centre depth, radius, colour and tint of every light, the lamp shines from the head of the miner."""
+    """Center column, center depth, radius, color and tint of every light, the lamp shines from the head of the miner."""
     return tuple(
         (column + 0.5, depth + 0.5, lighting_preview.TORCH_RADIUS, palette.LAMP, lighting_preview.WARM_TINT)
         for column, depth in TORCH_CELLS
@@ -125,7 +125,7 @@ def light_at(column, depth, light_sources, rock_by_light):
 
 
 def side_mask(column, depth, wanted):
-    """Sides whose neighbour passes the test, as the bits of blocks.SIDES."""
+    """Sides whose neighbor passes the test, as the bits of blocks.SIDES."""
     mask = 0
     for bit, (offset_x, offset_y) in zip(blocks.SIDES, ((0, -1), (1, 0), (0, 1), (-1, 0))):
         if wanted(column + offset_x, depth + offset_y):
@@ -159,12 +159,12 @@ def cell_image(column, depth, variant):
 
 
 def objects(image):
-    """Supports, torches and the miner over the blocks, a sprite stands at the bottom centre of its frame."""
+    """Supports, torches and the miner over the blocks, a sprite stands at the bottom center of its frame."""
     for column, depth, height in SUPPORTS:
         image.alpha_composite(SUPPLIES["Support"][height - 1], (column * SIZE, (SKY_ROWS + depth - 2) * SIZE))
     for column, depth in TORCH_CELLS:
         image.alpha_composite(SUPPLIES["Torch"][0], (column * SIZE, (SKY_ROWS + depth) * SIZE))
-    # Miner frames are 48 px wide with the feet at the bottom centre, so a frame starts a block left of its column
+    # Miner frames are 48 px wide with the feet at the bottom center, so a frame starts a block left of its column
     corner = ((MINER_CELL[0] - 1) * SIZE, (SKY_ROWS + MINER_CELL[1] - 2) * SIZE)
     image.alpha_composite(miner.legs(miner.POSES["Idle"][0]), corner)
     image.alpha_composite(miner.body(miner.POSES["DigSide"][1], 1), corner)

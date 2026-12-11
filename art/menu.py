@@ -20,7 +20,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 import background
 import blocks
-import icons
 import key_image
 import lighting_preview
 import miner
@@ -41,8 +40,8 @@ BACKGROUND = background.build()
 TITLE = "Meine Mine"
 # In pixels of the menu, the view has them twice as large, both are multiples of the 12.5 of VT323
 TITLE_SIZE = 25
-TITLE_FONT = ImageFont.truetype(str(icons.FONT), TITLE_SIZE * MENU_SCALE)
-LABEL_FONT = ImageFont.truetype(str(icons.FONT), 12.5 * MENU_SCALE)
+TITLE_FONT = ImageFont.truetype(str(sprites.FONT_FILE), TITLE_SIZE * MENU_SCALE)
+LABEL_FONT = ImageFont.truetype(str(sprites.FONT_FILE), 12.5 * MENU_SCALE)
 TITLE_INK = palette.hex_to_rgb(ui.BUTTON_INKS["Normal"]) + (255,)
 # The outline is one pixel of the letters, so the title reads on any background
 TITLE_OUTLINE = round(TITLE_SIZE * MENU_SCALE / 12.5)
@@ -68,8 +67,8 @@ BOARD = ui.panel(TITLE_BOX[2] // MENU_SCALE + 18, TITLE_HEIGHT + 12)
 BOARD_TOP = OPENING_TOP - BEAM - BOARD.height + 1
 TITLE_MIDDLE = OPENING_TOP - BEAM - BOARD.height // 2
 BUTTONS_TOP = OPENING_TOP + (OPENING[1] - BUTTONS_HEIGHT) // 2
-# Colours outside the GDD palette are picked for the menu here.
-# Bands of the sky from the top, the last one at the horizon behind the hill: height and colour.
+# Colors outside the GDD palette are picked for the menu here.
+# Bands of the sky from the top, the last one at the horizon behind the hill: height and color.
 # The horizon is warm, without the gold of a sunset.
 # The bands beside the clouds stay dark, a purple band there would blend with them.
 DUSK_SKY = (
@@ -84,7 +83,7 @@ DUSK_SKY = (
 )
 # Clouds of the game: the sprite and the left bottom corner of its frame, the whole cloud lies in the menu
 CLOUDS = ((1, (6, 24)), (2, (150, 18)), (3, (226, 22)))
-# One colour for the whole cloud, the menu stays calm
+# One color for the whole cloud, the menu stays calm
 CLOUD_COLOR = "6E3F6C"
 # None lies under a cloud, Unity lays the stars over the whole background
 STARS = ((20, 6), (96, 4), (131, 19), (176, 9), (214, 3), (247, 16), (284, 7), (306, 21), (8, 20))
@@ -427,8 +426,8 @@ def animation():
 
 def title():
     """
-    The title with its outline in pixels of the view, smoothed like TextMeshPro, the sprite is centred on the board.
-    Each layer is a colour with the letters as alpha, so the sprite blends over the board like letters drawn on it.
+    The title with its outline in pixels of the view, smoothed like TextMeshPro, the sprite is centered on the board.
+    Each layer is a color with the letters as alpha, so the sprite blends over the board like letters drawn on it.
     """
     image = Image.new("RGBA", (TITLE_BOX[2] - TITLE_BOX[0] + 2 * TITLE_OUTLINE, TITLE_BOX[3] - TITLE_BOX[1] + 2 * TITLE_OUTLINE))
     outline = [((x, y), miner.OUTLINE) for x in (-TITLE_OUTLINE, 0, TITLE_OUTLINE) for y in (-TITLE_OUTLINE, 0, TITLE_OUTLINE)]
@@ -471,7 +470,7 @@ def menu(art, title_image):
 
 
 def exact(view):
-    """A frame of a GIF in the exact colours of a view with 256 colours at most, Pillow maps to a palette only roughly."""
+    """A frame of a GIF in the exact colors of a view with 256 colors at most, Pillow maps to a palette only roughly."""
     colors = [color for _, color in view.getcolors(256)]
     indexes = {color: index for index, color in enumerate(colors)}
     frame = Image.new("P", view.size)
@@ -481,7 +480,7 @@ def exact(view):
 
 
 def changed(view, before):
-    """A frame of the pixels that differ from before in their exact colours, the others transparent at index 0."""
+    """A frame of the pixels that differ from before in their exact colors, the others transparent at index 0."""
     indexes = {}
     frame = Image.new("P", view.size)
     frame.putdata([
@@ -505,8 +504,8 @@ if __name__ == "__main__":
     save()
     PREVIEW.parent.mkdir(parents=True, exist_ok=True)
     views = [frame.convert("RGB") for frame in animation()]
-    # A frame of a GIF holds 256 colours, a view of the menu up to 340 -> the loop starts at the view with the fewest.
-    # Every next frame draws only the pixels that changed, so it needs only their colours.
+    # A frame of a GIF holds 256 colors, a view of the menu up to 340 -> the loop starts at the view with the fewest.
+    # Every next frame draws only the pixels that changed, so it needs only their colors.
     start = min(range(len(views)), key=lambda index: len(views[index].getcolors(VIEW[0] * VIEW[1])))
     views = views[start:] + views[:start]
     frames = [exact(views[0])] + [changed(view, before) for before, view in zip(views, views[1:])]

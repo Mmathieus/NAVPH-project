@@ -1,5 +1,5 @@
 """
-Shared parts of the art scripts: block size, folders, sprite sheets and saving.
+Shared parts of the art scripts: block size, folders, the game font, colors of previews, sprite sheets and saving.
 
 Imported by the art scripts, not run on its own.
 """
@@ -11,6 +11,11 @@ SIZE = 16
 REPOSITORY = Path(__file__).resolve().parent.parent
 SPRITES = REPOSITORY / "MeineMine" / "Assets" / "Sprites"
 PREVIEWS = REPOSITORY / "art" / "previews"
+FONT_FILE = REPOSITORY / "MeineMine" / "Assets" / "Fonts" / "VT323.ttf"
+# Previews lie on a dark ground, names of rows are light gray and names over columns dimmer
+PREVIEW_BACKGROUND = (24, 22, 26)
+PREVIEW_LABEL = (220, 214, 204)
+PREVIEW_CAPTION = (160, 152, 140)
 
 
 def sheet(frames):

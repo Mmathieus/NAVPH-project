@@ -43,6 +43,7 @@ FRAME = (
     "WWWWWWWWWWWWWWWW",
 )
 
+
 def save():
     SPRITES.mkdir(parents=True, exist_ok=True)
     for name, rows in (("Pointer", POINTER), ("CursorFrame", FRAME)):
@@ -87,12 +88,12 @@ def preview():
     gap = 8
     font = ImageFont.load_default(14)
     patches = backgrounds()
-    image = Image.new("RGB", (gap + len(patches) * (patch_size + gap), 40 + patch_size + gap), (24, 22, 26))
+    image = Image.new("RGB", (gap + len(patches) * (patch_size + gap), 40 + patch_size + gap), sprites.PREVIEW_BACKGROUND)
     draw = ImageDraw.Draw(image)
     pointer = miner.template_image(POINTER, COLORS)
     for column, (name, patch) in enumerate(patches.items()):
         left = gap + column * (patch_size + gap)
-        draw.text((left, 12), name, font=font, fill=(160, 152, 140))
+        draw.text((left, 12), name, font=font, fill=sprites.PREVIEW_CAPTION)
         # The tip points into the middle of the patch
         patch.alpha_composite(pointer, (3 * SIZE // 2, 3 * SIZE // 2))
         image.paste(patch.resize((patch_size, patch_size), Image.NEAREST), (left, 40))

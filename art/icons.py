@@ -5,7 +5,7 @@ Run from the repo root: python art/icons.py
 Every icon is 16 x 16 px and shown at the scale of the game like the font, a pixel of an icon is a pixel of the game.
 HUD: coin, carrier on a trip, idle and idle without a route, arrows of its direction, support, torch, ladder, first aid kit.
 The mouse with its right button lit stands for the key of the support.
-Shop: a frame for every tier of the pickaxe, lamp and basket, the carrier on a trip from the HUD, a sticking plaster for the treatment.
+Shop: a frame for every tier of the pickaxe, lamp and basket, the carrier on a trip from the HUD, a bandage for the treatment.
 Support, torch and ladder come from the sprites of art/supplies.py, the pickaxe from its template in art/miner.py.
 Sheets go to MeineMine/Assets/Sprites/Icons/, frames side by side, tiers from the first.
 The preview goes to art/previews/icons.png: every icon, then the HUD at the game's 3x scale, the shop is in art/screens.py.
@@ -24,9 +24,8 @@ from palette import BASE, DARK, LIGHT, LIGHTEST
 
 SIZE = sprites.SIZE
 SPRITES = sprites.SPRITES / "Icons"
-FONT = sprites.REPOSITORY / "MeineMine" / "Assets" / "Fonts" / "VT323.ttf"
 
-# Colours outside the GDD palette are picked for the icons here.
+# Colors outside the GDD palette are picked for the icons here.
 # Red belongs to warnings in the HUD, so the first aid kit is green with a white cross.
 OUTLINE = miner.OUTLINE
 COIN = palette.ramp("E8B23A")
@@ -34,7 +33,7 @@ FIRST_AID = palette.ramp("2F8F4E")
 CROSS = (240, 236, 226, 255)
 CAP = palette.ramp("6A5A4A")
 JACKET = palette.ramp("707A4A")
-TROUSERS = palette.ramp("5A5A62")
+PANTS = palette.ramp("5A5A62")
 WOOD = palette.ramp(palette.WOOD)
 WARNING = palette.ramp(palette.WARNING)
 STRIP = palette.ramp("D49A66")
@@ -49,7 +48,7 @@ CARRIER_MARKS = {
     "s": (miner.SKIN, DARK),
     "J": (JACKET, BASE),
     "j": (JACKET, DARK),
-    "B": (TROUSERS, BASE),
+    "B": (PANTS, BASE),
     "T": (miner.BOOTS, BASE),
     "Z": (miner.BOOTS, DARK),
     "x": (palette.ramp(palette.COAL), LIGHT),
@@ -119,7 +118,7 @@ FIRST_AID_KIT = (
     "................",
 )
 
-# Sticking plaster of the treatment from the bottom left to the top right, lit from the top left.
+# Adhesive bandage of the treatment from the bottom left to the top right, lit from the top left.
 # Digits are tones of the strip and 0 its holes, a, b and c the dark, base and light tone of the pad in the middle.
 # The cross belongs to the first aid kit and a heart would be red like the warnings.
 BANDAGE = (
@@ -143,7 +142,7 @@ BANDAGE = (
 BANDAGE_MARKS = {"a": (PAD, DARK), "b": (PAD, BASE), "c": (PAD, LIGHT), **{str(tone): (STRIP, tone) for tone in range(4)}}
 
 # Direction of a carrier before the countdown, drawn up and turned for down.
-# White with strokes of 1 px like a letter of the font, Unity tints it to the colour of the text.
+# White with strokes of 1 px like a letter of the font, Unity tints it to the color of the text.
 ARROW = (
     "...W...",
     "..WWW..",
@@ -156,7 +155,7 @@ ARROW = (
 
 # Mouse with its right button lit, the key of the support that is placed by the right button.
 # The cable makes it taller than a letter, a mouse as small as a letter read as a zero.
-# White like the arrow, Unity tints it to the colour of the keys.
+# White like the arrow, Unity tints it to the color of the keys.
 MOUSE = (
     "..W....",
     "...W...",
@@ -206,11 +205,12 @@ COIN_ROWS = (4, 8, 10, 10, 12, 12, 12, 12, 10, 10, 8, 4)
 
 
 def colors_of(marks):
+    """Colors of a template from its marks {letter: (ramp, tone)}, O and E in the outline."""
     return {"O": OUTLINE, "E": OUTLINE} | {mark: ramp[tone] for mark, (ramp, tone) in marks.items()}
 
 
 def inside(cells):
-    """Cells whose four neighbours are cells too."""
+    """Cells whose four neighbors are cells too."""
     return {(x, y) for x, y in cells if {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)} <= cells}
 
 
@@ -239,7 +239,7 @@ def coin():
         elif (x, y) not in stamp:
             color = COIN[BASE]
         else:
-            # A stamped ring is shaded the other way round than the rim that stands out
+            # A stamped ring is shaded the other way around than the rim that stands out
             color = COIN[DARK if lit else LIGHT]
         image.putpixel((x, y), color)
     return centered(image)
@@ -273,7 +273,7 @@ def mouse():
 
 
 def tinted(icon, color):
-    """White icon in a colour, the way Unity tints it."""
+    """White icon in a color, the way Unity tints it."""
     image = Image.new("RGBA", icon.size, color)
     image.putalpha(icon.getchannel("A"))
     return image
@@ -399,8 +399,7 @@ def preview(sheets):
     scale = 6
     label_width = 170
     gap = 8
-    background = (24, 22, 26)
-    text = (220, 214, 204)
+    background = sprites.PREVIEW_BACKGROUND
     label_font = ImageFont.load_default(14)
 
     cell = SIZE * scale
@@ -408,15 +407,13 @@ def preview(sheets):
     draw = ImageDraw.Draw(catalog)
     for row, (name, frames) in enumerate(sheets.items()):
         top = gap + row * (cell + gap)
-        draw.text((16, top + cell // 2 - 8), name, font=label_font, fill=text)
+        draw.text((16, top + cell // 2 - 8), name, font=label_font, fill=sprites.PREVIEW_LABEL)
         for column, frame in enumerate(frames):
             # An icon lies on the wood of the panel
             tile = Image.new("RGBA", (SIZE, SIZE), ui.WOOD[BASE])
             tile.alpha_composite(frame)
             catalog.paste(tile.resize((cell, cell), Image.NEAREST), (label_width + column * (cell + gap), top))
 
-    # VT323 at the size of the game, smoothed like TextMeshPro draws it
-    font = ImageFont.truetype(str(FONT), 12.5)
     game = Image.new("RGBA", (360, 68))
     darkness = blocks.build_darkness()
     for y in range(game.height // SIZE + 1):
@@ -424,30 +421,18 @@ def preview(sheets):
             game.paste(darkness[(x + y) % blocks.VARIANTS], (x * SIZE, y * SIZE))
     draw = ImageDraw.Draw(game)
 
-    def slot(left, top, width, icon, label, key="", end=None):
-        """Panel with an icon on the left, a text after it and a key or another icon on the right."""
-        game.alpha_composite(ui.panel(width, SIZE + 4), (left, top))
-        game.alpha_composite(icon, (left + 2, top + 2))
-        draw.text((left + SIZE + 5, top + 3), label, font=font, fill=text)
-        # A key and the icon on the right keep clear of the iron strip of the panel
-        if key:
-            draw.text((left + width - 4, top + 3), key, font=font, fill=(160, 152, 140), anchor="ra")
-        if end:
-            # The icon on the right ends where a key would, without its empty columns
-            game.alpha_composite(end, (left + width - 4 - end.getbbox()[2], top + 2))
-
     # HUD: carriers in the middle at the top, money on the right, supplies with their keys at the bottom
     # A carrier on a trip has the countdown after the icon and the direction on the right like the key of a supply
     on_trip, idle, no_route = sheets["CarrierIcon"]
     up, down = sheets["ArrowIcon"]
     carrier_slots = ((idle, "voľný", None), (on_trip, "12 s", up), (on_trip, "5 s", down), (no_route, "voľný", None))
     for column, (icon, label, direction) in enumerate(carrier_slots):
-        slot(8 + column * 64, 8, 60, icon, label, end=direction)
+        ui.slot(game, 8 + column * 64, 8, 60, icon, label, end=direction)
     # The coin is the label of the money, its sum is on the right like the depth under it in the HUD
-    slot(280, 8, 80, sheets["CoinIcon"][0], "")
-    draw.text((280 + 80 - 5, 8 + 3), "260", font=font, fill=text, anchor="ra")
-    # The support is placed by the right mouse button, the mouse stands for its key in the colour of the keys
-    mouse_key = tinted(sheets["MouseIcon"][0], (160, 152, 140, 255))
+    ui.slot(game, 280, 8, 80, sheets["CoinIcon"][0], "")
+    draw.text((280 + 80 - 5, 8 + 3), "260", font=ui.FONT, fill=ui.TEXT, anchor="ra")
+    # The support is placed by the right mouse button, the mouse stands for its key in the color of the keys
+    mouse_key = tinted(sheets["MouseIcon"][0], ui.KEY)
     supply_slots = (
         ("TorchIcon", "5", "F", None),
         ("SupportIcon", "8", "", mouse_key),
@@ -455,7 +440,7 @@ def preview(sheets):
         ("FirstAidKitIcon", "1", "Q", None),
     )
     for column, (name, count, key, end) in enumerate(supply_slots):
-        slot(8 + column * 76, 40, 72, sheets[name][0], count, key, end)
+        ui.slot(game, 8 + column * 76, 40, 72, sheets[name][0], count, key, end)
 
     game = game.resize((game.width * 3, game.height * 3), Image.NEAREST).convert("RGB")
     result = Image.new("RGB", (max(catalog.width, game.width + 2 * gap), catalog.height + game.height + gap), background)

@@ -155,7 +155,7 @@ def preview(sheets, rocks):
     scale = 6
     label_width = 150
     font = ImageFont.load_default(14)
-    background = (24, 22, 26)
+    background = sprites.PREVIEW_BACKGROUND
     tiles, walls = rocks["Soil"]
 
     def on_wall(frame):
@@ -171,7 +171,7 @@ def preview(sheets, rocks):
     draw = ImageDraw.Draw(catalog)
     top = 16
     for (name, frames), height in zip(sheets.items(), heights):
-        draw.text((16, top + height // 2 - 8), name, font=font, fill=(220, 214, 204))
+        draw.text((16, top + height // 2 - 8), name, font=font, fill=sprites.PREVIEW_LABEL)
         for column, frame in enumerate(frames):
             big = on_wall(frame).resize((frame.width * scale, frame.height * scale), Image.NEAREST)
             catalog.paste(big, (label_width + column * (SIZE * scale + 8), top + height - big.height))

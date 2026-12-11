@@ -7,7 +7,7 @@
     \fill[soil] (0,3) rectangle (40,11);
     % Spoil heap, warehouse, order board and shop, the foundation reaches 2 blocks past both ends
     \fill[foundation] (3,8) rectangle (37,11);
-    % Soil has the grid colour, a darker grid keeps its blocks visible
+    % Soil has the grid color, a darker grid keeps its blocks visible
     \draw[blockgrid,draw=accent!70] (0,-1) grid (40,11);
     % The biggest heap of the game sprite, from the foot at both sides to its top
     \fill[rubble] (5.2,11) -- (8.7,13.25) -- (12.6,11) -- cycle;
@@ -24,6 +24,6 @@
   \node[schemelabel,anchor=south] at (32,15.3) {obchod};
   \node[schemelabel] at (20,9.5) {základ};
   \node[schemelabel] at (20,5.5) {hlina};
-  % Empty margin on the right, the world section below has its ore ranges right of the frame, so both frames share one centre
+  % Empty margin on the right, the world section below has its ore ranges right of the frame, so both frames share one center
   \path (40,0) ++(13.9mm,0);
 \end{tikzpicture}

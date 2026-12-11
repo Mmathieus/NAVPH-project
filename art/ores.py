@@ -215,16 +215,16 @@ def preview(ores, rocks):
     cell = SIZE * scale + 8
     label_width = 150
     font = ImageFont.load_default(14)
-    background = (24, 22, 26)
+    background = sprites.PREVIEW_BACKGROUND
     darkness = blocks.build_darkness()
     columns = 3 + 1 + 3 + 1 + 3
     image = Image.new("RGB", (label_width + columns * cell, 40 + len(ores) * (cell + 6)), background)
     draw = ImageDraw.Draw(image)
     for column, title in ((0, "overlay"), (4, "on rocks"), (8, "light 100 / 55 / 30 %")):
-        draw.text((label_width + column * cell, 12), title, font=font, fill=(160, 152, 140))
+        draw.text((label_width + column * cell, 12), title, font=font, fill=sprites.PREVIEW_CAPTION)
     for row, (name, overlays) in enumerate(ores.items()):
         top = 40 + row * (cell + 6)
-        draw.text((16, top + SIZE * scale // 2 - 8), name, font=font, fill=(220, 214, 204))
+        draw.text((16, top + SIZE * scale // 2 - 8), name, font=font, fill=sprites.PREVIEW_LABEL)
         hosts = HOSTS[name]
         checker = Image.new("RGBA", (SIZE, SIZE))
         checker.putdata([(70, 66, 64, 255) if (x // 4 + y // 4) % 2 else (52, 48, 48, 255) for y in range(SIZE) for x in range(SIZE)])

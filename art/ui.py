@@ -26,8 +26,12 @@ import sprites
 from palette import BASE, DARK, DARKEST, LIGHT, LIGHTEST
 
 SPRITES = sprites.SPRITES / "UI"
+# VT323 at the size of the game, Pillow smooths it like TextMeshPro
+FONT = ImageFont.truetype(str(sprites.FONT_FILE), 12.5)
 
-# Colours outside the GDD palette are picked for the UI here
+# Colors outside the GDD palette are picked for the UI here
+TEXT = (220, 214, 204, 255)
+KEY = (160, 152, 140, 255)
 WOOD_COLOR = "4A3428"
 WOOD_CONTRAST = 0.6
 # Boxes sunk into a panel are the darkest tone of its wood
@@ -71,7 +75,7 @@ def boards():
             for offset in range(random_source.randint(20, 70)):
                 if random_source.random() < 0.06:
                     y = min(bottom, max(top + 1, y + random_source.choice((-1, 1))))
-                # Rare gaps break the line up like real grain, a line wraps round the tile so the fill has no seam
+                # Rare gaps break the line up like real grain, a line wraps around the tile so the fill has no seam
                 if random_source.random() > 0.04:
                     tile.putpixel(((x + offset) % width, y), color)
         # Every board has a butt joint 3/8 of the tile past the one above, joints of 8 boards never meet in a column
@@ -116,10 +120,10 @@ BUTTON_STATES = ("Normal", "Hover", "Pressed", "Disabled")
 # A flat enamel sign, every state is a shade of the face, the face does not move.
 # Hover lightens it, pressing darkens it nearly to black and a disabled one sinks into a dull slate.
 BUTTON_FACES = {"Normal": "2E3440", "Hover": "4A5468", "Pressed": "1E222A", "Disabled": "2A2C31"}
-# Letters are text in Unity, which colours them by state, here they are for the preview.
+# Letters are text in Unity, which colors them by state, here they are for the preview.
 # They light up under the mouse like the face, a disabled button has them in dull brass.
 BUTTON_INKS = {"Normal": "F3C02D", "Hover": "FBD563", "Pressed": "F3C02D", "Disabled": "796D4B"}
-# Size of the button in its sprite, Unity keeps 2 px on every side as they are and the middle is one colour
+# Size of the button in its sprite, Unity keeps 2 px on every side as they are and the middle is one color
 BUTTON_SPRITE_SIZE = 8
 # Height of a button with one row of text, the digits of VT323 are 7 px tall and sit in its middle with 6 px above and below
 BUTTON_HEIGHT = 19
@@ -146,7 +150,7 @@ RECESS_STATES = ("Normal", "Highlighted", "Paper")
 LAMP = palette.ramp(palette.LAMP)
 # Rings inside the dark outline, a row on paper has the build of a completable one in brown
 RINGS = {"Highlighted": LAMP[BASE], "Paper": WOOD[LIGHT]}
-# Size of the recess in its sprite, Unity keeps 2 px on every side as they are and the middle is one colour
+# Size of the recess in its sprite, Unity keeps 2 px on every side as they are and the middle is one color
 RECESS_SPRITE_SIZE = 8
 
 
@@ -155,7 +159,7 @@ def recess(state, width, height):
     Box sunk into a panel, drawn at its size the way Unity slices the sprite.
     Light comes from the top left, so the top and left edge lie in shadow and the bottom and right edge catch the light.
     A highlighted one and a row on paper have a ring inside a dark outline instead.
-    The outline keeps the yellow off the ground round the recess, on the light field of the board screen it ran into it.
+    The outline keeps the yellow off the ground around the recess, on the light field of the board screen it ran into it.
     The edge of the HUD got lost on the paper, a brown ring keeps a row there clear of it.
     """
     image = Image.new("RGBA", (width, height), WOOD[DARKEST])
@@ -205,17 +209,23 @@ def panel(width, height):
     return tiled(PANEL, (BORDER, BORDER), width, height)
 
 
+def slot(image, left, top, width, icon, label, key="", end=None):
+    """Slot of the HUD on an image: a panel with an icon on the left, a text after it and a key or another icon on the right."""
+    image.alpha_composite(panel(width, sprites.SIZE + 4), (left, top))
+    image.alpha_composite(icon, (left + 2, top + 2))
+    draw = ImageDraw.Draw(image)
+    draw.text((left + sprites.SIZE + 5, top + 3), label, font=FONT, fill=TEXT)
+    # A key and the icon on the right keep clear of the iron strip of the panel
+    if key:
+        draw.text((left + width - 4, top + 3), key, font=FONT, fill=KEY, anchor="ra")
+    if end:
+        # The icon on the right ends where a key would, without its empty columns
+        image.alpha_composite(end, (left + width - 4 - end.getbbox()[2], top + 2))
+
+
 def button_sheet():
     """The button sprite in every state of BUTTON_STATES side by side."""
     return sprites.sheet([button(state, BUTTON_SPRITE_SIZE, BUTTON_SPRITE_SIZE) for state in BUTTON_STATES])
-
-
-def save():
-    SPRITES.mkdir(parents=True, exist_ok=True)
-    sprites.save_sprite(PANEL, SPRITES / "Panel.png")
-    sprites.save_sprite(button_sheet(), SPRITES / "Button.png")
-    sprites.save_sprite(recess_sheet(), SPRITES / "Recess.png")
-    sprites.save_sprite(tier_dot_sheet(), SPRITES / "TierDot.png")
 
 
 def recess_sheet():
@@ -228,10 +238,7 @@ TIER_DOT_SIZE = 5
 
 
 def tier_dot(state):
-    """Tier of an upgrade with cut corners: full in the yellow of the lamp when bought, else a ring in the grey of the keys."""
-    # Imported here, hud imports this module for its panels
-    import hud
-
+    """Tier of an upgrade with cut corners: full in the yellow of the lamp when bought, else a ring in the gray of the keys."""
     image = Image.new("RGBA", (TIER_DOT_SIZE, TIER_DOT_SIZE))
     draw = ImageDraw.Draw(image)
     last = TIER_DOT_SIZE - 1
@@ -239,7 +246,7 @@ def tier_dot(state):
         draw.rectangle((0, 0, last, last), fill=LAMP[BASE])
         draw.point((1, 1), fill=LAMP[LIGHTEST])
     else:
-        draw.rectangle((0, 0, last, last), outline=hud.KEY)
+        draw.rectangle((0, 0, last, last), outline=KEY)
     for corner in ((0, 0), (last, 0), (0, last), (last, last)):
         image.putpixel(corner, (0, 0, 0, 0))
     return image
@@ -250,32 +257,37 @@ def tier_dot_sheet():
     return sprites.sheet([tier_dot(state) for state in TIER_DOT_STATES])
 
 
+def save():
+    SPRITES.mkdir(parents=True, exist_ok=True)
+    sprites.save_sprite(PANEL, SPRITES / "Panel.png")
+    sprites.save_sprite(button_sheet(), SPRITES / "Button.png")
+    sprites.save_sprite(recess_sheet(), SPRITES / "Recess.png")
+    sprites.save_sprite(tier_dot_sheet(), SPRITES / "TierDot.png")
+
+
 def preview():
     """
     The sprite and panels of the HUD and a screen as Unity tiles them, under them recesses of the HUD on a panel and rows on paper.
     At the bottom the buttons with a label, all at 3x.
     """
-    # Imported here, icons imports this module for its panels
-    import icons
-
     scale = 3
     gap = 8
-    background = (24, 22, 26)
+    background = sprites.PREVIEW_BACKGROUND
     font = ImageFont.load_default(14)
 
     def on_panel(image):
-        """Recess with the wood of a panel round it, as in the HUD."""
+        """Recess with the wood of a panel around it, as in the HUD."""
         ground = panel(image.width + 8, image.height + 8)
         ground.alpha_composite(image, (4, 4))
         return ground
 
     def on_paper(image):
-        """Row with the paper of a screen round it."""
+        """Row with the paper of a screen around it."""
         ground = Image.new("RGBA", (image.width + 8, image.height + 8), buildings.PAPER[BASE])
         ground.alpha_composite(image, (4, 4))
         return ground
 
-    def column(name, image):
+    def item_width(name, image):
         """Width of an item in a row, a narrow sprite gets the width of its name."""
         return max(image.width * scale, round(font.getlength(name)))
 
@@ -305,7 +317,7 @@ def preview():
         "RGB",
         (
             max(
-                max(gap + sum(column(name, image) + gap for name, image in items) for items in rows),
+                max(gap + sum(item_width(name, image) + gap for name, image in items) for items in rows),
                 80 + len(BUTTON_STATES) * cell
             ),
             sum(heights) + 24 + len(grounds) * row
@@ -317,30 +329,29 @@ def preview():
     for items, items_height in zip(rows, heights):
         left = gap
         for name, image in items:
-            draw.text((left, top + 4), name, font=font, fill=(160, 152, 140))
+            draw.text((left, top + 4), name, font=font, fill=sprites.PREVIEW_CAPTION)
             big = image.resize((image.width * scale, image.height * scale), Image.NEAREST)
             result.paste(big, (left, top + 24), big)
-            left += column(name, image) + gap
+            left += item_width(name, image) + gap
         top += items_height
     for column, state in enumerate(BUTTON_STATES):
-        draw.text((80 + column * cell, top + 4), state, font=font, fill=(160, 152, 140))
-    label_font = ImageFont.truetype(str(icons.FONT), 12.5)
+        draw.text((80 + column * cell, top + 4), state, font=font, fill=sprites.PREVIEW_CAPTION)
     top += 24
     for ground_name, ground in grounds:
-        draw.text((gap, top + 4), ground_name, font=font, fill=(200, 192, 180))
+        draw.text((gap, top + 4), ground_name, font=font, fill=sprites.PREVIEW_LABEL)
         draw.rectangle((80, top, 80 + len(BUTTON_STATES) * cell - 1, top + row - 1), fill=ground)
         for column, state in enumerate(BUTTON_STATES):
             image = button(state, width, height)
-            # Unity centres the label on its cap height of 7 px, the baseline lies 6 px above the bottom
+            # Unity centers the label on its cap height of 7 px, the baseline lies 6 px above the bottom
             ImageDraw.Draw(image).text(
                 (image.width // 2, height - 6),
                 label,
-                font=label_font,
+                font=FONT,
                 fill=palette.hex_to_rgb(BUTTON_INKS[state]),
                 anchor="ms"
             )
             big = image.resize((image.width * scale, image.height * scale), Image.NEAREST)
-            # Half the gap of ground round every button
+            # Half the gap of ground around every button
             result.paste(big, (80 + column * cell + gap * scale // 2, top + gap * scale // 2), big)
         top += row
     sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)

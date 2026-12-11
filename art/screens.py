@@ -3,7 +3,7 @@ Sketch of the screens of the contract board, the shop, the pause and the windows
 
 Run from the repo root: python art/screens.py
 The layout is the Screens canvas of the Game scene: a field of 320 x 180 in the middle of the view.
-A frame of beams in the dark wood of the HUD lies round the field.
+A frame of beams in the dark wood of the HUD lies around the field.
 The field is the paper of the notes on the board, in the shop it is a price list.
 The frame with the paper is one sprite for every screen and window, MeineMine/Assets/Sprites/UI/ScreenFrame.png.
 The dots of the end screen statistics are MeineMine/Assets/Sprites/UI/Leader.png, Unity tiles one dot with its gap.
@@ -49,9 +49,9 @@ FIELD_POSITION = (BEAM + OVERHANG, BEAM)
 # Border of the frame sprite in Unity at the sides and at the top and bottom, it reaches up to the paper
 FRAME_BORDER = FIELD_POSITION
 SCALE = 2
-FONT = hud.FONT
-TEXT = hud.TEXT
-KEY = hud.KEY
+FONT = ui.FONT
+TEXT = ui.TEXT
+KEY = ui.KEY
 # Text straight on the paper has the dark outline of items
 INK = miner.OUTLINE
 OUTLINE = miner.OUTLINE
@@ -60,18 +60,12 @@ OUTLINE = miner.OUTLINE
 BEAMS = palette.ramp(ui.WOOD_COLOR, 0.9)
 PAPER = buildings.PAPER
 
-# The game moment of the HUD sketch in art/hud.py
-CONTRACTS = (
-    ((("Striebro", 5, 5), ("Železo", 10, 10), ("Žula", 20, 20)), 235),
-    ((("Zlato", 4, 10), ("Striebro", 5, 5)), 375),
-    ((("Diamant", 0, 5),), 400),
-)
 # Rows of the board: the margin under the last one is the margin at the sides
 BOARD_ROW = (308, 46)
 BOARD_ROWS_TOP = 20
 BOARD_ROWS_STEP = 54
 # Money of the HUD sketch, a button with a higher price is disabled
-MONEY = 260
+MONEY = hud.MONEY
 # Name, icon, tiers, bought tiers and the price of the next one
 UPGRADES = (
     ("Krompáč", "PickaxeIcon", 4, 3, 300),
@@ -88,7 +82,7 @@ SUPPLIES = (
     ("Lekárnička", "FirstAidKitIcon", "1/1", 75, True),
 )
 # Health of the HUD sketch and the price of the treatment
-TREATMENT = ("80/100", 20)
+TREATMENT = (f"{hud.HEALTH}/{hud.MAX_HEALTH}", 20)
 # Rows of the shop: upgrades and the carrier on the left, supplies on the right
 SHOP_ROW = (151, 27)
 SHOP_COLUMNS = (6, 163)
@@ -97,7 +91,7 @@ SHOP_ROWS_STEP = 31
 # The treatment alone in the middle under both columns, the margin under it is the margin at the sides
 TREATMENT_ROW = ((FIELD[0] - SHOP_ROW[0]) // 2, FIELD[1] - 6 - SHOP_ROW[1])
 SHOP_BUTTON_WIDTH = 30
-# A disabled button dims its coin by the share its text dims, Unity tints the coin Image with this colour
+# A disabled button dims its coin by the share its text dims, Unity tints the coin Image with this color
 DISABLED_COIN_TINT = tuple(
     min(255, round(255 * disabled / normal))
     for disabled, normal in zip(palette.hex_to_rgb(ui.BUTTON_INKS["Disabled"]), palette.hex_to_rgb(ui.BUTTON_INKS["Normal"]))
@@ -180,8 +174,6 @@ MANY_LOST_PIECES = (
 TEXT_WIDTH = FIELD[0] - 2 * WINDOW_MARGIN
 # A label and its number on one line without a colon are two spaces of VT323 apart (Splnené, Bezplatné záchrany)
 LABEL_GAP = 10
-# Background of the sheet with all tips, the dark of the HUD preview
-SHEET = (24, 22, 26)
 # Settings of GDD 7.1: a volume from 0 to 100 or whether a switch is on
 SETTINGS = (
     ("Hudba", 70),
@@ -194,7 +186,7 @@ SLIDER_HEIGHT = 9
 HANDLE = (7, 13)
 SWITCH_SIZE = 11
 # End screen of GDD 7.1, the title is twice the 12.5 of VT323
-TITLE_FONT = ImageFont.truetype(str(icons.FONT), 25)
+TITLE_FONT = ImageFont.truetype(str(sprites.FONT_FILE), 25)
 STATISTICS = ("Čas hry", "Najväčšia hĺbka", "Vykopané bloky", "Splnené zákazky", "Zarobené peniaze", "Nehody")
 # Each ending: the title, the sentence on its reason and the statistics of a game that ended so.
 # A miner dies after spending all 3 free rescues, so that game has at least 4 accidents.
@@ -220,7 +212,7 @@ def write(draw, left, top, text, color, width=0):
 
 
 def put_button(image, left, top, width, label, enabled):
-    """Enamel button with its label, Unity centres the label on its cap height of 7 px."""
+    """Enamel button with its label, Unity centers the label on its cap height of 7 px."""
     state = "Normal" if enabled else "Disabled"
     button = ui.button(state, width, ui.BUTTON_HEIGHT)
     ImageDraw.Draw(button).text(
@@ -234,7 +226,7 @@ def put_button(image, left, top, width, label, enabled):
 
 
 # Reward of a board row, a word over the coin and sum, left edge and top of the word's text box in the row.
-# The block is centred between the counts of the items, which end at 112, and the button at 232, for a sum of 3 digits.
+# The block is centered between the counts of the items, which end at 112, and the button at 232, for a sum of 3 digits.
 # Vertically its middle is the middle of the button.
 REWARD_LEFT = 156
 REWARD_TOP = 8
@@ -262,12 +254,12 @@ def board_content(image, coin):
     count_left = FIELD[0] - 6 - part_width(completed)
     write(draw, count_left - LABEL_GAP - part_width("Splnené"), 4, "Splnené", INK)
     write(draw, count_left, 4, completed, INK)
-    for index, (items, reward) in enumerate(CONTRACTS):
+    for index, (items, reward) in enumerate(hud.CONTRACTS):
         left, top = 6, BOARD_ROWS_TOP + index * BOARD_ROWS_STEP
         completable = all(have >= need for _, have, need in items)
         image.alpha_composite(ui.recess("Highlighted" if completable else "Paper", *BOARD_ROW), (left, top))
         for line, (name, have, need) in enumerate(items):
-            # The main item names the contract, the others are grey as in the HUD
+            # The main item names the contract, the others are gray as in the HUD
             color = TEXT if line == 0 else KEY
             write(draw, left + 4, top + 3 + line * 11, name, color)
             write(draw, left + 76, top + 3 + line * 11, f"{have}/{need}", color, 36)
@@ -285,8 +277,7 @@ def shop_row(image, left, top, icon, name, state, price, enabled):
     image.alpha_composite(icon, (left + 4, top + (height - icon.height) // 2))
     button_left, button_top = left + width - 4 - SHOP_BUTTON_WIDTH, top + 4
     # The digits of the text sit on the digits of the price, 6 px under the top of the button
-    digits_top, digits_bottom = FONT.getbbox("0")[1::2]
-    text_top = button_top + 6 - digits_top
+    text_top = button_top + 6 - DIGITS_TOP
     draw = ImageDraw.Draw(image)
     write(draw, left + 24, text_top, name, TEXT)
     state_right = button_left - 6
@@ -294,7 +285,7 @@ def shop_row(image, left, top, icon, name, state, price, enabled):
         write(draw, left, text_top, state, TEXT, state_right - left)
     else:
         tiers, bought = state
-        middle = text_top + (digits_top + digits_bottom) // 2
+        middle = text_top + (DIGITS_TOP + DIGITS_BOTTOM) // 2
         # Dots 2 px apart, their middle on the middle of the digits
         step = ui.TIER_DOT_SIZE + 2
         for tier in range(tiers):
@@ -384,7 +375,7 @@ def framed(field):
 
 
 def specked(ramp, shares, seed, size):
-    """Field of a base colour with specks of its lighter and darker tone, in the given shares of base, light and dark."""
+    """Field of a base color with specks of its lighter and darker tone, in the given shares of base, light and dark."""
     random_source = random.Random(seed)
     image = Image.new("RGBA", size)
     for y in range(size[1]):
@@ -440,7 +431,7 @@ def pause_content(image, coin, rescue):
     write(draw, box_left, 4, "Ovládanie", INK)
     image.alpha_composite(ui.recess("Paper", box_width, box_height), (box_left, box_top))
     for row, (key, action) in enumerate(CONTROLS):
-        # The key is grey as in the HUD, the action has the colour of the text
+        # The key is gray as in the HUD, the action has the color of the text
         row_top = box_top + 4 + row * CONTROLS_STEP
         write(draw, box_left + 8, row_top, key, KEY)
         write(draw, box_left + 80, row_top, action, TEXT)
@@ -453,7 +444,7 @@ def slider(image, left, top, width, volume):
     """
     image.alpha_composite(ui.recess("Paper", width, SLIDER_HEIGHT), (left, top))
     end = left + HANDLE[0] // 2 + round((width - HANDLE[0]) * volume / 100)
-    # The yellow of the switch and the bought tiers, the white of the HUD bars has nearly the colour of the paper
+    # The yellow of the switch and the bought tiers, the white of the HUD bars has nearly the color of the paper
     ImageDraw.Draw(image).rectangle((left + 2, top + 2, end, top + SLIDER_HEIGHT - 3), fill=ui.LAMP[BASE])
     image.alpha_composite(
         ui.button("Normal", *HANDLE),
@@ -474,19 +465,18 @@ def settings_content(image):
     """Title, a row for each setting with its label on the paper and the control on the right, Back at the bottom in the middle."""
     draw = ImageDraw.Draw(image)
     write(draw, 6, 4, "Nastavenia", INK)
-    digits_top = FONT.getbbox("0")[1]
     number_width = round(FONT.getlength("100"))
     for row, (label, value) in enumerate(SETTINGS):
         top = 20 + row * PAUSE_BUTTONS_STEP
         middle = top + ui.BUTTON_HEIGHT // 2
         # The digits of the label sit on the middle of the row as on a button
-        write(draw, 6, top + 6 - digits_top, label, INK)
+        write(draw, 6, top + 6 - DIGITS_TOP, label, INK)
         if isinstance(value, bool):
             switch(image, SETTINGS_CONTROLS_LEFT, middle, value)
         else:
             width = FIELD[0] - 6 - number_width - 6 - SETTINGS_CONTROLS_LEFT
             slider(image, SETTINGS_CONTROLS_LEFT, middle - SLIDER_HEIGHT // 2, width, value)
-            write(draw, FIELD[0] - 6 - number_width, top + 6 - digits_top, str(value), INK, number_width)
+            write(draw, FIELD[0] - 6 - number_width, top + 6 - DIGITS_TOP, str(value), INK, number_width)
     put_button(image, (FIELD[0] - WINDOW_BUTTON_WIDTH) // 2, FIELD[1] - 6 - ui.BUTTON_HEIGHT, WINDOW_BUTTON_WIDTH, "Späť", True)
 
 
@@ -522,6 +512,7 @@ def parts_of(line):
 
 
 def part_width(part):
+    """Width of a part of a line in px: a text, a gap or the picture of an icon without its empty edge."""
     if isinstance(part, str):
         return round(FONT.getlength(part))
     if isinstance(part, int):
@@ -628,7 +619,7 @@ def dimmed(view):
     return image
 
 
-def centred(view, window):
+def centered(view, window):
     image = view.copy()
     image.alpha_composite(window, ((image.width - window.width) // 2, (image.height - window.height) // 2))
     return image
@@ -639,7 +630,7 @@ def tip_sheet():
     windows = [tip_window(sentences) for sentences in TIPS]
     gap = 8
     width = max(window.width for window in windows) + 2 * gap
-    image = Image.new("RGBA", (width, sum(window.height + gap for window in windows) + gap), SHEET)
+    image = Image.new("RGBA", (width, sum(window.height + gap for window in windows) + gap), sprites.PREVIEW_BACKGROUND)
     top = gap
     for window in windows:
         image.alpha_composite(window, ((width - window.width) // 2, top))
@@ -650,7 +641,7 @@ def tip_sheet():
 def under_each_other(views):
     """Previews of the whole view under each other, 8 px of the sheet between them."""
     gap = 8
-    image = Image.new("RGBA", (views[0].width, len(views) * (views[0].height + gap) - gap), SHEET)
+    image = Image.new("RGBA", (views[0].width, len(views) * (views[0].height + gap) - gap), sprites.PREVIEW_BACKGROUND)
     for row, view in enumerate(views):
         image.alpha_composite(view, (0, row * (view.height + gap)))
     return image
@@ -675,7 +666,7 @@ def end_screens(coin):
     for ending in ENDINGS:
         image = paper()
         end_content(image, coin, ending)
-        views.append(centred(menu_view, framed(image)))
+        views.append(centered(menu_view, framed(image)))
     save_preview(under_each_other(views), sprites.PREVIEWS / "screens_end.png")
 
 
@@ -709,23 +700,23 @@ def preview():
         content(image)
         screens[name] = framed(image)
     for name, screen in screens.items():
-        save_preview(centred(dimmed(view), screen), sprites.PREVIEWS / f"screens_{name}.png")
+        save_preview(centered(dimmed(view), screen), sprites.PREVIEWS / f"screens_{name}.png")
     # The pause in each state of the rescue button under each other
     pauses = []
     for rescue in RESCUES:
         image = paper()
         pause_content(image, coin, rescue)
         pauses.append(framed(image))
-    sheet = Image.new("RGBA", (WINDOW[0] + 16, len(pauses) * (WINDOW[1] + 8) + 8), SHEET)
+    sheet = Image.new("RGBA", (WINDOW[0] + 16, len(pauses) * (WINDOW[1] + 8) + 8), sprites.PREVIEW_BACKGROUND)
     for row, pause in enumerate(pauses):
         sheet.alpha_composite(pause, (8, 8 + row * (WINDOW[1] + 8)))
     save_preview(sheet, sprites.PREVIEWS / "screens_rescue.png")
     mine = dimmed(hud.hud(hud.mine(), sheets))
-    save_preview(centred(mine, tip_window(TIPS[CEILING_TIP])), sprites.PREVIEWS / "screens_tip.png")
+    save_preview(centered(mine, tip_window(TIPS[CEILING_TIP])), sprites.PREVIEWS / "screens_tip.png")
     save_preview(tip_sheet(), sprites.PREVIEWS / "screens_tips.png")
     # The summary over the surface the miner wakes up on, the rescue paid in money over the one that spent a free rescue
     summaries = [
-        centred(dimmed(view), dialog_window(summary_lines(rescue, coin, pieces), SUMMARY_BUTTONS))
+        centered(dimmed(view), dialog_window(summary_lines(rescue, coin, pieces), SUMMARY_BUTTONS))
         for rescue, pieces in (("paid", LOST_PIECES), ("free", MANY_LOST_PIECES))
     ]
     save_preview(under_each_other(summaries), sprites.PREVIEWS / "screens_summary.png")
@@ -734,7 +725,7 @@ def preview():
     for rescue, sentences in QUESTIONS:
         image = paper()
         pause_content(image, coin, rescue)
-        questions.append(centred(dimmed(centred(dimmed(view), framed(image))), dialog_window(sentences, QUESTION_BUTTONS)))
+        questions.append(centered(dimmed(centered(dimmed(view), framed(image))), dialog_window(sentences, QUESTION_BUTTONS)))
     save_preview(under_each_other(questions), sprites.PREVIEWS / "screens_questions.png")
     end_screens(coin)
 

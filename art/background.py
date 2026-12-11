@@ -569,7 +569,6 @@ def preview(sheets, building_sheets):
     scale = 2
     label_width = 150
     font = ImageFont.load_default(14)
-    background = (24, 22, 26)
 
     def enlarged(image, factor):
         on_sky = Image.new("RGBA", image.size, SKY)
@@ -593,12 +592,12 @@ def preview(sheets, building_sheets):
             label_width + max(sum(image.width + 16 for image in images) for _, images in rows),
             16 + sum(max(image.height for image in images) + 16 for _, images in rows),
         ),
-        background
+        sprites.PREVIEW_BACKGROUND
     )
     draw = ImageDraw.Draw(result)
     top = 16
     for name, images in rows:
-        draw.text((16, top + 4), name, font=font, fill=(220, 214, 204))
+        draw.text((16, top + 4), name, font=font, fill=sprites.PREVIEW_LABEL)
         left = label_width
         for image in images:
             result.paste(image, (left, top))

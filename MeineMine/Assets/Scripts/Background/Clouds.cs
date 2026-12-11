@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Lets the wind carry the clouds round a loop around the camera, the camera passes them slower than the mountains</summary>
+    /// <summary>Lets the wind carry the clouds along a loop around the camera, the camera passes them slower than the mountains</summary>
     public class Clouds : MonoBehaviour
     {
         [SerializeField] private CameraFollow _camera;
@@ -47,7 +47,7 @@ namespace MeineMine
             {
                 // The wind carries the cloud along the loop, the camera passes it by _scroll of its movement
                 float place = Mathf.Repeat(_starts[i] + _windSpeed * Time.unscaledTime - _scroll * cameraX, _loop);
-                // The loop is centred on the camera -> a cloud jumps round it out of sight
+                // The loop is centered on the camera -> a cloud jumps around it out of sight
                 _clouds[i].position = new Vector3(cameraX - _loop / 2 + place, _clouds[i].position.y, _clouds[i].position.z);
             }
         }

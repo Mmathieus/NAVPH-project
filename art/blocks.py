@@ -497,7 +497,7 @@ def preview(rocks):
     scale = 6
     label_width = 150
     font = ImageFont.load_default(14)
-    background = (24, 22, 26)
+    background = sprites.PREVIEW_BACKGROUND
     rubble = build_rubble()
     foundation_tiles = build_foundation()
     grass_tiles = build_grass()
@@ -522,7 +522,7 @@ def preview(rocks):
     draw = ImageDraw.Draw(catalog)
     for row, (name, (tiles, walls)) in enumerate(catalog_rows):
         top = 16 + row * (SIZE * scale + 12)
-        draw.text((16, top + SIZE * scale // 2 - 8), name, font=font, fill=(220, 214, 204))
+        draw.text((16, top + SIZE * scale // 2 - 8), name, font=font, fill=sprites.PREVIEW_LABEL)
         for column, tile in enumerate(tiles + [None] + walls):
             if tile is not None:
                 big = tile.resize((SIZE * scale, SIZE * scale), Image.NEAREST)
@@ -535,7 +535,7 @@ def preview(rocks):
     extras_draw = ImageDraw.Draw(extras)
     for row, (name, frames) in enumerate(rows_of_extras):
         top = row * (SIZE * scale_small + 12)
-        extras_draw.text((16, top + SIZE * scale_small // 2 - 8), name, font=font, fill=(220, 214, 204))
+        extras_draw.text((16, top + SIZE * scale_small // 2 - 8), name, font=font, fill=sprites.PREVIEW_LABEL)
         for column, frame in enumerate(frames):
             under = Image.new("RGBA", (SIZE, SIZE), (128, 124, 120, 255))
             under.alpha_composite(frame)

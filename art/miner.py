@@ -470,7 +470,6 @@ def preview(sheets, rocks):
     scale = 3
     label_width = 150
     font = ImageFont.load_default(14)
-    background = (24, 22, 26)
     tiles, walls = rocks["Soil"]
     tunnel = Image.new("RGBA", (CELL, CELL + SIZE))
     for x in range(CELL // SIZE):
@@ -505,11 +504,11 @@ def preview(sheets, rocks):
         rows.append((f"pickaxe {tier}", [frame(alone)] + [frame(standing, body_frame) for body_frame in bodies] + [climbing]))
 
     frame_width, frame_height = CELL * scale, (CELL + SIZE) * scale
-    image = Image.new("RGB", (label_width + 8 * (frame_width + 8), 16 + len(rows) * (frame_height + 12)), background)
+    image = Image.new("RGB", (label_width + 8 * (frame_width + 8), 16 + len(rows) * (frame_height + 12)), sprites.PREVIEW_BACKGROUND)
     draw = ImageDraw.Draw(image)
     for row, (label, frames) in enumerate(rows):
         top = 16 + row * (frame_height + 12)
-        draw.text((16, top + frame_height // 2 - 8), label, font=font, fill=(220, 214, 204))
+        draw.text((16, top + frame_height // 2 - 8), label, font=font, fill=sprites.PREVIEW_LABEL)
         for column, picture in enumerate(frames):
             image.paste(picture, (label_width + column * (frame_width + 8), top))
     sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)

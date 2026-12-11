@@ -6,7 +6,7 @@ Only a preview, the panels are tiled from the sprite the way Unity draws it.
 The layout is the HUD of the game, GDD 7.2.
 The preview goes to art/previews/hud.png: the surface on the left and the mine on the right, at 2x.
 """
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 import background
 import blocks
@@ -19,13 +19,26 @@ import ui
 SIZE = sprites.SIZE
 VIEW = background.VIEW
 SCALE = 2
-FONT = ImageFont.truetype(str(icons.FONT), 12.5)
+FONT = ui.FONT
 
-# Colours outside the GDD palette are picked for the HUD here
-TEXT = (220, 214, 204, 255)
-KEY = (160, 152, 140, 255)
+TEXT = ui.TEXT
+KEY = ui.KEY
 # Bars stay white as in the game, red is for warnings only
 BAR = TEXT
+
+# The game moment of every sketch as in the GDD: 8 contracts completed, 3 carriers, depth 82
+HEALTH = 80
+MAX_HEALTH = 100
+BASKET_PIECES = 26
+BASKET_CAPACITY = 40
+MONEY = 260
+DEPTH = 82
+# Contracts on the board: items as name, pieces in the warehouse and pieces needed, then the reward
+CONTRACTS = (
+    ((("Striebro", 5, 5), ("Železo", 10, 10), ("Žula", 20, 20)), 235),
+    ((("Zlato", 4, 10), ("Striebro", 5, 5)), 375),
+    ((("Diamant", 0, 5),), 400),
+)
 
 
 def hud(view, sheets):
@@ -52,40 +65,25 @@ def hud(view, sheets):
             image.alpha_composite(label, (left + 2, top + 2))
         draw.text((left + width - 5, top + 3), value, font=FONT, fill=TEXT, anchor="ra")
 
-    def slot(left, top, width, icon, label, key="", end=None):
-        """Panel with an icon on the left, a text after it and a key or another icon on the right, as in art/icons.py."""
-        put(left, top, width, SIZE + 4)
-        image.alpha_composite(icon, (left + 2, top + 2))
-        draw.text((left + SIZE + 5, top + 3), label, font=FONT, fill=TEXT)
-        if key:
-            draw.text((left + width - 4, top + 3), key, font=FONT, fill=KEY, anchor="ra")
-        if end:
-            image.alpha_composite(end, (left + width - 4 - end.getbbox()[2], top + 2))
-
     # Top: health on the left, the basket right after it and the carriers after the basket
     # A row of 4 carriers ends in the middle of the screen, before the money
-    bar(4, 4, 120, "Zdravie", "80", 0.8)
-    bar(128, 4, 120, "Kôš", "26/40", 26 / 40)
+    bar(4, 4, 120, "Zdravie", str(HEALTH), HEALTH / MAX_HEALTH)
+    bar(128, 4, 120, "Kôš", f"{BASKET_PIECES}/{BASKET_CAPACITY}", BASKET_PIECES / BASKET_CAPACITY)
     on_trip, idle, _ = sheets["CarrierIcon"]
-    # The arrow reads as a letter of the countdown -> in the colour of the text, as in the game
+    # The arrow reads as a letter of the countdown -> in the color of the text, as in the game
     up, down = (icons.tinted(arrow, TEXT) for arrow in sheets["ArrowIcon"])
     for column, (icon, label, direction) in enumerate(((idle, "voľný", None), (on_trip, "12 s", up), (on_trip, "5 s", down))):
-        slot(252 + column * 64, 4, 60, icon, label, end=direction)
+        ui.slot(image, 252 + column * 64, 4, 60, icon, label, end=direction)
 
     # Right: money and depth, under them the contracts, the first one can be completed
     # The coin is the label of the money, its sum ends on the same edge as the depth and the contracts
-    field(556, 4, 80, sheets["CoinIcon"][0], "260")
-    field(556, 28, 80, "Hĺbka", "82")
-    contracts = (
-        (("Striebro", 5, 5), ("Železo", 10, 10), ("Žula", 20, 20)),
-        (("Zlato", 4, 10), ("Striebro", 5, 5)),
-        (("Diamant", 0, 5),),
-    )
+    field(556, 4, 80, sheets["CoinIcon"][0], str(MONEY))
+    field(556, 28, 80, "Hĺbka", str(DEPTH))
     # Every contract has room for 3 items, so the panel keeps its size
     height = 37
-    put(536, 52, 100, 18 + len(contracts) * (height + 3) + 1)
+    put(536, 52, 100, 18 + len(CONTRACTS) * (height + 3) + 1)
     draw.text((541, 55), "Zákazky", font=FONT, fill=TEXT)
-    for index, items in enumerate(contracts):
+    for index, (items, _) in enumerate(CONTRACTS):
         top = 70 + index * (height + 3)
         completable = all(have >= need for _, have, need in items)
         image.alpha_composite(ui.recess("Highlighted" if completable else "Normal", 92, height), (540, top))
@@ -101,7 +99,7 @@ def hud(view, sheets):
         ("FirstAidKitIcon", "1", "Q", None),
     )
     for column, (name, count, key, end) in enumerate(supplies):
-        slot(170 + column * 76, VIEW[1] - 4 - SIZE - 4, 72, sheets[name][0], count, key, end)
+        ui.slot(image, 170 + column * 76, VIEW[1] - 4 - SIZE - 4, 72, sheets[name][0], count, key, end)
     return image
 
 
@@ -128,7 +126,7 @@ def preview():
     views = (background.surface_view(background.build(), background.world_front(buildings.build())), mine())
     gap = 16
     width, height = VIEW[0] * SCALE, VIEW[1] * SCALE
-    result = Image.new("RGB", (len(views) * (width + gap) + gap, height + 2 * gap), (24, 22, 26))
+    result = Image.new("RGB", (len(views) * (width + gap) + gap, height + 2 * gap), sprites.PREVIEW_BACKGROUND)
     for column, view in enumerate(views):
         frame = hud(view, sheets).resize((width, height), Image.NEAREST).convert("RGB")
         result.paste(frame, (gap + column * (width + gap), gap))

@@ -491,7 +491,7 @@ def preview(sheets, rocks):
     scale = 3
     label_width = 150
     font = ImageFont.load_default(14)
-    background = (24, 22, 26)
+    background = sprites.PREVIEW_BACKGROUND
     sky = palette.hex_to_rgb(palette.SKY) + (255,)
     foundation_tiles = blocks.build_foundation()
     grass_tiles = blocks.build_grass()
@@ -523,7 +523,7 @@ def preview(sheets, rocks):
     draw = ImageDraw.Draw(catalog)
     top = 16
     for name, images in rows:
-        draw.text((16, top + images[0].height // 2 - 8), name, font=font, fill=(220, 214, 204))
+        draw.text((16, top + images[0].height // 2 - 8), name, font=font, fill=sprites.PREVIEW_LABEL)
         left = label_width
         for image in images:
             catalog.paste(image, (left, top))

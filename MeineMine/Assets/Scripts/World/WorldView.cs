@@ -85,14 +85,14 @@ namespace MeineMine
         private void OnCellChanged(Vector2Int cell)
         {
             DrawCell(cell);
-            // The edges of the neighbours depend on whether this cell is dug, in the margin too
+            // The edges of the neighbors depend on whether this cell is dug, in the margin too
             foreach (Vector2Int side in EdgeSides)
             {
-                Vector2Int neighbour = cell + side;
-                // Only the sky has no edge, every other neighbour of a cell in the world lies in the world or in the margin
-                if (neighbour.y < _world.Height)
+                Vector2Int neighbor = cell + side;
+                // Only the sky has no edge, every other neighbor of a cell in the world lies in the world or in the margin
+                if (neighbor.y < _world.Height)
                 {
-                    _edges.SetTile((Vector3Int)neighbour, EdgeTileOf(neighbour));
+                    _edges.SetTile((Vector3Int)neighbor, EdgeTileOf(neighbor));
                 }
             }
         }
@@ -163,11 +163,11 @@ namespace MeineMine
             int mask = 0;
             for (int side = 0; side < EdgeSides.Length; side++)
             {
-                Vector2Int neighbour = cell + EdgeSides[side];
+                Vector2Int neighbor = cell + EdgeSides[side];
                 // The sky above the surface is neither solid nor dug -> no shadow under it and no edge on the grass
                 bool isOpposite = isDug
-                    ? !_rubbleFalls.LooksEmpty(neighbour)
-                    : _world.IsInside(neighbour) && _rubbleFalls.LooksEmpty(neighbour);
+                    ? !_rubbleFalls.LooksEmpty(neighbor)
+                    : _world.IsInside(neighbor) && _rubbleFalls.LooksEmpty(neighbor);
                 if (isOpposite)
                 {
                     mask |= 1 << side;
