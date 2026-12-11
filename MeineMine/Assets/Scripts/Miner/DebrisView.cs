@@ -3,7 +3,7 @@ using UnityEngine.Tilemaps;
 
 namespace MeineMine
 {
-    /// <summary>Throws chips of the dug block toward the miner at every hit, each in the colour of one pixel of the block</summary>
+    /// <summary>Throws chips of the dug block toward the miner at every hit, each in the color of one pixel of the block</summary>
     public class DebrisView : MonoBehaviour
     {
         // Blocks from the feet of the miner to the middle of the body, 2 blocks tall
@@ -14,9 +14,9 @@ namespace MeineMine
         [Tooltip("Its Hit comes at the hits before the one that digs the block out")]
         [SerializeField] private MinerAnimation _animation;
         [SerializeField] private MinerMovement _movement;
-        [Tooltip("Rock, grass and rubble, their sprites give the colours of the chips")]
+        [Tooltip("Rock, grass and rubble, their sprites give the colors of the chips")]
         [SerializeField] private Tilemap _blocks;
-        [Tooltip("Ore overlays, a chip from a grain of the ore takes its colour")]
+        [Tooltip("Ore overlays, a chip from a grain of the ore takes its color")]
         [SerializeField] private Tilemap _ores;
         [Tooltip("Rubble still falling into the dug cell, Blocks shows the back wall there")]
         [SerializeField] private Tilemap _fallingRubble;
@@ -85,7 +85,7 @@ namespace MeineMine
             }
         }
 
-        // A chip starts at a random pixel of the sprite, in its colour
+        // A chip starts at a random pixel of the sprite, in its color
         private void ThrowChip(Vector2Int cell, Sprite sprite, Vector2 toMiner)
         {
             Vector2Int pixel = _pixels.RandomOpaque(sprite);

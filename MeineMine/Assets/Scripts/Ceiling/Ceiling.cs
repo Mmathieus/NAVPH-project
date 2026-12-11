@@ -361,7 +361,7 @@ namespace MeineMine
         }
 
         // The whole pile above the lowest piece falls, piece by piece from the bottom, each onto the one before.
-        // Every piece keeps its rock -> the pile keeps the colours it fell with, in the same order.
+        // Every piece keeps its rock -> the pile keeps the colors it fell with, in the same order.
         private void Pour(Vector2Int lowest)
         {
             Vector2Int landing = LandingOf(lowest);

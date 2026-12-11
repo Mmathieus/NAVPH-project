@@ -4,7 +4,8 @@ using UnityEngine.UI;
 
 namespace MeineMine
 {
-    /// <summary>Colours the label of a button by the state whose sprite the button shows</summary>
+    /// <summary>Colors the label of a button by the state whose sprite the button shows</summary>
+    [RequireComponent(typeof(Button))]
     public class ButtonLabel : MonoBehaviour
     {
         [Tooltip("Text of the button, its child")]

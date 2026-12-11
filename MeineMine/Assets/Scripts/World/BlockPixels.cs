@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Pixels of block sprites, their colours read from the texture once for each sprite</summary>
+    /// <summary>Pixels of block sprites, their colors read from the texture once for each sprite</summary>
     public class BlockPixels
     {
         // Pixels on a side of a block sprite
