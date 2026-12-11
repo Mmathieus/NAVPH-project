@@ -13,12 +13,14 @@ namespace MeineMine
         [Tooltip("Money per point of health, GDD 5.5")]
         [SerializeField] private int _treatmentPricePerPoint = 1;
 
-        /// <summary>Points the treatment heals now: the missing ones, or fewer when the money does not cover them all</summary>
-        public int TreatmentPoints => Mathf.Min(_health.MaxPoints - _health.Points, _wallet.Money / _treatmentPricePerPoint);
-        public int TreatmentPrice => TreatmentPoints * _treatmentPricePerPoint;
+        /// <summary>Price of the points the treatment heals now, while the money covers none the price of all missing ones</summary>
+        public int TreatmentPrice => (CanTreat ? TreatmentPoints : MissingPoints) * _treatmentPricePerPoint;
         /// <summary>Health is not full and the money covers at least one point</summary>
         public bool CanTreat => TreatmentPoints > 0;
         public bool CanBuyCarrier => !_carriers.IsAtLimit && _wallet.CanPay(_carriers.NextPrice);
+        // Points the treatment heals now: the missing ones, or fewer when the money does not cover them all
+        private int TreatmentPoints => Mathf.Min(MissingPoints, _wallet.Money / _treatmentPricePerPoint);
+        private int MissingPoints => _health.MaxPoints - _health.Points;
 
         public bool CanBuyUpgrade(UpgradeType upgrade)
         {

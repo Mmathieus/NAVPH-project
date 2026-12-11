@@ -13,7 +13,7 @@ namespace MeineMine
         [SerializeField] private TMP_Text _points;
         [Tooltip("Pays for the treatment, disabled at full health or without money")]
         [SerializeField] private Button _treatButton;
-        [Tooltip("Price of the points the treatment heals now, on the treat button")]
+        [Tooltip("Price of the treatment from the shop, on the treat button")]
         [SerializeField] private TMP_Text _price;
 
         private void OnEnable()
@@ -29,6 +29,7 @@ namespace MeineMine
         public void Show()
         {
             _points.text = $"{_health.Points}/{_health.MaxPoints}";
+            // A disabled button shows what the full treatment costs, a 0 would look free
             _price.text = _shop.TreatmentPrice.ToString();
             _treatButton.interactable = _shop.CanTreat;
         }

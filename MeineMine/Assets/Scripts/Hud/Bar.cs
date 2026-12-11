@@ -11,7 +11,8 @@ namespace MeineMine
         [SerializeField] private Image _fill;
         [Tooltip("The value of the bar, for example 7/20 or 80")]
         [SerializeField] private TMP_Text _valueText;
-        [SerializeField] private Color _color = Color.white;
+        [Tooltip("Fill without a warning, the color of the HUD text")]
+        [SerializeField] private Color _color = new Color32(0xDC, 0xD6, 0xCC, 0xFF);
         [Tooltip("Warning from the palette in GDD chapter 8")]
         [SerializeField] private Color _warningColor = new Color32(0xE8, 0x32, 0x3C, 0xFF);
 
