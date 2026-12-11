@@ -197,6 +197,11 @@ namespace MeineMine
         {
             Time.timeScale = 0f;
             _minerMap.Disable();
+            // Disabling keeps a press of this frame -> a script reading the keys later in the frame would still act on it
+            foreach (InputAction action in _minerMap)
+            {
+                action.Reset();
+            }
         }
 
         // A window closed over a screen leaves the game stopped until the screen closes too
