@@ -38,7 +38,7 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
   - Súbory `MeineMine/Assets/Audio/Crack.wav` a `CrackStage2.wav`, zložené z puknutí nahrávky a zosilnené.
   - Creative Commons Attribution-NonCommercial 3.0.
 - **Úder dreva**: obbus, „Wooden Impacts.aiff“ z [Freesound](https://freesound.org/people/obbus/sounds/676730/).
-  - Súbor `MeineMine/Assets/Audio/PlaceWood.wav`, desiaty úder z nahrávky.
+  - Súbory `MeineMine/Assets/Audio/PlaceLadder.wav` a `PlaceSupport.wav`, desiaty úder z nahrávky, zrýchlený a spomalený.
   - Creative Commons 0.
 - **Zapálenie fakle**: Joseph Sardin, „Gasoline fire #1“ z [BigSoundBank](https://bigsoundbank.com/gasoline-fire-1-s1340.html).
   - Súbor `MeineMine/Assets/Audio/PlaceTorch.wav`, vzbĺknutie zo začiatku nahrávky.
