@@ -23,3 +23,4 @@ MonoBehaviour:
   _tile: {fileID: 11400000, guid: d92ed3a8dca93f44ea52128ec36e1f91, type: 2}
   _backWallTile: {fileID: 11400000, guid: c8a264850d4f9f24fb98a3736d6e30ac, type: 2}
   _rubble: {fileID: 11400000, guid: 71066ea375b01dc4fac6e4998df737ba, type: 2}
+  _digClip: {fileID: 8300000, guid: fbcd69b59a200594d84f72520cbd6dc6, type: 3}

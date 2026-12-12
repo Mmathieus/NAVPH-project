@@ -29,6 +29,8 @@ namespace MeineMine
         [SerializeField] private TileBase _backWallTile;
         [Tooltip("Only a rock, a collapse crushes its block or an ore in it into this rubble")]
         [SerializeField] private BlockType _rubble;
+        [Tooltip("Sound of a hit of the pickaxe, not on an ore: it sounds like the rock of its layer")]
+        [SerializeField] private AudioClip _digClip;
 
         public string DisplayName => _displayName;
         public int Hardness => _hardness;
@@ -41,5 +43,6 @@ namespace MeineMine
         public TileBase Tile => _tile;
         public TileBase BackWallTile => _backWallTile;
         public BlockType Rubble => _rubble;
+        public AudioClip DigClip => _digClip;
     }
 }
