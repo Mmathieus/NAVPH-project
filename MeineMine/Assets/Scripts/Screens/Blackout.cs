@@ -21,6 +21,8 @@ namespace MeineMine
         private Image _image;
 
         public bool IsPlaying => _image.enabled;
+        /// <summary>0 is the bright picture, 1 the fully dark one</summary>
+        public float Darkness => _image.enabled ? _image.color.a : 0f;
 
         private void Awake()
         {
