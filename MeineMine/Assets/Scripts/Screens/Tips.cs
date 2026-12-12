@@ -18,8 +18,8 @@ namespace MeineMine
         [SerializeField] private Health _health;
         [SerializeField] private Inventory _inventory;
         [SerializeField] private SupplyType _ladder;
-        [Tooltip("Blocks from the miner to the farthest cracking block he hears, GDD chapter 8")]
-        [SerializeField] private int _crackSoundRange = 12;
+        [Tooltip("The tip about cracks comes when the miner is in its range")]
+        [SerializeField] private CrackSound _crackSound;
         [Tooltip("Shown at the start of the game, each sentence on its own line")]
         [TextArea]
         [SerializeField] private string _gameStartTip;
@@ -181,7 +181,7 @@ namespace MeineMine
         {
             foreach (CrackingGroup group in _ceiling.CrackingGroups)
             {
-                if (group.DistanceTo(_movement.Cell) <= _crackSoundRange)
+                if (group.DistanceTo(_movement.Cell) <= _crackSound.Range)
                 {
                     return true;
                 }

@@ -33,6 +33,7 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
   - Creative Commons Attribution 4.0.
 - **Kopanie sutiny**: lolamadeus, „Gravel Impacts and Falls.wav“ z [Freesound](https://freesound.org/people/lolamadeus/sounds/179341/).
   - Súbor `MeineMine/Assets/Audio/DigRubble.wav`, prvý úder z nahrávky.
+  - Súbor `MeineMine/Assets/Audio/Pour.wav`, sypanie za týmto úderom, spomalené a zosilnené.
   - Creative Commons 0.
 - **Praskanie stropu**: Nightwatcher98, „Bone cracking sound“ z [Freesound](https://freesound.org/people/Nightwatcher98/sounds/407262/).
   - Súbory `MeineMine/Assets/Audio/Crack.wav` a `CrackStage2.wav`, zložené z puknutí nahrávky a zosilnené.

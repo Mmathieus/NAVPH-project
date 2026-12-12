@@ -23,6 +23,8 @@ namespace MeineMine
         private readonly Dictionary<Vector2Int, FallingPiece> _pieces = new Dictionary<Vector2Int, FallingPiece>();
         // Pieces whose rubble left its cell before they landed, by that cell -> a pour takes them on from where they are
         private readonly Dictionary<Vector2Int, FallingPiece> _lifted = new Dictionary<Vector2Int, FallingPiece>();
+        // Where the lowest piece of each pour lands
+        private readonly HashSet<Vector2Int> _pourLandings = new HashSet<Vector2Int>();
         // Cells of the pieces that landed in this frame, kept for every frame
         private readonly List<Vector2Int> _landed = new List<Vector2Int>();
         // Ladders and torches the rubble broke, shown until the first piece reaches their cell
@@ -33,6 +35,8 @@ namespace MeineMine
         public IReadOnlyCollection<Vector2Int> BrokenTorches => _brokenTorches;
         /// <summary>The look of the cell changed, World did not change</summary>
         public event Action<Vector2Int> LookChanged;
+        /// <summary>The lowest piece of a pour landed in the cell, the rubble of a collapse does not count</summary>
+        public event Action<Vector2Int> PourLanded;
 
         private void OnEnable()
         {
@@ -66,6 +70,10 @@ namespace MeineMine
                 _pieces.Remove(cell);
                 _fallingRubble.SetTile((Vector3Int)cell, null);
                 LookChanged?.Invoke(cell);
+                if (_pourLandings.Remove(cell))
+                {
+                    PourLanded?.Invoke(cell);
+                }
             }
             _landed.Clear();
         }
@@ -100,6 +108,8 @@ namespace MeineMine
             if (_pieces.Remove(cell, out FallingPiece piece))
             {
                 _lifted[cell] = piece;
+                // Dug out in the air it never lands, a pour that takes it on adds its new landing
+                _pourLandings.Remove(cell);
                 _fallingRubble.SetTile((Vector3Int)cell, null);
                 // The rubble that broke them is gone from the cell, they go with it
                 _brokenLadders.Remove(cell);
@@ -113,6 +123,10 @@ namespace MeineMine
         {
             _brokenLadders.UnionWith(fall.BrokenLadders);
             _brokenTorches.UnionWith(fall.BrokenTorches);
+            if (fall.IsPour)
+            {
+                _pourLandings.Add(fall.Landing);
+            }
             // Every piece is added before the first event -> a listener sees the whole column at once
             for (int row = 0; row < fall.Height; row++)
             {

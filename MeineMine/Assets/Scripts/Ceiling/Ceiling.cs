@@ -54,6 +54,8 @@ namespace MeineMine
         private Hold _strictHoldAfterDig;
         // Indexed [x, y] as in World, when the group of the block started to crack, Never when it does not crack
         private float[,] _crackStartTimes;
+        // Indexed the same, the stage the group of the block was last at: 0 no crack, 1 cracks, 2 can fall
+        private int[,] _crackStages;
         // Indexed the same, the block is in a group already while the groups are found
         private bool[,] _isGrouped;
         // The soonest end of a warning still to come, then the cracks of that group grow
@@ -68,6 +70,8 @@ namespace MeineMine
         public IReadOnlyList<CrackingGroup> CrackingGroups => _crackingGroups;
         public int CollapseDamage => _collapseDamage;
         public event Action CracksChanged;
+        /// <summary>The group started to crack, or its warning ended and it can fall</summary>
+        public event Action<CrackingGroup> CrackStarted;
         /// <summary>The group that collapsed, its cells hold rubble now</summary>
         public event Action<CrackingGroup> CeilingCollapsed;
         /// <summary>One column of a collapse or a pour, its cells hold the rubble now</summary>
@@ -94,6 +98,7 @@ namespace MeineMine
             {
                 _nextFallTime = NextFallTime();
                 CracksChanged?.Invoke();
+                AnnounceCracks();
             }
             foreach (CrackingGroup group in _crackingGroups)
             {
@@ -134,6 +139,7 @@ namespace MeineMine
             _strictHold = new Hold(_world, isStrict: true);
             _strictHoldAfterDig = new Hold(_world, isStrict: true);
             _crackStartTimes = new float[_world.Width, _world.Height];
+            _crackStages = new int[_world.Width, _world.Height];
             _isGrouped = new bool[_world.Width, _world.Height];
             for (int x = 0; x < _world.Width; x++)
             {
@@ -217,6 +223,7 @@ namespace MeineMine
                     bool cracks = block != null && !block.IsRubble && block != _foundation
                         && !_hold.IsStable(cell) && _world.IsEmpty(cell + Vector2Int.down);
                     _crackStartTimes[x, y] = cracks ? Mathf.Min(_crackStartTimes[x, y], Time.time) : Never;
+                    _crackStages[x, y] = cracks ? _crackStages[x, y] : 0;
                     _isGrouped[x, y] = false;
                 }
             }
@@ -234,6 +241,27 @@ namespace MeineMine
             }
             _nextFallTime = NextFallTime();
             CracksChanged?.Invoke();
+            AnnounceCracks();
+        }
+
+        // Each stage of a group once, the blocks remember it because the groups are found again after every change of the world.
+        // One block that had the stage is enough -> a block that joins a cracking group while the miner digs on is not announced.
+        private void AnnounceCracks()
+        {
+            foreach (CrackingGroup group in _crackingGroups)
+            {
+                int stage = group.CanFall ? 2 : 1;
+                bool isAnnounced = false;
+                foreach (Vector2Int cell in group.Cells)
+                {
+                    isAnnounced |= _crackStages[cell.x, cell.y] >= stage;
+                    _crackStages[cell.x, cell.y] = stage;
+                }
+                if (!isAnnounced)
+                {
+                    CrackStarted?.Invoke(group);
+                }
+            }
         }
 
         // Every cracking block the first one touches through others, the group takes the oldest start and the shortest warning
@@ -319,7 +347,9 @@ namespace MeineMine
                 if (distance > 0)
                 {
                     // All the rubble comes out of the crushed block, the top piece ends in it
-                    RubbleFell?.Invoke(new RubbleFall(landing, distance + 1, distance, distance, brokenLadders, brokenTorches));
+                    RubbleFell?.Invoke(
+                        new RubbleFall(landing, distance + 1, distance, distance, isPour: false, brokenLadders, brokenTorches)
+                    );
                 }
                 // A support on the crushed block falls with it, the ceiling above then cracks with its own warning
                 if (_world.HasSupport(cell + Vector2Int.up))
@@ -415,7 +445,9 @@ namespace MeineMine
                 fallingPiece.Lower(distance);
                 _piecesOverMiner[landing] = fallingPiece;
             }
-            RubbleFell?.Invoke(new RubbleFall(landing, height, distance, distance + height - 1, brokenLadders, brokenTorches));
+            RubbleFell?.Invoke(
+                new RubbleFall(landing, height, distance, distance + height - 1, isPour: true, brokenLadders, brokenTorches)
+            );
         }
 
         // World breaks the ladder and the torch in the cell, the fall lists them -> RubbleFallView shows them until rubble reaches them

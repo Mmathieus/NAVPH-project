@@ -11,6 +11,7 @@ namespace MeineMine
             int height,
             int distance,
             int highestStart,
+            bool isPour,
             IReadOnlyList<Vector2Int> brokenLadders,
             IReadOnlyList<Vector2Int> brokenTorches
         )
@@ -19,6 +20,7 @@ namespace MeineMine
             Height = height;
             Distance = distance;
             HighestStart = highestStart;
+            IsPour = isPour;
             BrokenLadders = brokenLadders;
             BrokenTorches = brokenTorches;
         }
@@ -31,6 +33,8 @@ namespace MeineMine
         public int Distance { get; }
         /// <summary>Rows from Landing up to the highest one rubble lay in before the fall, no piece shows above it</summary>
         public int HighestStart { get; }
+        /// <summary>Loose rubble poured down, false for a collapse</summary>
+        public bool IsPour { get; }
         /// <summary>Cells it landed in that had a ladder, World broke them already</summary>
         public IReadOnlyList<Vector2Int> BrokenLadders { get; }
         /// <summary>Cells it landed in that had a torch, World broke them already</summary>
