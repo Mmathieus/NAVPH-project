@@ -44,6 +44,12 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
 - **Zapálenie fakle**: Joseph Sardin, „Gasoline fire #1“ z [BigSoundBank](https://bigsoundbank.com/gasoline-fire-1-s1340.html).
   - Súbor `MeineMine/Assets/Audio/PlaceTorch.wav`, vzbĺknutie zo začiatku nahrávky.
   - Creative Commons 0.
+- **Výmena koša**: Hortilux, „Rocks in a bucket.wav“ z [Freesound](https://freesound.org/people/Hortilux/sounds/204110/).
+  - Súbor `MeineMine/Assets/Audio/BasketSwap.wav`, prvé zatrasenie z nahrávky.
+  - Creative Commons 0.
+- **Vyloženie koša**: Dalibor, „pour out gravel on the stairs.wav“ z [Freesound](https://freesound.org/people/Dalibor/sounds/34175/).
+  - Súbor `MeineMine/Assets/Audio/BasketUnload.wav`, začiatok sypania, na konci stíchne.
+  - Creative Commons 0.
 
 ## Hudba
 
