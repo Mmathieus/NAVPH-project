@@ -56,6 +56,8 @@ namespace MeineMine
         // A blackout has nothing to step back from, Esc waits for its end.
         private void Update()
         {
+            // Sounds of the game stop and go on with it, one that plays when a window or a blackout comes still ends
+            AudioListener.pause = _openScreen != null && !_blackout.IsPlaying;
             if (!_cancel.action.WasPressedThisFrame() || _blackout.IsPlaying)
             {
                 return;
@@ -83,10 +85,11 @@ namespace MeineMine
             _session.GameEnded -= OnGameEnded;
         }
 
-        // Time and the action maps are global and outlive the scene -> leaving for the menu takes no stopped game along
+        // Time, the sounds and the action maps are global and outlive the scene -> leaving for the menu takes no stopped game along
         private void OnDestroy()
         {
             Time.timeScale = 1f;
+            AudioListener.pause = false;
             _minerMap.Enable();
         }
 

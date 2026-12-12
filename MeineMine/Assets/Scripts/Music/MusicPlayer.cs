@@ -65,6 +65,8 @@ namespace MeineMine
             Instance = this;
             DontDestroyOnLoad(gameObject);
             _source = GetComponent<AudioSource>();
+            // An open screen stops only the sounds of the game, the music plays on
+            _source.ignoreListenerPause = true;
             _source.volume = 0f;
         }
 
