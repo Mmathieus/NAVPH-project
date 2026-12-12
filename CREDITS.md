@@ -43,3 +43,23 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
 - **Zapálenie fakle**: Joseph Sardin, „Gasoline fire #1“ z [BigSoundBank](https://bigsoundbank.com/gasoline-fire-1-s1340.html).
   - Súbor `MeineMine/Assets/Audio/PlaceTorch.wav`, vzbĺknutie zo začiatku nahrávky.
   - Creative Commons 0.
+
+## Hudba
+
+Skladby majú odstrihnuté ticho na krajoch a hlasitosť zníženú na najtichšiu z nich.
+
+- **Hudba v menu**: RandomMind, „Medieval: Exploration“ z [OpenGameArt](https://opengameart.org/content/medieval-exploration).
+  - Súbor `MeineMine/Assets/Audio/Exploration.ogg`.
+  - Creative Commons 0.
+- **Hudba v hre**: RandomMind, „Medieval: Minstrel Dance“ z [OpenGameArt](https://opengameart.org/content/medieval-minstrel-dance).
+  - Súbor `MeineMine/Assets/Audio/MinstrelDance.ogg`.
+  - Creative Commons 0.
+- **Hudba v hre**: RandomMind, „Medieval: The Bard's Tale“ z [OpenGameArt](https://opengameart.org/content/medieval-the-bards-tale).
+  - Súbor `MeineMine/Assets/Audio/TheBardsTale.ogg`.
+  - Creative Commons 0.
+- **Hudba v hre**: Kevin MacLeod, „Master of the Feast“ z [Incompetech](https://incompetech.com/music/royalty-free/?isrc=USUAN1400019).
+  - Súbor `MeineMine/Assets/Audio/MasterOfTheFeast.ogg`.
+  - Creative Commons Attribution 4.0.
+- **Hudba v hre**: Kevin MacLeod, „Village Consort“ z [Incompetech](https://incompetech.com/music/royalty-free/?isrc=USUAN1700007).
+  - Súbor `MeineMine/Assets/Audio/VillageConsort.ogg`.
+  - Creative Commons Attribution 4.0.
