@@ -12,6 +12,8 @@ namespace MeineMine
         [SerializeField] private Ceiling _ceiling;
         [Tooltip("Rubble falls with the acceleration and top speed of the miner")]
         [SerializeField] private MinerMovement _movement;
+        [Tooltip("Rubble falls on while the picture darkens, the game stands then")]
+        [SerializeField] private Blackout _blackout;
         [Tooltip("Only falling rubble, its renderer sorts above Ladders, as high as Supports: rubble never falls into a support")]
         [SerializeField] private Tilemap _fallingRubble;
         [Tooltip("Seconds a piece of a collapse starts after the one under it, a collapse fills the room from the floor up")]
@@ -42,9 +44,12 @@ namespace MeineMine
         {
             // A pour lifts its pieces and takes them on at once -> only dug pieces are left here
             _lifted.Clear();
+            // A fatal collapse stops the game time when it lands on the miner, the rest of it still falls in the blackout.
+            // A pause holds it in the air.
+            float seconds = _blackout.IsPlaying ? Time.unscaledDeltaTime : Time.deltaTime;
             foreach (KeyValuePair<Vector2Int, FallingPiece> entry in _pieces)
             {
-                entry.Value.Fall(Time.deltaTime, _movement.FallAcceleration, _movement.MaxFallSpeed);
+                entry.Value.Fall(seconds, _movement.FallAcceleration, _movement.MaxFallSpeed);
                 HideReached(entry.Key, entry.Value);
                 if (entry.Value.Remaining > 0f)
                 {

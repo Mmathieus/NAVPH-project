@@ -31,7 +31,7 @@ namespace MeineMine
         /// <summary>Takes the points of damage, health never goes below 0, at 0 an accident happens</summary>
         public void Damage(int points)
         {
-            // The accident has happened already -> a second injury in its frame would start a second rescue
+            // The accident has happened already -> another injury before the rescue would start a second one
             if (_points == 0)
             {
                 return;

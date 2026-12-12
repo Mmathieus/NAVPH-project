@@ -19,7 +19,7 @@ namespace MeineMine
         private static readonly Vector2Int NoCell = new Vector2Int(-1, -1);
 
         [SerializeField] private World _world;
-        [Tooltip("Rubble stops on the body, only a collapse onto it hurts")]
+        [Tooltip("Rubble stops on the body and falls with its acceleration and top speed, only a collapse onto it hurts")]
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Health _health;
         [Tooltip("Hangs like any block but never cracks, the buildings stand on it")]
@@ -40,6 +40,10 @@ namespace MeineMine
         private readonly List<Vector2Int> _looseRubble = new List<Vector2Int>();
         // The bottom cell of each support with an empty cell under it
         private readonly List<Vector2Int> _looseSupports = new List<Vector2Int>();
+        // The lowest piece of each column a collapse dropped onto the miner, by the cell it lands in, it hurts once it lands
+        private readonly Dictionary<Vector2Int, FallingPiece> _piecesOverMiner = new Dictionary<Vector2Int, FallingPiece>();
+        // Cells of those that landed in this frame, kept for every frame
+        private readonly List<Vector2Int> _landed = new List<Vector2Int>();
         // Every foundation block, it is never dug and never falls -> found once
         private readonly List<Vector2Int> _foundationCells = new List<Vector2Int>();
         // The hold for cracking: a support always carries the ceiling above it
@@ -83,6 +87,8 @@ namespace MeineMine
             RefreshHold();
             BreakLooseSupports();
             RefreshHold();
+            // Before the collapses -> a new piece starts in the next frame and never lands sooner than RubbleFallView shows it
+            LandOnMiner();
             // The second stage comes with time, not with a change of the world
             if (Time.time >= _nextFallTime)
             {
@@ -299,7 +305,6 @@ namespace MeineMine
         // Every block of the group crushes into rubble of its rock, which fills the room under it down to a block or the miner
         private void Collapse(CrackingGroup group)
         {
-            bool isMinerHit = false;
             foreach (Vector2Int cell in group.Cells)
             {
                 Vector2Int landing = LandingOf(cell);
@@ -322,13 +327,41 @@ namespace MeineMine
                     _world.RemoveSupport(cell + Vector2Int.up);
                 }
                 // Only rubble stopped by the body falls on it, a crushed block under the feet leaves the miner standing unhurt
-                isMinerHit |= _movement.Occupies(landing + Vector2Int.down);
-            }
-            if (isMinerHit)
-            {
-                _health.Damage(_collapseDamage);
+                if (_movement.Occupies(landing + Vector2Int.down))
+                {
+                    var piece = new FallingPiece(cell.y, 0f);
+                    piece.Lower(distance);
+                    _piecesOverMiner[landing] = piece;
+                }
             }
             CeilingCollapsed?.Invoke(group);
+        }
+
+        // The rubble of a collapse hurts when it lands, a miner who got out from under it before that is not hurt
+        private void LandOnMiner()
+        {
+            foreach (KeyValuePair<Vector2Int, FallingPiece> entry in _piecesOverMiner)
+            {
+                entry.Value.Fall(Time.deltaTime, _movement.FallAcceleration, _movement.MaxFallSpeed);
+                if (entry.Value.Remaining <= 0f)
+                {
+                    _landed.Add(entry.Key);
+                }
+            }
+            bool isMinerHit = false;
+            // After the loop, a dictionary must not change while a loop goes through it
+            foreach (Vector2Int cell in _landed)
+            {
+                _piecesOverMiner.Remove(cell);
+                isMinerHit |= _movement.Occupies(cell + Vector2Int.down);
+            }
+            _landed.Clear();
+            if (isMinerHit)
+            {
+                // A collapse hurts once, also when its rubble lands later on the other column of the body
+                _piecesOverMiner.Clear();
+                _health.Damage(_collapseDamage);
+            }
         }
 
         // Rubble on the miner stays loose -> it pours as soon as the body leaves the cell under it
@@ -376,6 +409,12 @@ namespace MeineMine
                 height++;
             }
             int distance = lowest.y - landing.y;
+            // Rubble of a collapse still on its way follows a miner who climbs or falls down, it has not hurt yet
+            if (_piecesOverMiner.Remove(lowest, out FallingPiece fallingPiece))
+            {
+                fallingPiece.Lower(distance);
+                _piecesOverMiner[landing] = fallingPiece;
+            }
             RubbleFell?.Invoke(new RubbleFall(landing, height, distance, distance + height - 1, brokenLadders, brokenTorches));
         }
 
