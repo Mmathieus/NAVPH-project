@@ -181,12 +181,9 @@ namespace MeineMine
         {
             foreach (CrackingGroup group in _ceiling.CrackingGroups)
             {
-                foreach (Vector2Int cell in group.Cells)
+                if (group.DistanceTo(_movement.Cell) <= _crackSoundRange)
                 {
-                    if (Vector2Int.Distance(cell, _movement.Cell) <= _crackSoundRange)
-                    {
-                        return true;
-                    }
+                    return true;
                 }
             }
             return false;

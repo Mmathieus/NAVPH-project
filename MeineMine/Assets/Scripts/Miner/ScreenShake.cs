@@ -71,7 +71,7 @@ namespace MeineMine
 
         private void OnCeilingCollapsed(CrackingGroup group)
         {
-            float strength = _rumblePixels * Mathf.Max(1f - DistanceToMiner(group) / _rumbleRange, 0f);
+            float strength = _rumblePixels * Mathf.Max(1f - group.DistanceTo(_movement.Cell) / _rumbleRange, 0f);
             // A weaker collapse does not cut short a stronger rumble that still runs
             if (strength > RumbleStrength())
             {
@@ -115,17 +115,6 @@ namespace MeineMine
                 _nextDirectionTime = Time.unscaledTime + 1f / _rumbleFrequency;
             }
             return _rumbleDirection * pixels;
-        }
-
-        // Blocks from the feet of the miner to the nearest crushed block of the group
-        private float DistanceToMiner(CrackingGroup group)
-        {
-            float distance = Mathf.Infinity;
-            foreach (Vector2Int cell in group.Cells)
-            {
-                distance = Mathf.Min(distance, Vector2Int.Distance(cell, _movement.Cell));
-            }
-            return distance;
         }
     }
 }

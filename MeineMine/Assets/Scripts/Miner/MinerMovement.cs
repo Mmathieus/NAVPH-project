@@ -90,6 +90,8 @@ namespace MeineMine
         public float MaxFallSpeed => _maxFallSpeed;
         /// <summary>The miner woke up somewhere else after a rescue, the camera jumps there</summary>
         public event Action WokeUp;
+        /// <summary>A fall ended on a block or a ladder, its height in blocks, a step down is a fall of 1 block</summary>
+        public event Action<int> Landed;
 
         private void OnEnable()
         {
@@ -358,7 +360,9 @@ namespace MeineMine
                 {
                     _motion = Motion.Walking;
                     transform.position = new Vector2(x, _row);
-                    HurtByFall();
+                    int height = _fallStartRow - _row;
+                    Landed?.Invoke(height);
+                    HurtByFall(height);
                 }
             }
         }
@@ -373,9 +377,8 @@ namespace MeineMine
         }
 
         // Every block above the safe height hurts, a caught ladder ends the fall like a floor
-        private void HurtByFall()
+        private void HurtByFall(int height)
         {
-            int height = _fallStartRow - _row;
             if (height > _safeFallHeight)
             {
                 _health.Damage((height - _safeFallHeight) * _fallDamagePerBlock);

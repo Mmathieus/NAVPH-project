@@ -15,3 +15,4 @@ MonoBehaviour:
   _price: 5
   _limit: 10
   _startCount: 100
+  _placeClip: {fileID: 8300000, guid: f9088d472545ed4498298ad0690ecf7e, type: 3}

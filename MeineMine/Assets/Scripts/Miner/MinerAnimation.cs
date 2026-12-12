@@ -6,6 +6,8 @@ namespace MeineMine
     /// <summary>Plays the animations of the legs and the body, times the swing to the digging and turns the miner to its side</summary>
     public class MinerAnimation : MonoBehaviour
     {
+        /// <summary>Blocks, a fall at least this high shows the fall pose and lands with a sound</summary>
+        public const int LongFallHeight = 2;
         // Part of the swing before the pickaxe hits, set by the clips: their hit frame starts at sample 13 of 21
         private const float HitFraction = 13f / 21f;
 
@@ -38,7 +40,7 @@ namespace MeineMine
         [SerializeField] private float _minSwingDuration = 0.15f;
 
         private bool _wasFalling;
-        // The fall goes down at least 2 blocks -> the legs show the fall pose
+        // The fall goes down at least LongFallHeight -> the legs show the fall pose
         private bool _isLongFall;
         // A drop of 1 block right after a step over an edge, the walk goes on through it like a step up
         private bool _isStepDown;
@@ -82,7 +84,7 @@ namespace MeineMine
             if (hasFallStarted)
             {
                 // At the start of a fall the feet are still in the row above the hole
-                _isLongFall = _movement.Cell.y - _movement.LandingCell.y >= 2;
+                _isLongFall = _movement.Cell.y - _movement.LandingCell.y >= LongFallHeight;
                 // The step over the edge is in the same frame as the start of the fall.
                 // A miner standing still drops with the legs standing, also against a wall with A or D held.
                 _isStepDown = !_isLongFall && _movement.LastMove.x != 0f;

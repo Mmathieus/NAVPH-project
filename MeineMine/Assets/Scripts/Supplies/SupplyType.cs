@@ -12,9 +12,12 @@ namespace MeineMine
         [SerializeField] private int _limit;
         [Tooltip("Pieces in the inventory at the start of the game, GDD chapter 5")]
         [SerializeField] private int _startCount;
+        [Tooltip("Sound of placing, empty for the first aid kit: it is used, not placed")]
+        [SerializeField] private AudioClip _placeClip;
 
         public int Price => _price;
         public int Limit => _limit;
         public int StartCount => _startCount;
+        public AudioClip PlaceClip => _placeClip;
     }
 }
