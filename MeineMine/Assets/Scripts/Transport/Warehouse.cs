@@ -14,6 +14,8 @@ namespace MeineMine
 
         public int SpoilCount => _spoilCount;
         public event Action BasketUnloaded;
+        /// <summary>The miner unloaded the basket, BasketUnloaded comes for a carrier too</summary>
+        public event Action MinerUnloaded;
 
         public int CountOf(BlockType resource)
         {
@@ -35,6 +37,7 @@ namespace MeineMine
                 return;
             }
             Unload(_basket.TakeAll());
+            MinerUnloaded?.Invoke();
         }
 
         /// <summary>Unloads the pieces of a basket by block type, of the miner or of a carrier</summary>
