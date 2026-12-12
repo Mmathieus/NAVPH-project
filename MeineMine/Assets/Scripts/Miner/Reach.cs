@@ -9,6 +9,11 @@ namespace MeineMine
         private readonly World _world;
         // Blocks, from the middle of the miner to the middle of a cell
         private readonly float _distance;
+        // Empty cells within reach, connected to the feet through empty cells within reach.
+        // Kept and cleared for every search, a new set in every frame of digging would be garbage.
+        private readonly HashSet<Vector2Int> _connected = new HashSet<Vector2Int>();
+        // Found cells whose neighbors are still to be searched, empty after every search
+        private readonly Queue<Vector2Int> _frontier = new Queue<Vector2Int>();
 
         public Reach(World world, float distance)
         {
@@ -23,10 +28,10 @@ namespace MeineMine
             {
                 return false;
             }
-            HashSet<Vector2Int> connected = ConnectedCells(minerCell);
+            FindConnected(minerCell);
             foreach (Vector2Int side in World.Sides)
             {
-                if (connected.Contains(block + side))
+                if (_connected.Contains(block + side))
                 {
                     return true;
                 }
@@ -37,31 +42,31 @@ namespace MeineMine
         /// <summary>Whether the cell is empty, within reach and connected to the miner through empty cells</summary>
         public bool CanReachEmpty(Vector2Int minerCell, Vector2Int cell)
         {
+            FindConnected(minerCell);
             // Only empty cells within reach get connected -> a block or a cell out of reach is never among them
-            return ConnectedCells(minerCell).Contains(cell);
+            return _connected.Contains(cell);
         }
 
-        // Empty cells within reach, connected to the feet through empty cells within reach, found by a breadth-first search
-        private HashSet<Vector2Int> ConnectedCells(Vector2Int minerCell)
+        // Fills _connected by a breadth-first search
+        private void FindConnected(Vector2Int minerCell)
         {
+            _connected.Clear();
             // The miner always stands in empty cells -> the search starts in the cell of the feet
-            var connected = new HashSet<Vector2Int> { minerCell };
-            var frontier = new Queue<Vector2Int>();
-            frontier.Enqueue(minerCell);
-            while (frontier.Count > 0)
+            _connected.Add(minerCell);
+            _frontier.Enqueue(minerCell);
+            while (_frontier.Count > 0)
             {
-                Vector2Int cell = frontier.Dequeue();
+                Vector2Int cell = _frontier.Dequeue();
                 foreach (Vector2Int side in World.Sides)
                 {
                     Vector2Int next = cell + side;
                     // Add returns false for a cell found before -> each cell is searched once
-                    if (IsWithin(minerCell, next) && _world.IsEmpty(next) && connected.Add(next))
+                    if (IsWithin(minerCell, next) && _world.IsEmpty(next) && _connected.Add(next))
                     {
-                        frontier.Enqueue(next);
+                        _frontier.Enqueue(next);
                     }
                 }
             }
-            return connected;
         }
 
         private bool IsWithin(Vector2Int minerCell, Vector2Int cell)
