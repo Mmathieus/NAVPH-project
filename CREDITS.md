@@ -11,7 +11,7 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
 ## Zvuky
 
 - **Zával**: iwanPlays, „Bricks/Stones/Rocks/Gravel Falling“ z [Freesound](https://freesound.org/people/iwanPlays/sounds/567249/).
-  - Súbor `MeineMine/Assets/Audio/Collapse.wav`.
+  - Súbor `MeineMine/Assets/Audio/Collapse.wav`, začiatok nahrávky, spomalený.
   - Creative Commons 0.
 - **Ston**: rockittt, „male pain sound effects“ z [Freesound](https://freesound.org/people/rockittt/sounds/442288/).
   - Súbor `MeineMine/Assets/Audio/Groan.wav`, prvý ston z nahrávky.
@@ -35,7 +35,7 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
   - Súbor `MeineMine/Assets/Audio/DigRubble.wav`, prvý úder z nahrávky.
   - Creative Commons 0.
 - **Praskanie stropu**: Nightwatcher98, „Bone cracking sound“ z [Freesound](https://freesound.org/people/Nightwatcher98/sounds/407262/).
-  - Súbory `MeineMine/Assets/Audio/Crack.wav` a `CrackStage2.wav`, dva úseky z nahrávky.
+  - Súbory `MeineMine/Assets/Audio/Crack.wav` a `CrackStage2.wav`, zložené z puknutí nahrávky a zosilnené.
   - Creative Commons Attribution-NonCommercial 3.0.
 - **Úder dreva**: obbus, „Wooden Impacts.aiff“ z [Freesound](https://freesound.org/people/obbus/sounds/676730/).
   - Súbor `MeineMine/Assets/Audio/PlaceWood.wav`, desiaty úder z nahrávky.
