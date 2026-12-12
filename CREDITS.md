@@ -50,6 +50,11 @@ Assety, ktoré tím neurobil sám, s autorom, zdrojom a licenciou.
 - **Vyloženie koša**: Dalibor, „pour out gravel on the stairs.wav“ z [Freesound](https://freesound.org/people/Dalibor/sounds/34175/).
   - Súbor `MeineMine/Assets/Audio/BasketUnload.wav`, začiatok sypania, na konci stíchne.
   - Creative Commons 0.
+- **Zvuky rozhrania**: vygenerované v [jsfxr](https://sfxr.me/), bezplatný plán.
+  - Súbor `MeineMine/Assets/Audio/Reject.wav`, nastavenie v `art/sources/jsfxr/Reject.json`.
+  - Súbor `MeineMine/Assets/Audio/Coins.wav`, nastavenie v `art/sources/jsfxr/Coins.json`.
+  - Súbor `MeineMine/Assets/Audio/Click.wav`, nastavenie v `art/sources/jsfxr/Click.json`.
+  - Bez podmienok, jsfxr dovoľuje neobmedzené komerčné použitie.
 
 ## Hudba
 
