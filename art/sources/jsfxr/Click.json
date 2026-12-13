@@ -23,7 +23,7 @@
   "p_lpf_resonance": 0,
   "p_hpf_freq": 0.9598798462655402,
   "p_hpf_ramp": 0,
-  "sound_vol": 0.501,
+  "sound_vol": 0.238,
   "sample_rate": 44100,
   "sample_size": 16
 }

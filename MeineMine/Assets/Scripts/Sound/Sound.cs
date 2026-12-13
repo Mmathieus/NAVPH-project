@@ -9,12 +9,15 @@ namespace MeineMine
         [Tooltip("Share of the pitch, a clip sounds at most this much higher or lower, 0 plays it the same every time")]
         [Range(0f, 0.5f)]
         [SerializeField] private float _pitchSpread = 0.1f;
+        [Tooltip("Plays also under an open screen, which stops the sounds of the game")]
+        [SerializeField] private bool _playsUnderScreens;
 
         private AudioSource _source;
 
         private void Awake()
         {
             _source = GetComponent<AudioSource>();
+            _source.ignoreListenerPause = _playsUnderScreens;
         }
 
         /// <summary>At the full volume from the middle</summary>
