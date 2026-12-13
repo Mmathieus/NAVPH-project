@@ -36,7 +36,7 @@ WOOD_COLOR = "4A3428"
 WOOD_CONTRAST = 0.6
 # Boxes sunk into a panel are the darkest tone of its wood
 WOOD = palette.ramp(WOOD_COLOR, WOOD_CONTRAST)
-# Iron of the warehouse in art/buildings.py
+# Color outside the GDD palette, picked for the iron strip and the rivets here
 IRON = palette.ramp("5B6272")
 # Outline, iron strip and rivet, Unity keeps this many pixels at every side of the panel as they are
 BORDER = 3
