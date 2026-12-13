@@ -27,7 +27,9 @@ SPRITES = sprites.SPRITES / "Buildings"
 # Colors outside the GDD palette are picked for the buildings here.
 # They stay calm, the ores are the most saturated colors of the game and the miner stands out in front of the walls.
 OUTLINE = miner.OUTLINE
-HIGHLIGHT = blocks.EDGE_LIGHT + (255,)
+# A full cream was too harsh beside the dark outline -> the ring lets 40 % of the background through.
+# Unity blends in linear color space -> in the game the ring is as strong as 70 % would be in the preview.
+HIGHLIGHT = blocks.EDGE_LIGHT + (153,)
 INSIDE = (48, 38, 36, 255)
 STONE = "A79F90"
 CHIMNEY = "9E978B"
@@ -40,9 +42,7 @@ GATE = "87613F"
 OAK = "5E3E2C"
 IRON = "4C5054"
 STEEL = "B9BEC6"
-LINEN = "C9B58C"
 HANDLE = "D2A873"
-GLASS = "46606C"
 PAINT = "557A58"
 CHESTNUT_ROOF = "8A5A3C"
 CHESTNUT = "70462F"
@@ -66,18 +66,6 @@ BARREL = (
     "OmMMMMMMMmO",
     ".O3222221O.",
     ".OOOOOOOOO.",
-)
-SACK = (
-    "...OOO...",
-    "..O434O..",
-    "...ObO...",
-    "..O432O..",
-    ".O43322O.",
-    "O4333221O",
-    "O4332221O",
-    "O3332221O",
-    "O3322211O",
-    ".OOOOOOO.",
 )
 LANTERN = (
     "..O..",
@@ -356,7 +344,7 @@ def crate(image, left, top, right, bottom):
 
 
 def warehouse():
-    """Stone storehouse under a high shingle roof, an arched gate, a dormer with a loft, a crate and barrels at the wall."""
+    """Stone storehouse under a high shingle roof with an arched gate, a crate and barrels at the wall."""
     image = Image.new("RGBA", (8 * SIZE, 5 * SIZE))
     # Seed of the stones and shingles the team picked, another one lays them differently
     random_source = random.Random("Hip")
@@ -364,20 +352,6 @@ def warehouse():
     darken(image, 6, 35, 121, 38)
     # Both ends of the roof lean in towards the ridge
     shingles(image, {y: (1 + round((35 - y) * 0.8), 126 - round((35 - y) * 0.8)) for y in range(5, 36)}, ROOF, random_source)
-
-    # Dormer in front of the roof: a sack hangs in its open loft on the rope of a hoist, goods go up there as into real storehouses
-    dormer = layer(image)
-    roof = gable(45, 82, 1.5)
-    boards(dormer, 50, 4, 77, 35, random_source, inside=under(roof))
-    beam(dormer, 50, 33, 77, 35, BEAMS)
-    box(dormer, 56, 18, 71, 31, OUTLINE)
-    box(dormer, 57, 19, 70, 31, INSIDE)
-    dormer.alpha_composite(template(SACK, LINEN, {"b": tint(OAK, 0)}), (60, 22))
-    beam(dormer, 54, 32, 73, 33, TRIM)
-    beam(dormer, 61, 13, 66, 16, TRIM)
-    box(dormer, 63, 17, 63, 22, tint(LINEN, 0))
-    verge(dormer, roof, 46, 81)
-    lay(image, dormer)
 
     # Gate with a handle on each wing
     arch(image, 46, 81, 44, 11, 79)
@@ -469,13 +443,6 @@ def shop():
     boards(image, 6, 5, 89, 28, random_source, inside=under(roof))
     logs(image, 4, 28, 91, 63)
     darken(image, 4, 28, 91, 31)
-
-    # Small window with a cross of bars
-    box(image, 42, 11, 53, 22, OUTLINE)
-    box(image, 43, 12, 52, 21, tint(TRIM, 0.3))
-    box(image, 44, 13, 51, 20, tint(GLASS, 0))
-    box(image, 47, 13, 48, 20, tint(TRIM, 0))
-    box(image, 44, 16, 51, 16, tint(TRIM, 0))
 
     doors(image, 70, 34, 83, 62, PAINT, board=5)
     box(image, 72, 48, 73, 50, tint(IRON, 2))
