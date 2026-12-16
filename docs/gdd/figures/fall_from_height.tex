@@ -1,10 +1,10 @@
-% Fall into a shaft in three steps, the tunnel ends in a shaft six blocks deep
-% Mask of the darkness before the fall, the darkness shows where the mask is opaque
-% Its first rectangle sets its size and lies centered on the origin, a light past it would shift the whole mask
+% Fall into a shaft in three steps, the tunnel ends in a shaft six blocks deep.
+% Mask of the darkness before the fall, the darkness shows where the mask is opaque.
+% Its first rectangle sets its size and lies centered on the origin, a light past it would shift the whole mask.
 \begin{tikzfadingfrompicture}[name=falllight,x=2.4mm,y=2.4mm]
   \begin{scope}[shift={(-10,-5)}]
     \fill[transparent!0,use as bounding box] (0,0) rectangle (20,10);
-    % In the lamp circle rock lights only next to a dug cell and dims over the next 2 blocks
+    % In the lamp circle rock is lit only next to a dug cell and dims over the next 2 blocks
     \clip (7.5,8) circle (5);
     \foreach \reach/\light in {3/50,1/100} {
       % Every cell within reach blocks of the tunnel or the shaft, counted along the grid

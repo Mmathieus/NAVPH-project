@@ -1,11 +1,11 @@
-% Shop at the same game moment as the HUD, permanent purchases on the left and what runs out on the right
-% Every purchase is a button with the price of the next piece or tier, a gray price is out of reach or at its limit
+% Shop at the same game moment as the HUD, permanent purchases on the left and what runs out on the right.
+% Every purchase is a button with the price of the next piece or tier, a gray price is out of reach or at its limit.
 \begin{tikzpicture}[x=1mm,y=1mm]
   \draw[screenframe] (0,0) rectangle (55.5,31.2);
   \node[wirename,anchor=north west] at (1.4,30.8) {Vylepšenia};
   \node[wirename,anchor=north west] at (28.1,30.8) {Zásoby};
-  % A row is the name, its state ending before the button and the price button at the right edge
-  % The treatment stands alone under both columns
+  % A row is the name, its state ending before the button and the price button at the right edge.
+  % The treatment stands alone under both columns.
   \foreach \left/\top/\name/\state/\price/\shade in
     {1.6/27/Krompáč//300/ink!40,1.6/21.9/Lampa//200/ink,1.6/16.8/Kôš//120/ink,
     28.3/27/Fakľa/{5/10}/2/ink,28.3/21.9/Výstuž/{8/10}/5/ink,28.3/16.8/Rebrík/{14/20}/1/ink,28.3/11.7/Lekárnička/{1/1}/75/ink!40,

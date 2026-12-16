@@ -1,11 +1,11 @@
-% Whole camera view to scale, the miner came down the stairs and digs a tunnel to the right
-% The view is 22.5 blocks high and centered on the miner, a quarter of a block shows at the top and bottom
-% Mask of the darkness, the darkness shows where the mask is opaque
-% Its first rectangle sets its size and lies centered on the origin, a light past it would shift the whole mask
+% Whole camera view to scale, the miner came down the stairs and digs a tunnel to the right.
+% The view is 22.5 blocks high and centered on the miner, a quarter of a block shows at the top and bottom.
+% Mask of the darkness, the darkness shows where the mask is opaque.
+% Its first rectangle sets its size and lies centered on the origin, a light past it would shift the whole mask.
 \begin{tikzfadingfrompicture}[name=cameralight,x=2.08mm,y=2.08mm]
   \begin{scope}[shift={(-20,-7.375)}]
     \fill[transparent!0,use as bounding box] (0,-0.25) rectangle (40,15);
-    % In the lamp circle rock lights only next to a dug cell and dims over the next 2 blocks
+    % In the lamp circle rock is lit only next to a dug cell and dims over the next 2 blocks
     \clip (19.5,11) circle (5);
     \foreach \reach/\light in {3/50,1/100} {
       % Every cell within reach blocks of the stairs or the tunnel, counted along the grid
@@ -33,8 +33,8 @@
       \fill[diggable] (21,10) rectangle (22,12);
       \draw[blockgrid] (0,-1) grid (40,20);
     \end{scope}
-    % Soil holds 1 column from a support, so the stairs and the tunnel have a support every third column
-    % The post ends under the cap, 3 blocks high on the stairs and 2 in the tunnel
+    % Soil holds 1 column from a support, so the stairs and the tunnel have a support every third column.
+    % The post ends under the cap, 3 blocks high on the stairs and 2 in the tunnel.
     \foreach \column/\floor/\post in {8/16/2.8,11/13/2.8,14/10/1.8,17/10/1.8,20/10/1.8} {
       \fill[support] (\column+0.35,\floor) rectangle +(0.3,\post);
       \fill[support] (\column,\floor+\post) rectangle +(1,0.2);

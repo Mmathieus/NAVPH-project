@@ -1,10 +1,10 @@
-% Mine section with every hazard and what triggers it, the miner lights a long tunnel with a shaft in its floor
-% Mask of the darkness, the darkness shows where the mask is opaque
-% Its first rectangle sets its size and lies centered on the origin, a light past it would shift the whole mask
+% Mine section with every hazard and what triggers it, the miner lights a long tunnel with a shaft in its floor.
+% Mask of the darkness, the darkness shows where the mask is opaque.
+% Its first rectangle sets its size and lies centered on the origin, a light past it would shift the whole mask.
 \begin{tikzfadingfrompicture}[name=hazardlight,x=2.35mm,y=2.35mm]
   \begin{scope}[shift={(-18,-7.5)}]
     \fill[transparent!0,use as bounding box] (0,0) rectangle (36,15);
-    % In the lamp circle rock lights only next to a dug cell and dims over the next 2 blocks
+    % In the lamp circle rock is lit only next to a dug cell and dims over the next 2 blocks
     \clip (20.5,9.5) circle (5.5);
     \foreach \reach/\light in {3/50,1/100} {
       % Every cell within reach blocks of the stairs, the tunnel or the shaft, counted along the grid
@@ -29,8 +29,8 @@
     \fill[dug] (27,1) rectangle (29,8);
     \foreach \cell in {{4,4},{5,4},{5,5},{17,5},{18,5},{31,1},{32,1}} {\pic at (\cell) {ore};}
     \draw[blockgrid] (0,0) grid (36,20);
-    % Supports every third column hold soil and sandstone, past the last one only the 2 blocks next to it and the face hold
-    % The post ends under the cap, 3 blocks high on the stairs and 2 in the tunnel
+    % Supports every third column hold soil and sandstone, past the last one only the 2 blocks next to it and the face hold.
+    % The post ends under the cap, 3 blocks high on the stairs and 2 in the tunnel.
     \foreach \column/\floor/\post in {4/16/2.8,7/13/2.8,10/10/2.8,13/8/1.8,16/8/1.8} {
       \fill[support] (\column+0.35,\floor) rectangle +(0.3,\post);
       \fill[support] (\column,\floor+\post) rectangle +(1,0.2);
