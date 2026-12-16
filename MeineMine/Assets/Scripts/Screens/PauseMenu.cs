@@ -16,9 +16,7 @@ namespace MeineMine
         [SerializeField] private Button _settingsButton;
         [SerializeField] private Button _menuButton;
         [SerializeField] private Button _rescueButton;
-        [Tooltip("Label of the rescue button, its child")]
         [SerializeField] private TMP_Text _rescueText;
-        [Tooltip("Count of the free rescues left over the rescue button, after its label")]
         [SerializeField] private TMP_Text _freeRescues;
         [Tooltip("Asked in the window before leaving for the menu, each sentence on its own line")]
         [TextArea]
@@ -76,7 +74,7 @@ namespace MeineMine
         }
 
         // Giving up ends the game -> asked first like leaving for the menu.
-        // Áno goes the same way as a rescue, Screens ends the game in its place.
+        // Yes goes the same way as a rescue, Screens ends the game in its place.
         private void OnRescueClicked()
         {
             if (_session.RescueEndsGame)

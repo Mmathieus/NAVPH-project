@@ -8,7 +8,6 @@ namespace MeineMine
     [RequireComponent(typeof(Button))]
     public class ButtonLabel : MonoBehaviour
     {
-        [Tooltip("Text of the button, its child")]
         [SerializeField] private TMP_Text _label;
         [Tooltip("Letters at rest, BUTTON_INKS in art/ui.py")]
         [SerializeField] private Color _normalColor = new Color32(0xF3, 0xC0, 0x2D, 0xFF);

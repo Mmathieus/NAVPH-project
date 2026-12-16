@@ -14,17 +14,14 @@ namespace MeineMine
         [SerializeField] private Sprite _idleIcon;
         [Tooltip("CarrierIcon_2, waits and no route leads to the miner")]
         [SerializeField] private Sprite _noRouteIcon;
-        [Tooltip("Seconds left of the way under the arrow, for example 12 s")]
         [SerializeField] private TMP_Text _countdown;
-        [Tooltip("Shows instead of the countdown while he waits, voľný")]
+        [Tooltip("Shows instead of the countdown while the carrier waits")]
         [SerializeField] private string _idleText;
-        [Tooltip("Direction of his trip, hidden while he waits")]
         [SerializeField] private Image _arrow;
         [Tooltip("ArrowIcon_0, up to the warehouse")]
         [SerializeField] private Sprite _upArrow;
         [Tooltip("ArrowIcon_1, down back to the miner")]
         [SerializeField] private Sprite _downArrow;
-        [Tooltip("Red over the slot under its icon and texts, shows after a rejected key C")]
         [SerializeField] private RejectedOverlay _rejectedOverlay;
 
         /// <summary>Draws the carrier as he is now, isHaulHeld keeps a rejection red</summary>

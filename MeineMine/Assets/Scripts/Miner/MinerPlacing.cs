@@ -8,7 +8,6 @@ namespace MeineMine
     {
         [SerializeField] private World _world;
         [SerializeField] private MinerMovement _movement;
-        [Tooltip("Placing reaches as far as digging")]
         [SerializeField] private MinerDigging _digging;
         [SerializeField] private Inventory _inventory;
         [SerializeField] private SupplyType _ladder;

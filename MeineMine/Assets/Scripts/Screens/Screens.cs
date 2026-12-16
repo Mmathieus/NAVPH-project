@@ -11,21 +11,13 @@ namespace MeineMine
         // Action map of InputSystem_Actions with the controls of the game, the UI map keeps working
         private const string MinerMap = "Miner";
 
-        [Tooltip("UI/Cancel, Esc")]
         [SerializeField] private InputActionReference _cancel;
-        [Tooltip("Window over the game or over a screen")]
         [SerializeField] private Dialog _dialog;
-        [Tooltip("Darkens the whole picture with the HUD behind a screen, a window has its own")]
         [SerializeField] private GameObject _dim;
-        [Tooltip("Opened by Esc in the game")]
         [SerializeField] private GameObject _pauseMenu;
-        [Tooltip("Settings/SettingsScreen, takes the place of the pause")]
         [SerializeField] private GameObject _settingsScreen;
-        [Tooltip("Settings/SettingsScreen/BackButton, the same step back as Esc")]
         [SerializeField] private Button _settingsBackButton;
-        [Tooltip("Shown after the blackout at the end of the game, Esc leaves it for the menu")]
         [SerializeField] private EndScreen _endScreen;
-        [Tooltip("Over everything, after an accident the miner is rescued in its dark")]
         [SerializeField] private Blackout _blackout;
         [SerializeField] private Health _health;
         [SerializeField] private Rescue _rescue;

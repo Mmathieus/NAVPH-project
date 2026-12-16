@@ -6,23 +6,15 @@ namespace MeineMine
     /// <summary>Turns the keys and the mouse of the player into commands for the miner</summary>
     public class MinerInput : MonoBehaviour
     {
-        [Tooltip("Miner/Move, A and D walk, W and S climb a ladder")]
         [SerializeField] private InputActionReference _move;
         [Tooltip("UI/Point, the mouse on the screen in pixels, the UI map stays on behind a screen -> the cursor never loses the mouse")]
         [SerializeField] private InputActionReference _point;
-        [Tooltip("Miner/Dig, the left mouse button")]
         [SerializeField] private InputActionReference _dig;
-        [Tooltip("Miner/PlaceSupport, the right mouse button")]
         [SerializeField] private InputActionReference _placeSupport;
-        [Tooltip("Miner/PlaceTorch, F")]
         [SerializeField] private InputActionReference _placeTorch;
-        [Tooltip("Miner/PlaceLadder, R")]
         [SerializeField] private InputActionReference _placeLadder;
-        [Tooltip("Miner/UseFirstAidKit, Q")]
         [SerializeField] private InputActionReference _useFirstAidKit;
-        [Tooltip("Miner/Haul, C")]
         [SerializeField] private InputActionReference _haul;
-        [Tooltip("Turns the mouse on the screen into a point in the world")]
         [SerializeField] private Camera _camera;
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private MinerDigging _digging;

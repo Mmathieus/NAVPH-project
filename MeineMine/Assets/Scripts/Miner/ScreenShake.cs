@@ -9,7 +9,6 @@ namespace MeineMine
     {
         [SerializeField] private Ceiling _ceiling;
         [SerializeField] private Health _health;
-        [Tooltip("A collapse rumbles weaker the farther it is from the miner")]
         [SerializeField] private MinerMovement _movement;
         [Tooltip("Pixels of the game a collapse next to the miner rumbles the camera by")]
         [SerializeField] private float _rumblePixels = 3f;

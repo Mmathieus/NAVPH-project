@@ -18,7 +18,6 @@ namespace MeineMine
         [SerializeField] private Health _health;
         [SerializeField] private Inventory _inventory;
         [SerializeField] private SupplyType _ladder;
-        [Tooltip("The tip about cracks comes when the miner is in its range")]
         [SerializeField] private CrackSound _crackSound;
         [Tooltip("Shown at the start of the game, each sentence on its own line")]
         [TextArea]

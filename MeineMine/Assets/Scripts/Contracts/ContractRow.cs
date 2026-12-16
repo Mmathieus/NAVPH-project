@@ -9,11 +9,8 @@ namespace MeineMine
     {
         [SerializeField] private ContractBoard _board;
         [SerializeField] private Warehouse _warehouse;
-        [Tooltip("Items and highlight of the contract, drawn as in the contract panel")]
         [SerializeField] private ContractSlot _slot;
-        [Tooltip("Reward, for example 235")]
         [SerializeField] private TMP_Text _reward;
-        [Tooltip("Odovzdať, disabled while the warehouse lacks pieces")]
         [SerializeField] private Button _completeButton;
 
         // The contract shown in the row, the button completes it

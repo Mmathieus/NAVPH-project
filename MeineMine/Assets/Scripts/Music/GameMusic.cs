@@ -5,7 +5,6 @@ namespace MeineMine
     /// <summary>Tells the music player what happens in the game: the miner in the mine, a blackout, the end of the game</summary>
     public class GameMusic : MonoBehaviour
     {
-        [Tooltip("The mine begins where its daylight ends")]
         [SerializeField] private LightingView _lighting;
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Blackout _blackout;

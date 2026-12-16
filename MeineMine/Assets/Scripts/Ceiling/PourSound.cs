@@ -6,7 +6,6 @@ namespace MeineMine
     public class PourSound : DistantSound
     {
         [SerializeField] private RubbleFallView _rubbleFallView;
-        [Tooltip("Rubble left on the miner pours in the dark of a rescue, the miner is on the surface by then")]
         [SerializeField] private Blackout _blackout;
         [SerializeField] private AudioClip _clip;
 
@@ -25,7 +24,8 @@ namespace MeineMine
 
         private void OnPourLanded(Vector2Int cell)
         {
-            // Piles side by side land in the same frame, the same clip over itself would only be louder
+            // Rubble left on the miner pours in the dark of a rescue, the miner is on the surface by then.
+            // Piles side by side land in the same frame, the same clip over itself would only be louder.
             if (_blackout.IsPlaying || Time.frameCount == _lastFrame)
             {
                 return;

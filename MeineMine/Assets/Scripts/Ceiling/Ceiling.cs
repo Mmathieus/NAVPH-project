@@ -7,7 +7,7 @@ namespace MeineMine
     /// <summary>Cracks every block Hold finds not holding, collapses them, pours loose rubble and breaks loose supports</summary>
     public class Ceiling : MonoBehaviour
     {
-        // Time of what has not happened, a block that does not crack has it as its crack start
+        // Time that never comes, the crack start of a block that does not crack
         private const float Never = float.PositiveInfinity;
         // The eight cells that share a side or a corner with a cell, cracking blocks touching like this fall together
         private static readonly Vector2Int[] Neighbors =
@@ -15,16 +15,13 @@ namespace MeineMine
             Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right,
             new Vector2Int(-1, 1), new Vector2Int(1, 1), new Vector2Int(-1, -1), new Vector2Int(1, -1),
         };
-        // Outside the world -> no block counts as dug, the hold of the world as it is
+        // A cell outside the world, the hold recalculated with it counts no block as dug
         private static readonly Vector2Int NoCell = new Vector2Int(-1, -1);
 
         [SerializeField] private World _world;
-        [Tooltip("Rubble stops on the body and falls with its acceleration and top speed, only a collapse onto it hurts")]
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Health _health;
-        [Tooltip("Hangs like any block but never cracks, the buildings stand on it")]
         [SerializeField] private BlockType _foundation;
-        [Tooltip("The shortest warning counts from the stability of soil")]
         [SerializeField] private BlockType _soil;
         [Tooltip("Seconds a cracking group of soil cannot fall, GDD chapter 4")]
         [SerializeField] private float _shortestWarningInSoil = 5f;
@@ -40,9 +37,9 @@ namespace MeineMine
         private readonly List<Vector2Int> _looseRubble = new List<Vector2Int>();
         // The bottom cell of each support with an empty cell under it
         private readonly List<Vector2Int> _looseSupports = new List<Vector2Int>();
-        // The lowest piece of each column a collapse dropped onto the miner, by the cell it lands in, it hurts once it lands
+        // Rubble of a collapse still falling onto the miner, the lowest piece of each column by the cell it lands in
         private readonly Dictionary<Vector2Int, FallingPiece> _piecesOverMiner = new Dictionary<Vector2Int, FallingPiece>();
-        // Cells of those that landed in this frame, kept for every frame
+        // Cells of the pieces that landed in this frame, one list reused in every frame
         private readonly List<Vector2Int> _landed = new List<Vector2Int>();
         // Every foundation block, it is never dug and never falls -> found once
         private readonly List<Vector2Int> _foundationCells = new List<Vector2Int>();
@@ -56,7 +53,7 @@ namespace MeineMine
         private float[,] _crackStartTimes;
         // Indexed the same, the stage the group of the block was last at: 0 no crack, 1 cracks, 2 can fall
         private int[,] _crackStages;
-        // Indexed the same, the block is in a group already while the groups are found
+        // Indexed the same, true once the block joined a group while the groups are found
         private bool[,] _isGrouped;
         // The soonest end of a warning still to come, then the cracks of that group grow
         private float _nextFallTime = Never;

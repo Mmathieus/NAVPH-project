@@ -7,9 +7,7 @@ namespace MeineMine
     /// <summary>Draws a bar of the HUD, a fill over its background with a value, red as a warning</summary>
     public class Bar : MonoBehaviour
     {
-        [Tooltip("Stretched over the bar background, its right edge follows the share")]
         [SerializeField] private Image _fill;
-        [Tooltip("The value of the bar, for example 7/20 or 80")]
         [SerializeField] private TMP_Text _valueText;
         [Tooltip("Fill without a warning, the color of the HUD text")]
         [SerializeField] private Color _color = new Color32(0xDC, 0xD6, 0xCC, 0xFF);

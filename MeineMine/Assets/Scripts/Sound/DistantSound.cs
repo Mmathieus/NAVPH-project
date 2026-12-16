@@ -5,7 +5,6 @@ namespace MeineMine
     /// <summary>A sound from a place in the mine, heard from its side and quieter the farther it is from the miner</summary>
     public abstract class DistantSound : Sound
     {
-        [Tooltip("The sound is heard from where the miner stands")]
         [SerializeField] private MinerMovement _movement;
         [Tooltip("Blocks from the miner, the sound gets quieter evenly up to them and is gone there")]
         [SerializeField] private float _range = 30f;

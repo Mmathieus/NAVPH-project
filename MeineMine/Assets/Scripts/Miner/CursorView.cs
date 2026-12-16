@@ -10,7 +10,6 @@ namespace MeineMine
         [SerializeField] private MinerDigging _digging;
         [SerializeField] private MinerPlacing _placing;
         [SerializeField] private Screens _screens;
-        [Tooltip("Red frame over the white one, shows after a rejected action")]
         [SerializeField] private RejectedOverlay _rejectedOverlay;
 
         private SpriteRenderer _renderer;

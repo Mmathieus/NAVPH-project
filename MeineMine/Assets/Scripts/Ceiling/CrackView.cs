@@ -8,7 +8,6 @@ namespace MeineMine
     public class CrackView : MonoBehaviour
     {
         [SerializeField] private Ceiling _ceiling;
-        [Tooltip("Only cracks, its renderer sorts above Edges, as high as Ladders: a cracking block never has a ladder")]
         [SerializeField] private Tilemap _cracks;
         [Tooltip("Crack_0 to Crack_2")]
         [SerializeField] private TileBase _firstStage;

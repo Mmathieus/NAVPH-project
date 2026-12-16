@@ -12,10 +12,8 @@ namespace MeineMine
 
         [SerializeField] private GameSession _session;
         [SerializeField] private Statistics _statistics;
-        [Tooltip("Counts the completed contracts")]
         [SerializeField] private ContractBoard _board;
         [SerializeField] private TMP_Text _title;
-        [Tooltip("Sentence on the cause under the title")]
         [SerializeField] private TMP_Text _cause;
         [SerializeField] private StatisticRow _playTimeRow;
         [SerializeField] private StatisticRow _maxDepthRow;

@@ -10,9 +10,7 @@ namespace MeineMine
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Basket _basket;
         [SerializeField] private Upgrades _upgrades;
-        [Tooltip("A block the foundation needs to hold cannot be dug")]
         [SerializeField] private Ceiling _ceiling;
-        [Tooltip("The pickaxe upgrade, its owned tier sets the seconds per point of hardness")]
         [SerializeField] private UpgradeType _pickaxe;
         [Tooltip("Blocks, from the middle of the miner to the middle of the block")]
         [SerializeField] private float _digReach = 3f;

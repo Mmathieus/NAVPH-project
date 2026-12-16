@@ -7,7 +7,7 @@ namespace MeineMine
     {
         [SerializeField] private ContractBoard _board;
         [SerializeField] private Warehouse _warehouse;
-        [Tooltip("One slot per offered contract, from the top")]
+        [Tooltip("From the top")]
         [SerializeField] private ContractSlot[] _slots;
 
         private void OnEnable()

@@ -19,13 +19,12 @@ namespace MeineMine
         [SerializeField] private bool _isSpoil;
         [Tooltip("Only the foundation cannot be dug")]
         [SerializeField] private bool _isDiggable = true;
-        [Tooltip("The tile of an ore is a transparent overlay, WorldView draws the rock of the cell under it")]
+        [Tooltip("Only an ore, its tile is a transparent overlay over the rock of the cell")]
         [SerializeField] private bool _isOre;
         [Tooltip("Rubble never cracks, it pours into an empty cell under it")]
         [SerializeField] private bool _isRubble;
-        [Tooltip("How WorldView draws the block")]
         [SerializeField] private TileBase _tile;
-        [Tooltip("Only a rock, WorldView draws it in a dug cell of its layer")]
+        [Tooltip("Only a rock, drawn in a dug cell of its layer")]
         [SerializeField] private TileBase _backWallTile;
         [Tooltip("Only a rock, a collapse crushes its block or an ore in it into this rubble")]
         [SerializeField] private BlockType _rubble;

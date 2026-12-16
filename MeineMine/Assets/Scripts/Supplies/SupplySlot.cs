@@ -9,11 +9,9 @@ namespace MeineMine
     {
         [SerializeField] private Inventory _inventory;
         [SerializeField] private SupplyType _supply;
-        [Tooltip("The action of the supply, for example Miner/PlaceTorch, a rejection stays red while it is held")]
+        [Tooltip("Action of the supply, for example Miner/PlaceTorch")]
         [SerializeField] private InputActionReference _key;
-        [Tooltip("Pieces in the inventory, for example 14")]
         [SerializeField] private TMP_Text _count;
-        [Tooltip("Red over the slot under its icon and texts, shows after a rejected action")]
         [SerializeField] private RejectedOverlay _rejectedOverlay;
 
         private void OnEnable()

@@ -7,7 +7,7 @@ namespace MeineMine
     /// <summary>Holds the pieces of each supply the miner carries</summary>
     public class Inventory : MonoBehaviour
     {
-        [Tooltip("Every supply of the game, each starts with its StartCount")]
+        [Tooltip("Every supply of the game")]
         [SerializeField] private SupplyType[] _supplies;
 
         private readonly Dictionary<SupplyType, int> _counts = new Dictionary<SupplyType, int>();

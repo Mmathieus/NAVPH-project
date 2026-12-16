@@ -11,7 +11,6 @@ namespace MeineMine
         [SerializeField] private Wallet _wallet;
         [SerializeField] private Basket _basket;
         [SerializeField] private MinerMovement _movement;
-        [Tooltip("Buildings/Warehouse, the miner wakes up in front of its door in the middle")]
         [SerializeField] private Building _warehouse;
         [Tooltip("Fixed part of the price, GDD 5.5")]
         [SerializeField] private int _basePrice = 50;

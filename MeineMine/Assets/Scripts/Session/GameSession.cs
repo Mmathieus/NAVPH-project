@@ -14,7 +14,6 @@ namespace MeineMine
         [SerializeField] private Warehouse _warehouse;
         [SerializeField] private Carriers _carriers;
         [SerializeField] private Basket _basket;
-        [Tooltip("Lost in a collapse and with the basket in a rescue, the world never adds more")]
         [SerializeField] private BlockType _diamond;
         [Tooltip("Seconds the game runs on after a collapse that ends it")]
         [SerializeField] private float _collapseEndDelay = 1f;

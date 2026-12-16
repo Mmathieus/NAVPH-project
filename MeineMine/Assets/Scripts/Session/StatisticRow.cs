@@ -9,11 +9,8 @@ namespace MeineMine
         // Between the dots and the texts in px of the game picture, as end_content in art/screens.py
         private const int LeaderGap = 3;
 
-        [Tooltip("Fills the row, aligned to the left")]
         [SerializeField] private TMP_Text _label;
-        [Tooltip("Fills the row, aligned to the right")]
         [SerializeField] private TMP_Text _value;
-        [Tooltip("Leader in Tiled mode, the code sets where it starts and how wide it is")]
         [SerializeField] private RectTransform _leader;
 
         /// <summary>Writes the value and lays the dots from the label to it, the row must be active</summary>

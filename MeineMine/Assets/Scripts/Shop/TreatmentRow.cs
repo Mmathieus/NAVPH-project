@@ -9,11 +9,8 @@ namespace MeineMine
     {
         [SerializeField] private Shop _shop;
         [SerializeField] private Health _health;
-        [Tooltip("Points of health out of full, for example 80/100")]
         [SerializeField] private TMP_Text _points;
-        [Tooltip("Pays for the treatment, disabled at full health or without money")]
         [SerializeField] private Button _treatButton;
-        [Tooltip("Price of the treatment from the shop, on the treat button")]
         [SerializeField] private TMP_Text _price;
 
         private void OnEnable()

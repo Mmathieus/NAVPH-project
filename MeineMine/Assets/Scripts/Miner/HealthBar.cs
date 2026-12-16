@@ -6,7 +6,6 @@ namespace MeineMine
     public class HealthBar : MonoBehaviour
     {
         [SerializeField] private Health _health;
-        [Tooltip("The bar turns red at the health a collapse takes")]
         [SerializeField] private Ceiling _ceiling;
         [SerializeField] private Bar _bar;
         [Tooltip("Points per second the bar fills after healing")]

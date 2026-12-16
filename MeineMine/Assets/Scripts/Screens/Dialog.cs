@@ -16,18 +16,15 @@ namespace MeineMine
         // From the box of the last line to the buttons
         private const int ButtonsGap = 7;
 
-        [Tooltip("ScreenFrame in Tiled mode, the code sets its size")]
         [SerializeField] private Image _window;
-        [Tooltip("As wide as the longest line may be, a longer line wraps")]
         [SerializeField] private TMP_Text _text;
-        [Tooltip("Row at the bottom of the window, the code moves it to the middle")]
         [SerializeField] private HorizontalLayoutGroup _buttons;
         [SerializeField] private Button _okButton;
         [SerializeField] private Button _disableTipsButton;
         [SerializeField] private Button _yesButton;
         [SerializeField] private Button _noButton;
 
-        // What Áno does in the open question
+        // What Yes does in the open question
         private Action _onYes;
 
         public bool IsOpen => gameObject.activeSelf;
@@ -75,7 +72,7 @@ namespace MeineMine
             Closed?.Invoke();
         }
 
-        // Closed first -> whatever Áno opens stays open
+        // Closed first -> whatever Yes opens stays open
         private void OnYesClicked()
         {
             Close();
@@ -88,7 +85,7 @@ namespace MeineMine
             TipsDisabled?.Invoke();
         }
 
-        // A sentence on a line in the middle, the buttons in the middle under the text, OK or Áno first
+        // A sentence on a line in the middle, the buttons in the middle under the text, OK or Yes first
         private void Show(string text, params Button[] buttons)
         {
             gameObject.SetActive(true);

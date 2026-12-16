@@ -17,7 +17,7 @@ namespace MeineMine
         private readonly int[,] _hangDistances;
         // Indexed the same, false in an empty cell
         private readonly bool[,] _isStable;
-        // Blocks to settle again, kept for every recalculation
+        // Blocks to settle again, one queue reused in every recalculation
         private readonly Queue<Vector2Int> _unsettled = new Queue<Vector2Int>();
         // The bottom cell of each support on a block that is no column, in the strict hold it carries once that block holds
         private readonly List<Vector2Int> _hangingSupports = new List<Vector2Int>();

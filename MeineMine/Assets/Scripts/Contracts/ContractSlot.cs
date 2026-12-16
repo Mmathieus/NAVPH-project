@@ -7,15 +7,12 @@ namespace MeineMine
     /// <summary>Shows one offered contract in the contract panel, highlighted when it can be completed</summary>
     public class ContractSlot : MonoBehaviour
     {
-        [Tooltip("Recess of the slot, highlighted when the contract can be completed")]
         [SerializeField] private Image _background;
         [Tooltip("A contract that cannot be completed, Recess_0 in the HUD and Recess_2 with a brown ring on the board")]
         [SerializeField] private Sprite _recess;
         [Tooltip("Recess_1 with a ring in the yellow of the lamp, a contract that can be completed")]
         [SerializeField] private Sprite _completableRecess;
-        [Tooltip("Resource of each item on its own line, the items after the main one in the item color")]
         [SerializeField] private TMP_Text _resources;
-        [Tooltip("Pieces in the warehouse and pieces needed on each line, for example 4/10")]
         [SerializeField] private TMP_Text _counts;
         [Tooltip("Items after the main one, the resource and its pieces, the main item keeps the color of the text")]
         [SerializeField] private Color _itemColor = new Color32(0xA0, 0x98, 0x8C, 0xFF);

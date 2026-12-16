@@ -8,7 +8,7 @@ namespace MeineMine
     public class Basket : MonoBehaviour
     {
         [SerializeField] private Upgrades _upgrades;
-        [Tooltip("The basket upgrade, its owned tier sets the capacity")]
+        [Tooltip("The basket upgrade")]
         [SerializeField] private UpgradeType _upgrade;
 
         private readonly Dictionary<BlockType, int> _pieces = new Dictionary<BlockType, int>();

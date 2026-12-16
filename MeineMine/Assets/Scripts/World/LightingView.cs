@@ -14,9 +14,7 @@ namespace MeineMine
         private const float LampFlickerRow = -1f;
 
         [SerializeField] private World _world;
-        [Tooltip("Light goes through a cell its rubble still falls into, a torch the rubble broke shines until rubble reaches it")]
         [SerializeField] private RubbleFallView _rubbleFalls;
-        [Tooltip("The margin it shows past the world edge is lit and dark like the world")]
         [SerializeField] private CameraFollow _camera;
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Upgrades _upgrades;
@@ -30,9 +28,7 @@ namespace MeineMine
         [SerializeField] private Color _warmColor = new Color32(0xFF, 0xD2, 0x7A, 0xFF);
         [Tooltip("Share of the way from white light to the warm color")]
         [SerializeField] private float _warmTint = 0.3f;
-        [Tooltip("Sprite light at the origin of the grid, every lit sprite is multiplied by its texture")]
         [SerializeField] private Light2D _light;
-        [Tooltip("Only darkness, Sprite-Unlit-Default material, its renderer sorts above the miner and under the cursor")]
         [SerializeField] private Tilemap _darkness;
         [SerializeField] private TileBase _darknessTile;
         [Tooltip("Blocks past the radius where the light is dimmed before darkness, GDD chapter 4")]

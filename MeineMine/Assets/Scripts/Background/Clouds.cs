@@ -6,14 +6,13 @@ namespace MeineMine
     public class Clouds : MonoBehaviour
     {
         [SerializeField] private CameraFollow _camera;
-        [Tooltip("Clouds to move, their x in the scene spaces them on the loop, the wind and the camera move them all alike")]
         [SerializeField] private Transform[] _clouds;
         [Tooltip("Share of the camera movement by which the clouds pass on the screen, the world passes by all of it")]
         [Range(0f, 1f)]
         [SerializeField] private float _scroll = 0.08f;
         [Tooltip("Blocks per second the wind carries the clouds to the right")]
         [SerializeField] private float _windSpeed = 0.3125f;
-        [Tooltip("Blocks, a cloud leaving the loop on the right comes back on the left, longer than the view and a cloud on each side")]
+        [Tooltip("Blocks a cloud travels before it comes back on the left, wider than the view and a cloud on each side")]
         [SerializeField] private float _loop = 100f;
 
         // Place of each cloud on the loop at the start, in blocks

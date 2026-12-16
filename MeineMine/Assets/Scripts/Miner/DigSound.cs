@@ -5,9 +5,7 @@ namespace MeineMine
     /// <summary>Plays the clip of the dug block at every hit of the pickaxe</summary>
     public class DigSound : Sound
     {
-        [Tooltip("The hit that digs the block out is BlockDug")]
         [SerializeField] private MinerDigging _digging;
-        [Tooltip("Its Hit comes at the hits before the one that digs the block out")]
         [SerializeField] private MinerAnimation _animation;
         [SerializeField] private World _world;
 

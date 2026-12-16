@@ -9,11 +9,8 @@ namespace MeineMine
     {
         [SerializeField] private Shop _shop;
         [SerializeField] private Carriers _carriers;
-        [Tooltip("Carriers bought out of the limit, for example 3/4")]
         [SerializeField] private TMP_Text _count;
-        [Tooltip("Buys the next carrier, disabled while the money is short, hidden at the limit")]
         [SerializeField] private Button _buyButton;
-        [Tooltip("Price of the next carrier, on the buy button")]
         [SerializeField] private TMP_Text _price;
 
         private void OnEnable()

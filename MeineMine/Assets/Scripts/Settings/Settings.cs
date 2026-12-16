@@ -19,7 +19,6 @@ namespace MeineMine
         // Picture of the game, a window is its whole multiple
         private static readonly Vector2Int ReferenceResolution = new Vector2Int(640, 360);
 
-        [Tooltip("Mixer with the groups Music and Sound")]
         [SerializeField] private AudioMixer _mixer;
 
         // Screen mode in the last frame, Alt+Enter changes it past IsFullscreen

@@ -7,7 +7,6 @@ namespace MeineMine
     public class DepthView : MonoBehaviour
     {
         [SerializeField] private MinerMovement _movement;
-        [Tooltip("Depth of the miner in blocks, for example 82")]
         [SerializeField] private TMP_Text _value;
 
         // The depth on the text, the miner never gets above the surface -> -1 makes the first LateUpdate draw it

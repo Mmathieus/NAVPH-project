@@ -7,13 +7,12 @@ namespace MeineMine
     public class MoneyView : MonoBehaviour
     {
         [SerializeField] private Wallet _wallet;
-        [Tooltip("Money in the wallet, for example 1050")]
         [SerializeField] private TMP_Text _value;
         [Tooltip("Size of the amount at the top of the pulse, 1 is the normal size")]
         [SerializeField] private float _pulseScale = 1.25f;
-        [Tooltip("Time to grow from the normal size to the top of the pulse, in seconds")]
+        [Tooltip("Seconds to grow from the normal size to the top of the pulse")]
         [SerializeField] private float _growTime = 0.1f;
-        [Tooltip("Time to shrink from the top of the pulse back to the normal size, in seconds")]
+        [Tooltip("Seconds to shrink from the top of the pulse back to the normal size")]
         [SerializeField] private float _shrinkTime = 0.25f;
 
         private float _scale = 1f;

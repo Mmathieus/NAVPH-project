@@ -14,7 +14,6 @@ namespace MeineMine
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Basket _basket;
         [SerializeField] private Warehouse _warehouse;
-        [Tooltip("The warehouse, a route starts in front of its middle")]
         [SerializeField] private Building _warehouseBuilding;
         [Tooltip("Carriers at the start of the game, GDD 5.4")]
         [SerializeField] private int _startCount;

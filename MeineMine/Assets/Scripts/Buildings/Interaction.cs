@@ -6,17 +6,14 @@ namespace MeineMine
     /// <summary>Turns E in front of a building into its command, unloading the basket or opening and closing its screen</summary>
     public class Interaction : MonoBehaviour
     {
-        [Tooltip("Miner/Interact, E")]
         [SerializeField] private InputActionReference _interact;
         [SerializeField] private MinerMovement _movement;
         [SerializeField] private Building _warehouseBuilding;
         [SerializeField] private Warehouse _warehouse;
         [SerializeField] private Building _contractBoardBuilding;
         [SerializeField] private Screens _screens;
-        [Tooltip("Opened by E in front of the contract board")]
         [SerializeField] private GameObject _contractBoardScreen;
         [SerializeField] private Building _shopBuilding;
-        [Tooltip("Opened by E in front of the shop")]
         [SerializeField] private GameObject _shopScreen;
 
         private void Update()

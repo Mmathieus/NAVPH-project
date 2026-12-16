@@ -10,11 +10,8 @@ namespace MeineMine
     {
         [SerializeField] private World _world;
         [SerializeField] private Ceiling _ceiling;
-        [Tooltip("Rubble falls with the acceleration and top speed of the miner")]
         [SerializeField] private MinerMovement _movement;
-        [Tooltip("Rubble falls on while the picture darkens, the game stands then")]
         [SerializeField] private Blackout _blackout;
-        [Tooltip("Only falling rubble, its renderer sorts above Ladders, as high as Supports: rubble never falls into a support")]
         [SerializeField] private Tilemap _fallingRubble;
         [Tooltip("Seconds a piece of a collapse starts after the one under it, a collapse fills the room from the floor up")]
         [SerializeField] private float _pieceDelay = 0.05f;

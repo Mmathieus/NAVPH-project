@@ -28,7 +28,6 @@ namespace MeineMine
         [SerializeField] private SpriteRenderer _legsRenderer;
         [SerializeField] private SpriteRenderer _bodyRenderer;
         [SerializeField] private Upgrades _upgrades;
-        [Tooltip("The pickaxe upgrade, its owned tier picks the controller of the body")]
         [SerializeField] private UpgradeType _pickaxe;
         [Tooltip("Controller of the body for each pickaxe tier from 1: MinerBody, then MinerBodyPickaxe2 to 4")]
         [SerializeField] private RuntimeAnimatorController[] _pickaxeControllers;

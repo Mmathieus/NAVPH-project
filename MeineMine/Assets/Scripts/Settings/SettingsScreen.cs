@@ -8,13 +8,9 @@ namespace MeineMine
     public class SettingsScreen : MonoBehaviour
     {
         [SerializeField] private Settings _settings;
-        [Tooltip("From 0 to 100 with Whole Numbers")]
         [SerializeField] private Slider _musicSlider;
-        [Tooltip("Number right of the music slider")]
         [SerializeField] private TMP_Text _musicVolume;
-        [Tooltip("From 0 to 100 with Whole Numbers")]
         [SerializeField] private Slider _soundSlider;
-        [Tooltip("Number right of the sound slider")]
         [SerializeField] private TMP_Text _soundVolume;
         [SerializeField] private Toggle _fullscreenToggle;
 

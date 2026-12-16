@@ -8,7 +8,6 @@ namespace MeineMine
     [RequireComponent(typeof(CanvasScaler))]
     public class PixelPerfectCanvas : MonoBehaviour
     {
-        [Tooltip("Camera of the scene, its multiple of the game image enlarges the UI")]
         [SerializeField] private PixelPerfectCamera _camera;
 
         private CanvasScaler _scaler;

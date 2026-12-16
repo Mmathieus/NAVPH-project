@@ -9,16 +9,11 @@ namespace MeineMine
         // Blocks from the feet of the miner to the middle of the body, 2 blocks tall
         private const float BodyMiddle = 1f;
 
-        [Tooltip("Its progress shows the block being dug, the hit that digs it out is BlockDug")]
         [SerializeField] private MinerDigging _digging;
-        [Tooltip("Its Hit comes at the hits before the one that digs the block out")]
         [SerializeField] private MinerAnimation _animation;
         [SerializeField] private MinerMovement _movement;
-        [Tooltip("Rock, grass and rubble, their sprites give the colors of the chips")]
         [SerializeField] private Tilemap _blocks;
-        [Tooltip("Ore overlays, a chip from a grain of the ore takes its color")]
         [SerializeField] private Tilemap _ores;
-        [Tooltip("Rubble still falling into the dug cell, Blocks shows the back wall there")]
         [SerializeField] private Tilemap _fallingRubble;
         [SerializeField] private ParticleSystem _debris;
         [Tooltip("Fewest chips of one hit")]
@@ -58,6 +53,7 @@ namespace MeineMine
 
         private void OnDigProgressed(Vector2Int cell, float progress)
         {
+            // Rubble still falling into the cell is what the player sees, Blocks already shows the back wall there
             Sprite fallingRubble = _fallingRubble.GetSprite((Vector3Int)cell);
             _dugBlock = fallingRubble != null ? fallingRubble : _blocks.GetSprite((Vector3Int)cell);
             _dugOre = _ores.GetSprite((Vector3Int)cell);

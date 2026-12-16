@@ -7,7 +7,7 @@ namespace MeineMine
     public class ContractBoardScreen : MonoBehaviour
     {
         [SerializeField] private ContractBoard _board;
-        [Tooltip("One row per offered contract, from the top")]
+        [Tooltip("From the top")]
         [SerializeField] private ContractRow[] _rows;
         [Tooltip("Completed contracts out of all, for example 8/11")]
         [SerializeField] private TMP_Text _completed;

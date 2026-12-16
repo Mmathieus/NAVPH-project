@@ -6,11 +6,8 @@ namespace MeineMine
     /// <summary>Draws a crack over the block being dug, it grows at every hit by how far the digging got</summary>
     public class DigCrackView : MonoBehaviour
     {
-        [Tooltip("Its progress picks the stage, the crack goes when the digging stops or the block is dug")]
         [SerializeField] private MinerDigging _digging;
-        [Tooltip("Its Hit grows the crack, the hit that digs the block out is BlockDug")]
         [SerializeField] private MinerAnimation _animation;
-        [Tooltip("Only dig cracks, a cracking ceiling block keeps its own crack on Cracks while it is dug")]
         [SerializeField] private Tilemap _digCracks;
         [Tooltip("DigCrackFirstStage to DigCrackFourthStage, each quarter of the digging draws the next")]
         [SerializeField] private TileBase[] _stages;

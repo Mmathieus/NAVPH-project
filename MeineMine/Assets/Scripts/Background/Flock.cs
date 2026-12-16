@@ -21,7 +21,7 @@ namespace MeineMine
         private static readonly int[] FlapFrames = { 0, 1, 2, 1 };
 
         [SerializeField] private CameraFollow _camera;
-        [Tooltip("Birds, the leader first, their places in the scene give the shape of the flock flying left")]
+        [Tooltip("The leader first")]
         [SerializeField] private SpriteRenderer[] _birds;
         [Tooltip("Frames of the wing beat: wings up, level, down")]
         [SerializeField] private Sprite[] _frames;

@@ -10,11 +10,8 @@ namespace MeineMine
         [SerializeField] private Shop _shop;
         [SerializeField] private Inventory _inventory;
         [SerializeField] private SupplyType _supply;
-        [Tooltip("Pieces in the inventory out of the limit, for example 14/20")]
         [SerializeField] private TMP_Text _count;
-        [Tooltip("Buys one piece, disabled while the money is short or the supply is at its limit")]
         [SerializeField] private Button _buyButton;
-        [Tooltip("Price of one piece, on the buy button")]
         [SerializeField] private TMP_Text _price;
 
         private void OnEnable()

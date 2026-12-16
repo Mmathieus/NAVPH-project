@@ -7,9 +7,8 @@ namespace MeineMine
     public class CarrierSlots : MonoBehaviour
     {
         [SerializeField] private Carriers _carriers;
-        [Tooltip("Miner/Haul, C sends the basket, a rejection stays red while it is held")]
         [SerializeField] private InputActionReference _haul;
-        [Tooltip("One slot per carrier up to the limit, from the left")]
+        [Tooltip("From the left")]
         [SerializeField] private CarrierSlot[] _slots;
 
         private void OnEnable()

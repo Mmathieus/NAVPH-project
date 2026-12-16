@@ -13,16 +13,12 @@ namespace MeineMine
         // Enough for the picture of the click frame to reach the screen
         private const int FramesBeforeFreeze = 2;
 
-        [Tooltip("UI/Cancel, Esc")]
         [SerializeField] private InputActionReference _cancel;
-        [Tooltip("Parent of the buttons, hidden while the settings are open")]
         [SerializeField] private GameObject _buttons;
         [SerializeField] private Button _newGameButton;
         [SerializeField] private Button _settingsButton;
         [SerializeField] private Button _quitButton;
-        [Tooltip("Darkens the menu under the settings like under the end screen")]
         [SerializeField] private GameObject _dim;
-        [Tooltip("Settings/SettingsScreen, the screen of the Settings prefab")]
         [SerializeField] private GameObject _settingsScreen;
         [SerializeField] private Button _settingsBackButton;
 

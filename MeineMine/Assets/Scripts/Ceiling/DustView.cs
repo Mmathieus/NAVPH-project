@@ -7,11 +7,8 @@ namespace MeineMine
     public class DustView : MonoBehaviour
     {
         [SerializeField] private Ceiling _ceiling;
-        [Tooltip("Dust falls down to the first block under the cracking one")]
         [SerializeField] private World _world;
-        [Tooltip("Rock and grass, their sprites give the colors of the dust")]
         [SerializeField] private Tilemap _blocks;
-        [Tooltip("Ore overlays, a grain from a grain of the ore takes its color")]
         [SerializeField] private Tilemap _ores;
         [SerializeField] private ParticleSystem _dust;
         [Tooltip("Grains per second from one cracking block before its group can fall")]

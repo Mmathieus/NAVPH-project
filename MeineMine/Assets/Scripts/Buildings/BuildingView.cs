@@ -7,7 +7,6 @@ namespace MeineMine
     {
         [SerializeField] private Building _building;
         [SerializeField] private MinerMovement _movement;
-        [Tooltip("Second frame of the building sheet, a light ring around the building")]
         [SerializeField] private SpriteRenderer _highlight;
 
         // The miner has already moved in this frame

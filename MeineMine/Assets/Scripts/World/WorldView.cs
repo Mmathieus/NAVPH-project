@@ -10,22 +10,14 @@ namespace MeineMine
         private static readonly Vector2Int[] EdgeSides = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
         [SerializeField] private World _world;
-        [Tooltip("A cell its rubble still falls into is drawn as dug, with the ladder and torch the rubble broke")]
         [SerializeField] private RubbleFallView _rubbleFalls;
-        [Tooltip("The margin it shows past the world edge is drawn too, the world only goes on there")]
         [SerializeField] private CameraFollow _camera;
         [SerializeField] private Tilemap _blocks;
-        [Tooltip("Only ore overlays, its renderer sorts above Blocks")]
         [SerializeField] private Tilemap _ores;
-        [Tooltip("Back wall shadows and rock edges, its renderer sorts above Ores and under Ladders")]
         [SerializeField] private Tilemap _edges;
-        [Tooltip("Only ladders, its renderer sorts under Supports")]
         [SerializeField] private Tilemap _ladders;
-        [Tooltip("Only supports, its renderer sorts under Torches, its tile anchor is at the bottom of the cell")]
         [SerializeField] private Tilemap _supports;
-        [Tooltip("Only torches, its renderer sorts under the miner, a torch hangs on a support")]
         [SerializeField] private Tilemap _torches;
-        [Tooltip("Soil in the top row is drawn as grass")]
         [SerializeField] private BlockType _soil;
         [SerializeField] private TileBase _grass;
         [SerializeField] private TileBase _ladder;

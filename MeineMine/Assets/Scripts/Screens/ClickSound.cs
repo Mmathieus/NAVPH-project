@@ -6,7 +6,6 @@ namespace MeineMine
     /// <summary>Plays a click for every button and switch of the scene, also for those on screens that are still closed</summary>
     public class ClickSound : Sound
     {
-        [Tooltip("Canvas with all the buttons of the scene")]
         [SerializeField] private GameObject _canvas;
         [SerializeField] private AudioClip _clip;
 

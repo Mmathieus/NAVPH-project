@@ -10,10 +10,8 @@ namespace MeineMine
         [SerializeField] private Carriers _carriers;
         [SerializeField] private Inventory _inventory;
         [SerializeField] private Health _health;
-        [Tooltip("One row per upgrade, in the order of GDD 5.2")]
         [SerializeField] private UpgradeRow[] _upgradeRows;
         [SerializeField] private CarrierRow _carrierRow;
-        [Tooltip("One row per supply, in the order of the HUD")]
         [SerializeField] private SupplyRow[] _supplyRows;
         [SerializeField] private TreatmentRow _treatmentRow;
 

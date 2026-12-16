@@ -10,19 +10,16 @@ namespace MeineMine
         [SerializeField] private Shop _shop;
         [SerializeField] private Upgrades _upgrades;
         [SerializeField] private UpgradeType _upgrade;
-        [Tooltip("Icon of the bought tier, it grows with the tier")]
         [SerializeField] private Image _icon;
         [Tooltip("Icon of each tier from tier 1, the frames of the icon sheet of the upgrade")]
         [SerializeField] private Sprite[] _tierIcons;
-        [Tooltip("One dot per tier from the left, full up to the bought tier")]
+        [Tooltip("From the left")]
         [SerializeField] private Image[] _tierDots;
         [Tooltip("Dot of a bought tier, TierDot_0")]
         [SerializeField] private Sprite _fullDot;
         [Tooltip("Dot of a tier not bought yet, TierDot_1")]
         [SerializeField] private Sprite _emptyDot;
-        [Tooltip("Buys the next tier, disabled while the money is short, hidden at the last tier")]
         [SerializeField] private Button _buyButton;
-        [Tooltip("Price of the next tier, on the buy button")]
         [SerializeField] private TMP_Text _price;
 
         private void OnEnable()
