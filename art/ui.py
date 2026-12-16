@@ -34,7 +34,7 @@ TEXT = (220, 214, 204, 255)
 KEY = (160, 152, 140, 255)
 WOOD_COLOR = "4A3428"
 WOOD_CONTRAST = 0.6
-# Boxes sunk into a panel are the darkest tone of its wood
+# Tones of the panel wood, a box sunk into a panel is the darkest one
 WOOD = palette.ramp(WOOD_COLOR, WOOD_CONTRAST)
 # Color outside the GDD palette, picked for the iron strip and the rivets here
 IRON = palette.ramp("5B6272")
@@ -48,40 +48,38 @@ BOARD = 6
 
 
 def boards():
-    """
-    Tile of long boards with grain along them, seamless both ways.
-    Joints are staggered like in a floor, so a large panel shows no grid and the fill does not read as bricks.
-    """
+    """Tile of long boards with grain along them, seamless both ways."""
     random_source = random.Random("Boards")
     width = BOARDS_WIDTH
     tile = Image.new("RGBA", (width, BOARDS_ROWS * BOARD))
     draw = ImageDraw.Draw(tile)
 
-    def tone(step):
+    def shade(step):
         return palette.shade(WOOD_COLOR, step, WOOD_CONTRAST)
 
     for row in range(BOARDS_ROWS):
         top = row * BOARD
         # Last row of wood, the joint is under it
         bottom = top + BOARD - 2
-        draw.rectangle((0, top, width - 1, bottom), fill=tone(0))
+        draw.rectangle((0, top, width - 1, bottom), fill=shade(0))
         # The rounded top of a board catches the light
-        draw.line(((0, top), (width - 1, top)), fill=tone(0.15))
-        draw.line(((0, bottom + 1), (width - 1, bottom + 1)), fill=tone(-2))
+        draw.line(((0, top), (width - 1, top)), fill=shade(0.15))
+        draw.line(((0, bottom + 1), (width - 1, bottom + 1)), fill=shade(-2))
         # Grain runs a long way along the board and steps a row now and then
         for _ in range(5):
             x, y = random_source.randrange(width), random_source.randint(top + 1, bottom)
-            color = tone(random_source.choice((-1.3, -1.3, 0.4)))
+            color = shade(random_source.choice((-1.3, -1.3, 0.4)))
             for offset in range(random_source.randint(20, 70)):
                 if random_source.random() < 0.06:
                     y = min(bottom, max(top + 1, y + random_source.choice((-1, 1))))
                 # Rare gaps break the line up like real grain, a line wraps around the tile so the fill has no seam
                 if random_source.random() > 0.04:
                     tile.putpixel(((x + offset) % width, y), color)
-        # Every board has a butt joint 3/8 of the tile past the one above, joints of 8 boards never meet in a column
+        # Every board has a butt joint 3/8 of the tile past the one above, joints of 8 boards never meet in a column.
+        # Staggered like in a floor -> a large panel shows no grid and the fill does not read as bricks.
         joint = (row * width * 3 // 8 + random_source.randrange(16)) % width
-        draw.line(((joint, top), (joint, bottom)), fill=tone(-2))
-        draw.point((joint + 1, top), fill=tone(0.5))
+        draw.line(((joint, top), (joint, bottom)), fill=shade(-2))
+        draw.point((joint + 1, top), fill=shade(0.5))
     return tile
 
 
@@ -155,20 +153,17 @@ RECESS_SPRITE_SIZE = 8
 
 
 def recess(state, width, height):
-    """
-    Box sunk into a panel, drawn at its size the way Unity slices the sprite.
-    Light comes from the top left, so the top and left edge lie in shadow and the bottom and right edge catch the light.
-    A highlighted one and a row on paper have a ring inside a dark outline instead.
-    The outline keeps the yellow off the ground around the recess, on the light field of the board screen it ran into it.
-    The edge of the HUD got lost on the paper, a brown ring keeps a row there clear of it.
-    """
+    """Box sunk into a panel, drawn at its size the way Unity slices the sprite."""
     image = Image.new("RGBA", (width, height), WOOD[DARKEST])
     draw = ImageDraw.Draw(image)
     right, bottom = width - 1, height - 1
+    # A highlighted recess and a row on paper have a ring inside a dark outline instead of the edges.
+    # The outline keeps the yellow apart from a light ground, the brown ring keeps a row apart from the paper.
     if state in RINGS:
         draw.rectangle((0, 0, right, bottom), outline=miner.OUTLINE)
         draw.rectangle((1, 1, right - 1, bottom - 1), outline=RINGS[state])
         return image
+    # Light comes from the top left, so the top and left edge lie in shadow and the bottom and right edge catch the light
     draw.line(((0, 0), (right, 0)), fill=miner.OUTLINE)
     draw.line(((0, 0), (0, bottom)), fill=miner.OUTLINE)
     draw.line(((1, bottom), (right, bottom)), fill=WOOD[LIGHT])
@@ -177,10 +172,8 @@ def recess(state, width, height):
 
 
 def source_line(position, size, source_size, border):
-    """
-    Line of the sprite that Unity draws at a position along a side of a tiled sprite, counted from where its tiling starts.
-    The border keeps its lines, the middle repeats and the last repeat is cut off.
-    """
+    """Line of the sprite that Unity draws at a position along a side of a tiled sprite, counted from where its tiling starts."""
+    # The border keeps its lines at both ends, the middle repeats and its last repeat is cut off
     if position < border:
         return position
     if position >= size - border:
@@ -189,10 +182,8 @@ def source_line(position, size, source_size, border):
 
 
 def tiled(sprite, border, width, height):
-    """
-    Sprite of the given size as Unity draws it in Tiled mode, the middle repeats from the bottom left corner.
-    The border is the number of pixels Unity keeps at the left and right side and at the top and bottom.
-    """
+    """Sprite of the given size as Unity draws it in Tiled mode, the middle repeats from the bottom left corner."""
+    # The border is the pixels Unity keeps as they are, first at the left and right side, then at the top and bottom
     columns = Image.new("RGBA", (width, sprite.height))
     for x in range(width):
         line = source_line(x, width, sprite.width, border[0])
@@ -266,10 +257,7 @@ def save():
 
 
 def preview():
-    """
-    The sprite and panels of the HUD and a screen as Unity tiles them, under them recesses of the HUD on a panel and rows on paper.
-    At the bottom the buttons with a label, all at 3x.
-    """
+    """Panels of the HUD and a screen, recesses of the HUD on a panel, rows on paper and the buttons with a label, all at 3x."""
     scale = 3
     gap = 8
     background = sprites.PREVIEW_BACKGROUND

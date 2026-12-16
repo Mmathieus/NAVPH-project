@@ -18,7 +18,7 @@ import sprites
 SCALE = 3
 COLUMNS, ROWS = 30, 14
 
-# Radius and falloff in blocks from the GDD chapter 4, the rest as tuned in the game
+# Radius and falloff in blocks from GDD chapter 4, the rest as tuned in the game
 TORCH_RADIUS = 4
 LAMP_RADIUS = 5
 FALLOFF_BLOCKS = 1
@@ -28,6 +28,7 @@ FALLOFF_LEVEL = 0.5
 ROCK_LEVELS = (1.0, 0.55, 0.3)
 # Torch and lamp share one warm tint of the palette LAMP color
 WARM_TINT = 0.3
+# Share of brightness a light loses at the deepest flicker, as in the game
 FLICKER = 0.08
 
 
@@ -109,7 +110,7 @@ def light_at(x, y, frame):
 
 
 def side_mask(x, y, want_dug):
-    """Sides whose neighbor is dug (or solid), as the bits of blocks.SIDES."""
+    """Sides whose neighbor is dug, or solid when want_dug is false, as the bits of blocks.SIDES."""
     mask = 0
     for bit, (offset_x, offset_y) in zip(blocks.SIDES, ((0, -1), (1, 0), (0, 1), (-1, 0))):
         neighbor = (x + offset_x, y + offset_y)
@@ -120,6 +121,7 @@ def side_mask(x, y, want_dug):
 
 
 def cell_image(x, y, frame, rocks, darkness, edges, variant):
+    """Block of a cell with its overlays at its light, darkness where no light reaches."""
     tiles, walls = rocks[layer(y)]
     dark = darkness[(x * 3 + y * 5) % blocks.VARIANTS]
     level, tint = light_at(x, y, frame)
@@ -152,6 +154,7 @@ def markers(image):
 
 
 def scene(frame, rocks, darkness, edges, variant):
+    """The tunnel at a frame of the flicker with the markers, scaled up by SCALE."""
     size = sprites.SIZE
     image = Image.new("RGBA", (COLUMNS * size, ROWS * size))
     for y in range(ROWS):

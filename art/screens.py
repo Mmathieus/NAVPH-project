@@ -1,29 +1,28 @@
 """
-Sketch of the screens of the contract board, the shop, the pause and the windows over the game in Meine Mine.
+Sketch of the screens of Meine Mine: the contract board, the shop, the pause, the settings, the windows and the end screen.
 
 Run from the repo root: python art/screens.py
 The layout is the Screens canvas of the Game scene: a field of 320 x 180 in the middle of the view.
 A frame of beams in the dark wood of the HUD lies around the field.
 The field is the paper of the notes on the board, in the shop it is a price list.
-The frame with the paper is one sprite for every screen and window, MeineMine/Assets/Sprites/UI/ScreenFrame.png.
-The dots of the end screen statistics are MeineMine/Assets/Sprites/UI/Leader.png, Unity tiles one dot with its gap.
 Rows are the Paper recess, buttons the Button and tiers the TierDot of art/ui.py.
 Text in a recess stays light as in the HUD, text straight on the field is dark.
-The previews go to art/previews/screens_board.png, screens_shop.png, screens_pause.png and screens_settings.png.
-They show the surface with the HUD at 2x.
 Every screen dims the whole picture behind it, the HUD too.
-screens_rescue.png has the pause with each state of the rescue button.
-The tip goes to screens_tip.png in the mine, screens_tips.png has all tips of GDD 7.3 on one sheet.
-A window fits its text, a sentence on a line in the middle.
+The settings replace the pause in its frame.
+The tip, the accident summary and the questions are windows that fit their text, a sentence on a line in the middle.
 Unity cuts a window out of the frame in Tiled mode, the corners stay and the beams and paper between them are cut to its size.
 No window is larger than the screens, so nothing repeats.
-The tip, the accident summary and the questions are such windows.
-The accident summary goes to screens_summary.png.
-A rescue paid in money with 4 kinds of lost pieces is over a free rescue with 6 kinds, which wrap to a second line.
-screens_questions.png has the questions before leaving to the menu and before giving up over the pause.
-The settings replace the pause in its frame.
-The end screen has a title for the victory and each reason of a defeat, the statistics and Do menu.
-It stands over the dimmed background of the menu, screens_end.png has each ending under each other.
+The end screen has a title for the victory and each reason of a defeat, the statistics and the menu button.
+The frame with the paper is one sprite for every screen and window, MeineMine/Assets/Sprites/UI/ScreenFrame.png.
+The dots of the end screen statistics are MeineMine/Assets/Sprites/UI/Leader.png, Unity tiles one dot with its gap.
+The previews go to art/previews/ at 2x, a screen stands over the surface with the HUD unless said otherwise.
+screens_board.png, screens_shop.png, screens_pause.png and screens_settings.png - one screen each.
+screens_rescue.png - the pause in each state of the rescue button, on one sheet.
+screens_tip.png - the tip of the cracking ceiling, in the mine.
+screens_tips.png - all tips of GDD 7.3 on one sheet.
+screens_summary.png - a rescue paid in money with 4 kinds of lost pieces above a free rescue with 6 kinds, which wrap to a second line.
+screens_questions.png - the questions before leaving to the menu and before giving up, over the pause.
+screens_end.png - each ending under each other, over the dimmed background of the menu.
 """
 import random
 
@@ -40,7 +39,7 @@ import ui
 from palette import BASE, DARK, DARKEST, LIGHT, LIGHTEST
 
 FIELD = (320, 180)
-# A beam with its outline, the horizontal beams reach past the upright ones like in a timber frame
+# Thickness of a beam with its outline, the horizontal beams reach past the upright ones like in a timber frame
 BEAM = 12
 OVERHANG = 4
 WINDOW = (FIELD[0] + 2 * (BEAM + OVERHANG), FIELD[1] + 2 * BEAM)
@@ -72,7 +71,7 @@ UPGRADES = (
     ("Lampa", "LampIcon", 3, 2, 200),
     ("Kôš", "BasketIcon", 3, 2, 120),
 )
-# Carriers bought of the limit and the price of the next one, the first costs 20 and each next one twice as much (GDD 5)
+# Carriers bought of the limit and the price of the next one, the first costs 20 and each next one twice as much (GDD 5.2)
 CARRIERS = ("3/4", 160)
 # Name, icon, pieces of the limit, price and whether it is at its limit
 SUPPLIES = (
@@ -149,7 +148,7 @@ WINDOW_BUTTON_WIDTH = 70
 WINDOW_MARGIN = 6
 # The digits of a line sit on the middle of an icon in it, as in a row of the shop
 DIGITS_TOP, DIGITS_BOTTOM = FONT.getbbox("0")[1::2]
-# Questions over the pause with the rescue state that leads to them, Esc is Nie
+# Questions over the pause with the rescue state that leads to them, Esc answers no
 QUESTIONS = (
     ("paid", ("Hra sa neuloží a celý postup sa stratí.", "Odísť do menu?")),
     ("defeat", ("Hra skončí prehrou.", "Vzdať sa?")),
@@ -172,7 +171,7 @@ MANY_LOST_PIECES = (
 )
 # Text of a window is never wider than the paper of the other screens, a longer list wraps after a comma
 TEXT_WIDTH = FIELD[0] - 2 * WINDOW_MARGIN
-# A label and its number on one line without a colon are two spaces of VT323 apart (Splnené, Bezplatné záchrany)
+# A label and its number on one line without a colon are two spaces of VT323 apart (completed contracts, free rescues)
 LABEL_GAP = 10
 # Settings of GDD 7.1: a volume from 0 to 100 or whether a switch is on
 SETTINGS = (
@@ -225,7 +224,7 @@ def put_button(image, left, top, width, label, enabled):
     image.alpha_composite(button, (left, top))
 
 
-# Reward of a board row, a word over the coin and sum, left edge and top of the word's text box in the row.
+# Reward of a board row, a label over the coin and sum, left edge and top of the label's text box in the row.
 # The block is centered between the counts of the items, which end at 112, and the button at 232, for a sum of 3 digits.
 # Vertically its middle is the middle of the button.
 REWARD_LEFT = 156
@@ -235,7 +234,7 @@ REWARD_LINE = 12
 
 
 def reward_block(image, coin, left, top, reward):
-    """The word Odmena over the coin of the money in the HUD and the sum, both lines start on one edge."""
+    """The reward label over the coin of the money in the HUD and the sum, both lines start on one edge."""
     left, top = left + REWARD_LEFT, top + REWARD_TOP
     write(ImageDraw.Draw(image), left, top, "Odmena", TEXT)
     # The coin has 2 px of empty edge -> its picture starts on the edge of the text, 1 px above the text like in the HUD
@@ -268,10 +267,7 @@ def board_content(image, coin):
 
 
 def shop_row(image, left, top, icon, name, state, price, enabled):
-    """
-    Row of the shop on one line: the icon, the name, the state and the price button at the right edge.
-    The state is a text or the tiers and bought tiers of an upgrade, it ends 6 px before the button.
-    """
+    """Row of the shop on one line: the icon, the name, the state and the price button at the right edge."""
     width, height = SHOP_ROW
     image.alpha_composite(ui.recess("Paper", width, height), (left, top))
     image.alpha_composite(icon, (left + 4, top + (height - icon.height) // 2))
@@ -280,6 +276,7 @@ def shop_row(image, left, top, icon, name, state, price, enabled):
     text_top = button_top + 6 - DIGITS_TOP
     draw = ImageDraw.Draw(image)
     write(draw, left + 24, text_top, name, TEXT)
+    # The state is a text or the tiers and bought tiers of an upgrade, it ends 6 px before the button
     state_right = button_left - 6
     if isinstance(state, str):
         write(draw, left, text_top, state, TEXT, state_right - left)
@@ -438,11 +435,9 @@ def pause_content(image, coin, rescue):
 
 
 def slider(image, left, top, width, volume):
-    """
-    Track of a board row with a fill and a handle of button enamel on its end.
-    The handle stays inside the track, so its middle runs 3 px from each end.
-    """
+    """Track of a board row with a fill and a handle of button enamel on its end."""
     image.alpha_composite(ui.recess("Paper", width, SLIDER_HEIGHT), (left, top))
+    # The handle stays inside the track, so its middle runs 3 px from each end
     end = left + HANDLE[0] // 2 + round((width - HANDLE[0]) * volume / 100)
     # The yellow of the switch and the bought tiers, the white of the HUD bars has nearly the color of the paper
     ImageDraw.Draw(image).rectangle((left + 2, top + 2, end, top + SLIDER_HEIGHT - 3), fill=ui.LAMP[BASE])
@@ -462,7 +457,7 @@ def switch(image, left, middle, on):
 
 
 def settings_content(image):
-    """Title, a row for each setting with its label on the paper and the control on the right, Back at the bottom in the middle."""
+    """Title, a row for each setting with its label on the paper and the control on the right, the back button at the bottom."""
     draw = ImageDraw.Draw(image)
     write(draw, 6, 4, "Nastavenia", INK)
     number_width = round(FONT.getlength("100"))
@@ -481,16 +476,14 @@ def settings_content(image):
 
 
 def end_content(image, coin, ending):
-    """
-    The title and the sentence on its reason in the middle, the statistics under them, Do menu at the bottom.
-    A statistic is a row: its label on the left, the value on the right edge, dots lead from one to the other.
-    """
+    """The title and the sentence on its reason in the middle, the statistics under them, the menu button at the bottom."""
     title, sentence, values = ending
     draw = ImageDraw.Draw(image)
     draw.text(((FIELD[0] - round(TITLE_FONT.getlength(title))) // 2, 4), title, font=TITLE_FONT, fill=INK)
     write(draw, (FIELD[0] - part_width(sentence)) // 2, 30, sentence, INK)
     left, top, width = STATISTICS_ROWS
     coin_left, coin_top, coin_right, coin_bottom = coin.getbbox()
+    # A statistic is a row: its label on the left, the value on the right edge, dots lead from one to the other
     for row, (label, value) in enumerate(zip(STATISTICS, values)):
         row_top = top + row * CONTROLS_STEP
         write(draw, left, row_top, label, INK)
@@ -527,31 +520,27 @@ def picture_offset(height):
 
 
 def line_rows(line):
-    """
-    Room of a line above its text and its height, an icon taller than the letters adds to both.
-    An icon keeps 1 px from the letters of the lines around it, text lines are 11 px apart.
-    """
+    """Room of a line above its text and its height, an icon taller than the letters adds to both."""
     pictures = [part.getbbox() for part in parts_of(line) if isinstance(part, Image.Image)]
     height = max((bottom - top for _, top, _, bottom in pictures), default=0)
     if not height:
         return 0, 11
     first = picture_offset(height)
+    # An icon keeps 1 px from the letters of the lines around it, text lines are 11 px apart
     above, below = max(0, 1 - first), max(0, first + height - 11)
     return above, 11 + above + below
 
 
 def dialog_window(lines, buttons):
-    """
-    A window in a frame of beams that fits its text, a line in the middle and the buttons under it.
-    The field is as wide as the longest line, but never narrower than the buttons.
-    The frame is ScreenFrame cut to the size of the window as Unity draws it in Tiled mode.
-    """
+    """A window in a frame of beams that fits its text, a line in the middle and the buttons under it."""
     buttons_width = len(buttons) * WINDOW_BUTTON_WIDTH + (len(buttons) - 1) * WINDOW_MARGIN
     widths = [sum(part_width(part) for part in parts_of(line)) for line in lines]
+    # The field is as wide as the longest line, but never narrower than the buttons
     width = max(max(widths), buttons_width) + 2 * WINDOW_MARGIN
     # The buttons are 6 px under the last line
     buttons_top = 4 + sum(line_rows(line)[1] for line in lines) + 7
     height = buttons_top + ui.BUTTON_HEIGHT + WINDOW_MARGIN
+    # ScreenFrame cut to the size of the window, as Unity draws it in Tiled mode
     window = ui.tiled(SCREEN_FRAME, FRAME_BORDER, width + 2 * FRAME_BORDER[0], height + 2 * FRAME_BORDER[1])
     # The content goes on the paper of the window, which is laid back in its place after
     field = window.crop((*FIELD_POSITION, FIELD_POSITION[0] + width, FIELD_POSITION[1] + height))
@@ -583,13 +572,11 @@ def tip_window(sentences):
 
 
 def lost_lines(pieces):
-    """
-    The lost pieces after their label on lines of at most TEXT_WIDTH, a piece is never split from its count.
-    TextMeshPro wraps the same way with a no-break space between the name and the count.
-    """
+    """The lost pieces after their label on lines of at most TEXT_WIDTH, a piece is never split from its count."""
     # From the basket, the baskets of the carriers reach the warehouse
     lines = ["Stratené z koša:"]
     for index, (name, count) in enumerate(pieces):
+        # TextMeshPro wraps the same way with a no-break space between the name and the count
         piece = f"{name} {count}" + ("," if index < len(pieces) - 1 else "")
         if part_width(f"{lines[-1]} {piece}") <= TEXT_WIDTH:
             lines[-1] = f"{lines[-1]} {piece}"
@@ -599,12 +586,10 @@ def lost_lines(pieces):
 
 
 def summary_lines(rescue, coin, pieces):
-    """
-    Lines of the summary after an accident or a rescue from the pause (GDD 7.3), the rescue after the state of its button.
-    The price is said as on the button, with the coin.
-    """
+    """Lines of the summary after an accident or a rescue from the pause (GDD 7.3), for a state of the rescue button."""
     free_rescues, _, paid, more, _ = RESCUES[rescue]
     return (
+        # The price with the coin, as on the button
         ("Záchrana: ", coin, 5, f"{paid}{more}"),
         *lost_lines(pieces),
         # The free rescue this rescue spent is no longer left
@@ -652,15 +637,13 @@ def save_preview(image, path):
 
 
 def end_screens(coin):
-    """
-    Each ending over the background of the menu, under each other.
-    The background is dimmed like the game behind a screen, so its beams do not run into those of the frame.
-    """
+    """Each ending over the background of the menu, under each other."""
     # menu.py imports this module -> imported here, not at the top
     import menu
 
     art = menu.dusk_sky(menu.sky_bands(), menu.clouds(), 0)
     art.alpha_composite(menu.land(True))
+    # Dimmed like the game behind a screen, so the beams of the adit do not run into those of the frame
     menu_view = dimmed(art.resize(background.VIEW, Image.NEAREST))
     views = []
     for ending in ENDINGS:

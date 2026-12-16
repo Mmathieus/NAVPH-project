@@ -34,9 +34,9 @@ ATTACK, RELEASE = 0.001, 0.01
 
 
 def coin(tone, length, seed):
-    """Samples of one coin."""
-    detune = random.Random(seed)
-    tones = [(multiple * detune.uniform(1 - DETUNE, 1 + DETUNE), volume) for multiple, volume in TONES]
+    """Samples of one coin, the seed detunes its tones."""
+    random_source = random.Random(seed)
+    tones = [(multiple * random_source.uniform(1 - DETUNE, 1 + DETUNE), volume) for multiple, volume in TONES]
     samples = []
     for index in range(int(length * RATE)):
         time = index / RATE
@@ -61,11 +61,11 @@ def build():
 
 
 def save(samples):
-    with wave.open(str(OUTPUT), "wb") as file:
-        file.setnchannels(1)
-        file.setsampwidth(2)
-        file.setframerate(RATE)
-        file.writeframes(array.array("h", [round(sample * 32767) for sample in samples]).tobytes())
+    with OUTPUT.open("wb") as file, wave.open(file, "wb") as writer:
+        writer.setnchannels(1)
+        writer.setsampwidth(2)
+        writer.setframerate(RATE)
+        writer.writeframes(array.array("h", [round(sample * 32767) for sample in samples]).tobytes())
 
 
 if __name__ == "__main__":

@@ -41,8 +41,8 @@ ORE_CELLS = {
     **dict.fromkeys(((29, 20), (29, 21), (29, 22), (28, 22), (30, 21), (30, 22)), "CopperOre"),
 }
 
-# Column, depth of the lowest cell and height in blocks
-# Every third column in soil and every fifth in sandstone, as far as the stability of the rock lets the ceiling hang
+# Column, depth of the lowest cell and height in blocks.
+# Every third column in soil and every fifth in sandstone, as far as the stability of the rock lets the ceiling hang.
 SUPPORTS = ((3, 3, 3), (6, 6, 3), (9, 9, 3), (14, 14, 3), (19, 19, 3), (22, 21, 2))
 # Torches every 7 steps, so their lights meet along the whole stairs
 TORCH_CELLS = ((5, 4), (12, 11), (19, 18))
@@ -50,6 +50,7 @@ TORCH_CELLS = ((5, 4), (12, 11), (19, 18))
 MINER_CELL = (28, 21)
 # The tunnel is 6 blocks wide past the last support, its two middle ceiling blocks crack and shed dust
 CRACKED = ((25, 19), (26, 19))
+# Specks of dust: column and depth of the cell, then x and y of the speck in it
 DUST = ((25, 20, 9, 3), (26, 20, 4, 9), (25, 21, 12, 1), (26, 21, 7, 12))
 
 # Daylight is full down to depth 3 and gone at depth 5, it fades in the same steps as the light in rock
@@ -187,6 +188,7 @@ def lit(block, darkness, level, tint):
 
 
 def scene():
+    """The slice with its objects, every cell toned by its light, scaled up by SCALE."""
     variants = random.Random(8)
     image = Image.new("RGBA", (COLUMNS * SIZE, (SKY_ROWS + DEPTHS) * SIZE), palette.hex_to_rgb(palette.SKY) + (255,))
     for depth in range(DEPTHS):

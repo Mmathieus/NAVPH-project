@@ -50,6 +50,7 @@ def hud(view, sheets):
         image.alpha_composite(ui.panel(width, height), (left, top))
 
     def bar(left, top, width, label, value, share):
+        """Panel with a label and a value over a track filled to a share from 0 to 1."""
         put(left, top, width, 26)
         draw.text((left + 5, top + 3), label, font=FONT, fill=TEXT)
         draw.text((left + width - 5, top + 3), value, font=FONT, fill=TEXT, anchor="ra")
@@ -65,8 +66,8 @@ def hud(view, sheets):
             image.alpha_composite(label, (left + 2, top + 2))
         draw.text((left + width - 5, top + 3), value, font=FONT, fill=TEXT, anchor="ra")
 
-    # Top: health on the left, the basket right after it and the carriers after the basket
-    # A row of 4 carriers ends in the middle of the screen, before the money
+    # Top: health on the left, the basket right after it and the carriers after the basket.
+    # A row of 4 carriers ends in the middle of the screen, before the money.
     bar(4, 4, 120, "Zdravie", str(HEALTH), HEALTH / MAX_HEALTH)
     bar(128, 4, 120, "Kôš", f"{BASKET_PIECES}/{BASKET_CAPACITY}", BASKET_PIECES / BASKET_CAPACITY)
     on_trip, idle, _ = sheets["CarrierIcon"]
@@ -75,8 +76,8 @@ def hud(view, sheets):
     for column, (icon, label, direction) in enumerate(((idle, "voľný", None), (on_trip, "12 s", up), (on_trip, "5 s", down))):
         ui.slot(image, 252 + column * 64, 4, 60, icon, label, end=direction)
 
-    # Right: money and depth, under them the contracts, the first one can be completed
-    # The coin is the label of the money, its sum ends on the same edge as the depth and the contracts
+    # Right: money and depth, under them the contracts, the first one can be completed.
+    # The coin is the label of the money, its sum ends on the same edge as the depth and the contracts.
     field(556, 4, 80, sheets["CoinIcon"][0], str(MONEY))
     field(556, 28, 80, "Hĺbka", str(DEPTH))
     # Every contract has room for 3 items, so the panel keeps its size

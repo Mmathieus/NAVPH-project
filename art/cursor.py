@@ -2,7 +2,7 @@
 Cursor of Meine Mine: the frame of the cell under the mouse and the pointer that replaces the Windows arrow, with a preview.
 
 Run from the repo root: python art/cursor.py
-The frame is 16 x 16 px and white, CursorView tints it and turns it red for a moment after a rejected action (GDD 3.2).
+The frame is 16 x 16 px and white, Cursor/RejectedOverlay in the Game scene shows the same sprite in red after a rejected action (GDD 3.2).
 Pointer and CursorFrame go to MeineMine/Assets/Sprites/Cursor/, one frame each.
 The pointer is a texture for Cursor.SetCursor, PointerView enlarges it.
 The preview goes to art/previews/cursor.png: the pointer on a screen and in the game, at the game's 3x scale.

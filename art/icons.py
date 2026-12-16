@@ -248,13 +248,8 @@ BASKETS = {1: (8, 9, 3), 2: (10, 10, 4), 3: (12, 11, 5)}
 # Ores in the heap of the basket, coal twice as often as the others
 ORES = (palette.COAL, palette.IRON, palette.COAL, palette.GOLD)
 
-# Rows of the round coin from the top
+# Width of each row of the round coin from the top
 COIN_ROWS = (4, 8, 10, 10, 12, 12, 12, 12, 10, 10, 8, 4)
-
-
-def colors_of(marks):
-    """Colors of a template from its marks {letter: (ramp, tone)}, O and E in the outline."""
-    return {"O": OUTLINE, "E": OUTLINE} | {mark: ramp[tone] for mark, (ramp, tone) in marks.items()}
 
 
 def inside(cells):
@@ -295,8 +290,8 @@ def coin():
 
 def carriers():
     """Carrier on a trip with the basket, idle without it and idle crossed out when no route leads to the miner."""
-    idle = miner.template_image(CARRIER_IDLE, colors_of(CARRIER_MARKS))
-    return [miner.template_image(CARRIER, colors_of(CARRIER_MARKS)), idle, crossed(idle)]
+    idle = miner.template_image(CARRIER_IDLE, miner.colors_of(CARRIER_MARKS))
+    return [miner.template_image(CARRIER, miner.colors_of(CARRIER_MARKS)), idle, crossed(idle)]
 
 
 def crossed(icon):
@@ -352,7 +347,7 @@ def first_aid_kit():
 
 
 def bandage():
-    return miner.template_image(BANDAGE, colors_of(BANDAGE_MARKS))
+    return miner.template_image(BANDAGE, miner.colors_of(BANDAGE_MARKS))
 
 
 def pickaxe(tier):
@@ -419,7 +414,7 @@ def basket(tier):
 
 
 def game_icon():
-    return miner.template_image(GAME_ICON, colors_of(GAME_ICON_MARKS))
+    return miner.template_image(GAME_ICON, miner.colors_of(GAME_ICON_MARKS))
 
 
 def build():
@@ -484,13 +479,13 @@ def preview(sheets, icon):
             game.paste(darkness[(x + y) % blocks.VARIANTS], (x * SIZE, y * SIZE))
     draw = ImageDraw.Draw(game)
 
-    # HUD: carriers in the middle at the top, money on the right, supplies with their keys at the bottom
-    # A carrier on a trip has the countdown after the icon and the direction on the right like the key of a supply
+    # HUD: carriers in the middle at the top, money on the right, supplies with their keys at the bottom.
+    # A carrier on a trip has the countdown after the icon and the direction on the right like the key of a supply.
     on_trip, idle, no_route = sheets["CarrierIcon"]
     up, down = sheets["ArrowIcon"]
     carrier_slots = ((idle, "voľný", None), (on_trip, "12 s", up), (on_trip, "5 s", down), (no_route, "voľný", None))
-    for column, (icon, label, direction) in enumerate(carrier_slots):
-        ui.slot(game, 8 + column * 64, 8, 60, icon, label, end=direction)
+    for column, (carrier, label, direction) in enumerate(carrier_slots):
+        ui.slot(game, 8 + column * 64, 8, 60, carrier, label, end=direction)
     # The coin is the label of the money, its sum is on the right like the depth under it in the HUD
     ui.slot(game, 280, 8, 80, sheets["CoinIcon"][0], "")
     draw.text((280 + 80 - 5, 8 + 3), "260", font=ui.FONT, fill=ui.TEXT, anchor="ra")

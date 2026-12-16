@@ -10,7 +10,7 @@ A path of trodden earth leads out of the adit, the dusk lights it and the light 
 Clouds of the game float in the sky, all in one purple of dusk.
 The background moves: the torch light flickers by brightness only and the stars blink.
 The clouds stand, moving in pixels of 2 x 2 they jumped and broke the layout of the sky.
-The sprites go to MeineMine/Assets/Sprites/MainMenu, Unity lays the stars, the flicker and the buttons over them.
+The sprites go to MeineMine/Assets/Sprites/MainMenu/, Unity lays the stars, the flicker and the buttons over them.
 The animation goes to art/previews/menu.gif at 2x of the view.
 """
 import math
@@ -43,7 +43,7 @@ TITLE_SIZE = 25
 TITLE_FONT = ImageFont.truetype(str(sprites.FONT_FILE), TITLE_SIZE * MENU_SCALE)
 LABEL_FONT = ImageFont.truetype(str(sprites.FONT_FILE), 12.5 * MENU_SCALE)
 TITLE_INK = palette.hex_to_rgb(ui.BUTTON_INKS["Normal"]) + (255,)
-# The outline is one pixel of the letters, so the title reads on any background
+# The outline is as thick as a pixel of the letters, so the title reads on any background
 TITLE_OUTLINE = round(TITLE_SIZE * MENU_SCALE / 12.5)
 BUTTONS = ("Nová hra", "Nastavenia", "Koniec")
 # The label fills the button, 8 px of the menu on each side of the longest one
@@ -101,7 +101,7 @@ ACROSS = OPENING[0] / OPENING[1]
 # The torches themselves are not drawn.
 TORCHES = ((OPENING_LEFT + 5, OPENING_TOP + 30), (OPENING_RIGHT - 5, OPENING_TOP + 30))
 TORCH_REACH = 70
-# Light of the torches at the entrance of the tunnel
+# Light of the torches at the entrance of the tunnel and of the dusk on the path and the floor
 TUNNEL_LEVEL = 0.62
 PATH_LEVEL = 0.7
 # The dusk gets this far onto the floor inside, the torch light this far onto the path outside
@@ -113,7 +113,7 @@ LIGHT_LEVELS = 9
 # The animation repeats after LOOP seconds, the flicker and the stars fit in it
 LOOP = 8
 FRAMES_PER_SECOND = 20
-# Flicker as LightingView does it: share of brightness lost at the deepest, points of the noise per second
+# Flicker as Flicker.LossAt in the game: share of brightness lost at the deepest, points of the noise per second
 FLICKER_DEPTH = 0.08
 FLICKER_SPEED = 4
 # A star blinks once in its period of seconds: it fades this far into the sky and back in STAR_BLINK seconds
@@ -224,10 +224,8 @@ def dusk_sky(bands, cloud_layer, time):
 
 
 def flicker(time, torch):
-    """
-    Brightness of a torch 1 - FLICKER_DEPTH..1 like FlickerOf in LightingView, each torch has its own noise.
-    Smooth noise of FLICKER_SPEED points a second stands in for Mathf.PerlinNoise, it repeats after LOOP.
-    """
+    """Brightness of a torch 1 - FLICKER_DEPTH..1 like Flicker.LossAt in the game, each torch has its own noise."""
+    # Smooth noise of FLICKER_SPEED points a second stands in for Mathf.PerlinNoise, it repeats after LOOP
     random_source = random.Random(torch)
     points = [random_source.random() for _ in range(LOOP * FLICKER_SPEED)]
     position = time * FLICKER_SPEED
@@ -295,11 +293,7 @@ def torch_share(x, y, position):
 
 
 def tunnel(lit):
-    """
-    The opening as a tunnel going in: walls and ceiling of the soil of the hill, floor of the earth of the path.
-    The floor gets the dusk for a few px from the entrance, so its first row goes on as the path.
-    Unlit, the torches give no light and the tunnel keeps only the dusk on its floor.
-    """
+    """The opening as a tunnel going in: walls and ceiling of the soil of the hill, floor of the earth of the path."""
     rock = Image.new("RGBA", OPENING)
     for x in range(0, OPENING[0], SIZE):
         for y in range(0, OPENING[1], SIZE):
@@ -314,8 +308,10 @@ def tunnel(lit):
         for x in range(OPENING[0]):
             position, is_floor = depth(x, y)
             spot = (OPENING_LEFT + x, OPENING_TOP + y)
+            # Unlit, the torches give no light and only the dusk on the floor stays
             warm_share = checker(torch_share(*spot, position), *spot) if lit else 0
             if is_floor:
+                # The floor gets the dusk for a few px from the entrance, so its first row goes on as the path
                 dusk_share = checker(max(0.0, 1 - position / DUSK_INSIDE) ** 1.5, *spot)
                 pixels[x, y] = added(floor_warm[x, y], warm_share, floor_dusk[x, y], dusk_share)
             else:
@@ -330,10 +326,7 @@ def along_tunnel(y, x_on_ground):
 
 
 def path(image, lit):
-    """
-    Path under the adit only: the posts stand on it and it widens towards the viewer along the lines of the tunnel.
-    The dusk lights it, the light of the torches falls from the adit on its first rows when lit.
-    """
+    """Path under the adit only: the posts stand on it and it widens towards the viewer along the lines of the tunnel."""
     random_source = random.Random("Path")
     texture = earth(ART[0], ART[1] - GROUND, random_source)
     warm = toned(texture.copy(), steady(TUNNEL_LEVEL, WARM)).load()
@@ -345,10 +338,11 @@ def path(image, lit):
         left = round(along_tunnel(y, OPENING_LEFT - BEAM)) - random_source.randint(0, 1)
         right = round(along_tunnel(y, OPENING_RIGHT + BEAM)) + random_source.randint(0, 1)
         for x in range(left, right):
-            # The light leaves the adit at the nearest pixel of its floor
+            # The torch light leaves the adit at the nearest pixel of its floor and reaches only the first rows
             exit_x = min(max(x, OPENING_LEFT), OPENING_RIGHT - 1)
             reach = max(0.0, 1 - math.hypot(x - exit_x, y - GROUND + 1) / TORCHES_OUTSIDE)
             warm_share = checker(torch_share(exit_x, GROUND - 1, 0) * reach, x, y) if lit else 0
+            # The dusk lights the whole path
             pixels[x, y] = added(warm[x, row], warm_share, dusk[x, row], 1)
 
 
@@ -392,12 +386,10 @@ def picture():
 
 
 def unlit_frames():
-    """
-    A frame for each torch: the land without torch light where the torches light it, the share of the torch in alpha.
-    Unity lays them over the background with alpha by the flicker, the same blend as in animation().
-    """
+    """A frame for each torch: the land without torch light where the torches light it, the share of the torch in alpha."""
     lit, unlit = land(True).load(), land(False).load()
     left_share = left_torch_share().load()
+    # Unity lays them over the background with alpha by the flicker, the same blend as in animation()
     frames = [Image.new("RGBA", ART) for _ in TORCHES]
     for y in range(ART[1]):
         for x in range(ART[0]):
@@ -425,12 +417,10 @@ def animation():
 
 
 def title():
-    """
-    The title with its outline in pixels of the view, smoothed like TextMeshPro, the sprite is centered on the board.
-    Each layer is a color with the letters as alpha, so the sprite blends over the board like letters drawn on it.
-    """
+    """The title with its outline in pixels of the view, smoothed like TextMeshPro, the sprite is centered on the board."""
     image = Image.new("RGBA", (TITLE_BOX[2] - TITLE_BOX[0] + 2 * TITLE_OUTLINE, TITLE_BOX[3] - TITLE_BOX[1] + 2 * TITLE_OUTLINE))
     outline = [((x, y), miner.OUTLINE) for x in (-TITLE_OUTLINE, 0, TITLE_OUTLINE) for y in (-TITLE_OUTLINE, 0, TITLE_OUTLINE)]
+    # Each layer is a color with the letters as alpha, so the sprite blends over the board like letters drawn on it
     for (x, y), ink in outline + [((0, 0), TITLE_INK)]:
         letters = Image.new("L", image.size)
         ImageDraw.Draw(letters).text(
@@ -446,13 +436,11 @@ def title():
 
 
 def menu(art, title_image):
-    """
-    The background at 2x with the title over the buttons in the middle.
-    Labels are drawn in pixels of the view and smoothed like TextMeshPro, buttons are their sprite at 2x.
-    """
+    """The background at 2x with the title over the buttons in the middle."""
     image = art.resize(VIEW, Image.NEAREST)
     draw = ImageDraw.Draw(image)
     image.alpha_composite(title_image, ((VIEW[0] - title_image.width) // 2, TITLE_MIDDLE * MENU_SCALE - title_image.height // 2))
+    # A button is its sprite at 2x, its label is drawn in pixels of the view and smoothed like TextMeshPro
     button = ui.button("Normal", BUTTON_WIDTH, ui.BUTTON_HEIGHT)
     button = button.resize((button.width * MENU_SCALE, button.height * MENU_SCALE), Image.NEAREST)
     for row, label in enumerate(BUTTONS):
