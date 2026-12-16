@@ -15,7 +15,7 @@ namespace MeineMine
         private int _count;
 
         public int Count => _count;
-        /// <summary>Pieces, the value of the owned tier is whole</summary>
+        /// <summary>Pieces, the value of the owned tier is a whole number</summary>
         public int Capacity => Mathf.RoundToInt(_upgrades.ValueOf(_upgrade));
         public bool IsFull => _count >= Capacity;
         public bool IsEmpty => _count == 0;

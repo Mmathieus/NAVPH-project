@@ -56,7 +56,7 @@ namespace MeineMine
             {
                 return;
             }
-            // Out of reach, covered by rubble, wedged by a support, needed by the foundation, past the edge, no block or a full basket.
+            // Past the edge, no block, a foundation block, wedged by a support, a full basket, out of reach or holding the foundation.
             // The digging then starts over.
             if (!CanDig(_target))
             {

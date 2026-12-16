@@ -29,7 +29,7 @@ namespace MeineMine
             Draw();
         }
 
-        // Unscaled time -> the pulse runs also over the shop, where the game stands
+        // Unscaled time -> the pulse runs also over the shop, which stops the game
         private void Update()
         {
             if (!_isGrowing && _scale == 1f)

@@ -136,14 +136,14 @@ namespace MeineMine
                 slack = _width - totalWidth - _caveSpacing * (count + 1);
             }
             while (slack < 0);
-            // Random cut points split the left over columns among the gaps
+            // Random cut points split the leftover columns among the gaps
             var cuts = new int[count];
             for (int cave = 0; cave < count; cave++)
             {
                 cuts[cave] = UnityEngine.Random.Range(0, slack + 1);
             }
             Array.Sort(cuts);
-            // Left column of the next cave before its share of the left over columns
+            // Left column of the next cave before its share of the leftover columns
             int left = _caveSpacing;
             for (int cave = 0; cave < count; cave++)
             {

@@ -105,7 +105,7 @@ namespace MeineMine
                 : _dipStrength * Mathf.SmoothStep(1f, 0f, (elapsed - _dipDownTime) / _dipReturnTime);
         }
 
-        // Jolts like falling rocks, a smooth rumble felt like an earthquake
+        // Random jolts feel like falling rocks, a smooth rumble would feel like an earthquake
         private Vector2 RumbleOf(float pixels)
         {
             if (Time.unscaledTime >= _nextDirectionTime)

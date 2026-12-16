@@ -26,7 +26,7 @@ namespace MeineMine
             Draw();
         }
 
-        // Unscaled time -> the bar fills also under the shop, where the game stands
+        // Unscaled time -> the bar fills also under the shop, which stops the game
         private void Update()
         {
             if (_shownPoints >= _health.Points)

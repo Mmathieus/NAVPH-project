@@ -64,7 +64,7 @@ namespace MeineMine
         // A swing started since the dig button was pressed -> a click that digs nothing does not turn the body from the ladder
         private bool _isTurnedToDig;
 
-        /// <summary>The pickaxe hits the block being dug, once a swing, the hit that digs the block out is BlockDug</summary>
+        /// <summary>The pickaxe hits the block being dug, once per swing, the hit that digs the block out is BlockDug</summary>
         public event Action<Vector2Int> Hit;
 
         private void OnEnable()
@@ -141,7 +141,8 @@ namespace MeineMine
         }
 
         // The override controllers swap only the clips, the states and transitions stay.
-        // A new controller starts the body in its default state -> only in the shop with time stopped, LateUpdate sets it right.
+        // A new controller resets the body to its default state.
+        // It is swapped only in the shop with time stopped -> LateUpdate sets the state right before the game goes on.
         private void OnUpgradeBought(UpgradeType upgrade)
         {
             if (upgrade == _pickaxe)

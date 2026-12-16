@@ -55,7 +55,7 @@ namespace MeineMine
         /// <summary>Heals with one kit from the inventory, rejected without a kit or at full health</summary>
         public void UseFirstAidKit()
         {
-            // Full health turns the slot of the kit red too -> a red health bar means only low health
+            // Full health is rejected on the slot of the kit like a missing kit -> a red health bar means only low health
             if (!_inventory.Has(_firstAidKit) || IsFull)
             {
                 _inventory.Reject(_firstAidKit);

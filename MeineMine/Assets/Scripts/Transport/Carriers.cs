@@ -7,7 +7,7 @@ namespace MeineMine
     /// <summary>Carriers and their trips, an idle carrier takes the basket of the miner to the warehouse, full or on key C</summary>
     public class Carriers : MonoBehaviour
     {
-        /// <summary>One HUD slot each, the price is tuned instead</summary>
+        /// <summary>Fixed by the 4 carrier slots in the HUD, the price is tuned instead</summary>
         public const int Limit = 4;
 
         [SerializeField] private World _world;
@@ -62,7 +62,7 @@ namespace MeineMine
             _world.CellChanged += OnCellChanged;
         }
 
-        // After Update, where the miner digs -> a basket filled in this frame is swapped before the HUD draws it full.
+        // After Update, where the miner digs -> a basket filled in this frame is swapped before the frame is drawn.
         // Every frame, so a full basket waiting for a carrier or a route goes as soon as both are there.
         private void LateUpdate()
         {
@@ -164,7 +164,7 @@ namespace MeineMine
             return _routeFinder.TryGetTime(_movement.LandingCell, out time);
         }
 
-        // The carrier takes the basket of the miner, his trip keeps the route time of now
+        // The carrier takes the basket of the miner, his trip keeps the route time of this moment
         private void Swap(Carrier carrier, float routeTime)
         {
             carrier.Leave(_basket.TakeAll(), routeTime);

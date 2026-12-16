@@ -14,7 +14,7 @@ namespace MeineMine
             Falling,
         }
 
-        // Blocks, the trunk of the sprite is 12 px wide -> the miner fits into a shaft 1 block wide
+        // Blocks, the torso of the sprite is 12 px wide -> the miner fits into a shaft 1 block wide
         private const float BodyHalfWidth = 0.375f;
         // Blocks, under 1 block a frame the body cannot skip a wall or a floor 1 block thick even when a frame lags
         private const float MaxDistancePerFrame = 0.9f;
@@ -53,7 +53,7 @@ namespace MeineMine
         private Motion _motion;
         // From 0 at the lower floor to 1 on the step
         private float _stepUpProgress;
-        // Where the step-up ends, the middle of the body 1 px past the edge of the step -> the step is the floor under the middle
+        // x where the step-up ends, the middle of the body 1 px past the edge of the step -> the step is the floor under the middle
         private float _stepUpX;
         // Blocks per second
         private float _fallSpeed;
@@ -184,12 +184,12 @@ namespace MeineMine
         private void WalkSideways()
         {
             float y = transform.position.y;
-            // Before the step, the miner walks off this block or this ladder
+            // Checked before the move, the miner may walk off this block or this ladder
             bool isOnBlock = IsOnBlock();
             float x = transform.position.x + _walkDirection * Mathf.Min(_walkSpeed * Time.deltaTime, MaxDistancePerFrame);
             // Column the front edge of the body walks into
             int column = Mathf.FloorToInt(x + _walkDirection * BodyHalfWidth);
-            // Only off a block, not off a ladder -> a ladder has to reach the floor beside it
+            // Steps up only from a block, not from a ladder -> a ladder has to reach up to the floor beside it
             if (isOnBlock && CanStepUp(column))
             {
                 StartSteppingUp(column);
@@ -214,7 +214,7 @@ namespace MeineMine
         }
 
         // A step is 1 block high and the body rises only with an empty cell above the head.
-        // The body is still in the column behind the step -> the head is there.
+        // The head rises while still in the column next to the step -> the cell above the head is checked there.
         private bool CanStepUp(int column)
         {
             return !_world.IsEmpty(new Vector2Int(column, _row))
@@ -299,7 +299,7 @@ namespace MeineMine
             return true;
         }
 
-        // Up to the next row boundary at most, without a rung in its row or under a block above the head
+        // Stops at the next row boundary when its row has no rung or a block would be above the head
         private float ClimbUp(float y, float distance)
         {
             int boundary = Mathf.CeilToInt(y);
@@ -309,7 +309,7 @@ namespace MeineMine
             return canPass ? y + distance : Mathf.Min(y + distance, boundary);
         }
 
-        // Down to the next row boundary at most, without a rung in the row under it
+        // Stops at the next row boundary when the row under it has no rung
         private float ClimbDown(float y, float distance)
         {
             int boundary = Mathf.FloorToInt(y);
@@ -341,7 +341,7 @@ namespace MeineMine
             }
         }
 
-        // Down with no steering in the air, the body only finishes its step into the column under its middle
+        // Down with no steering in the air, the body only slides fully into the column under its middle
         private void Fall()
         {
             _fallSpeed = Mathf.Min(_fallSpeed + _fallAcceleration * Time.deltaTime, _maxFallSpeed);

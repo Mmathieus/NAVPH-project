@@ -83,8 +83,8 @@ namespace MeineMine
         {
             // One tint for the torches and the lamp -> no edge between two tints where their lights meet
             Color warm = Color.Lerp(Color.white, _warmColor, _warmTint);
-            // The lamp is on the helmet, in the cell above the feet
             bool isElectric = _upgrades.TierOf(_lamp) >= _electricLampTier;
+            // The lamp is on the helmet, in the cell above the feet
             AddLight(
                 CenterOf(_movement.Cell + Vector2Int.up),
                 _upgrades.ValueOf(_lamp),
@@ -95,7 +95,7 @@ namespace MeineMine
             {
                 AddTorchLight(torch, warm);
             }
-            // World has no torch the rubble broke
+            // A torch the rubble broke is gone from World, it shines until the first piece reaches it
             foreach (Vector2Int torch in _rubbleFalls.BrokenTorches)
             {
                 AddTorchLight(torch, warm);

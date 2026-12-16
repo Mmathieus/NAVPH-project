@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Plays the basket of the miner, swapped by a carrier or unloaded by the miner, carriers unload silently</summary>
+    /// <summary>Plays a sound when a carrier takes the basket of the miner or the miner unloads it, carriers unload silently</summary>
     public class BasketSound : Sound
     {
         [SerializeField] private Carriers _carriers;

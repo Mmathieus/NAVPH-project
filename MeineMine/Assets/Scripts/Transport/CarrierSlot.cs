@@ -24,7 +24,7 @@ namespace MeineMine
         [SerializeField] private Sprite _downArrow;
         [SerializeField] private RejectedOverlay _rejectedOverlay;
 
-        /// <summary>Draws the carrier as he is now, isHaulHeld keeps a rejection red</summary>
+        /// <summary>Draws the carrier as he is now, isCrossed marks an idle one without a route, isHaulHeld keeps a rejection red</summary>
         public void Show(Carrier carrier, bool isCrossed, bool isHaulHeld)
         {
             gameObject.SetActive(true);
