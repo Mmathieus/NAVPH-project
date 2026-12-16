@@ -33,6 +33,7 @@ HOSTS = {
 
 
 def colors_of(color, outline_step=-3.5, outline_alpha=255):
+    """Colors of the grain letters, the ore ramp by digit and an outline darker by outline_step."""
     tones = palette.ramp(color, 1.1)
     outline = palette.shade(color, outline_step)[:3] + (outline_alpha,)
     return {str(index): tone for index, tone in enumerate(tones)} | {"o": outline}
@@ -91,6 +92,7 @@ class Overlay:
             self.image.putpixel(cell, color)
 
     def vein(self, colors, horizontal, halo=None):
+        """Thin crack with a rim 1 px wide in the outline color, or in halo when it is given."""
         cells = vein_cells(self.random_source, horizontal, self.taken)
         self.paint(around(cells, 1), colors["o"] if halo is None else halo)
         for cell, mark in vein_marks(self.random_source, cells).items():
@@ -98,6 +100,7 @@ class Overlay:
         self.taken |= cells | around(cells, 1)
 
     def grains(self, shapes, colors, count):
+        """Up to count grains at random places, each with 1 px of free room around it."""
         placed, tries = 0, 0
         while placed < count and tries < 400:
             tries += 1
@@ -217,17 +220,18 @@ def preview(ores, rocks):
     font = ImageFont.load_default(14)
     background = sprites.PREVIEW_BACKGROUND
     darkness = blocks.build_darkness()
+    # 3 overlays, a gap, 3 overlays on rocks, a gap, 3 light steps
     columns = 3 + 1 + 3 + 1 + 3
     image = Image.new("RGB", (label_width + columns * cell, 40 + len(ores) * (cell + 6)), background)
     draw = ImageDraw.Draw(image)
     for column, title in ((0, "overlay"), (4, "on rocks"), (8, "light 100 / 55 / 30 %")):
         draw.text((label_width + column * cell, 12), title, font=font, fill=sprites.PREVIEW_CAPTION)
+    checker = Image.new("RGBA", (SIZE, SIZE))
+    checker.putdata([(70, 66, 64, 255) if (x // 4 + y // 4) % 2 else (52, 48, 48, 255) for y in range(SIZE) for x in range(SIZE)])
     for row, (name, overlays) in enumerate(ores.items()):
         top = 40 + row * (cell + 6)
         draw.text((16, top + SIZE * scale // 2 - 8), name, font=font, fill=sprites.PREVIEW_LABEL)
         hosts = HOSTS[name]
-        checker = Image.new("RGBA", (SIZE, SIZE))
-        checker.putdata([(70, 66, 64, 255) if (x // 4 + y // 4) % 2 else (52, 48, 48, 255) for y in range(SIZE) for x in range(SIZE)])
         tiles = [on_rock(checker, overlay) for overlay in overlays]
         tiles += [None]
         tiles += [on_rock(rocks[hosts[index % len(hosts)]][0][index], overlays[index]) for index in range(3)]

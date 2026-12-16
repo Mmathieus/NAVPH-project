@@ -7,7 +7,8 @@ A building stands at the bottom of its frame and leaves 1 px free at its sides a
 The highlight is a light ring around the building that E applies to (GDD 7.3).
 Sheets go to MeineMine/Assets/Sprites/Buildings/, a building has two frames: the building, then its highlight.
 The spoil heap has a frame for each stage, the first one empty, every next stage adds the same area of spoil.
-The preview goes to art/previews/buildings.png: buildings without and with their highlight, the heap stages, the camera view.
+The preview goes to art/previews/buildings.png: buildings without and with their highlight and the heap stages.
+The camera view at the buildings is in the preview of art/background.py.
 """
 import functools
 import math
@@ -90,7 +91,7 @@ SIGN = (
     "O111111111O",
     "OOOOOOOOOOO",
 )
-# Goods of the shop: width, height and color
+# Goods on the shelf: width, height and color
 SHELF_GOODS = ((4, 4, PAINT), (3, 5, "9A9DA0"), (5, 3, "A8895A"), (3, 4, "8F5B48"), (4, 5, "B9AE98"), (3, 3, PAINT))
 # Goods on the counter: offset from its left end, width, height and color
 COUNTER_GOODS = ((2, 6, 4, "A8895A"), (10, 4, 3, "9A9DA0"), (16, 5, 4, PAINT))
@@ -111,11 +112,6 @@ RUBBLE = palette.ramp(palette.RUBBLE, 1.3)
 SMALL_STONES = (("LB", "BD"), ("LB",), ("LBB", "BBD"))
 LARGE_STONES = ((".LB.", "LBBB", "BBBD", ".DD."), ("LBB", "BBD", ".D."), (".LBB", "LBBD", "BBD."))
 STONE_TONES = {"L": LIGHT, "B": BASE, "D": DARK}
-
-
-def tone(ramp, shade):
-    """Shade of a ramp, a shade past either end stays at that end."""
-    return ramp[max(DARKEST, min(LIGHTEST, shade))]
 
 
 @functools.lru_cache(None)
@@ -562,7 +558,7 @@ def heap_frame(heights, tones, bumps):
             # The surface right under the outline catches the light on the lit side
             if y == height - column + 1 and rise > 0:
                 shade += 1
-            pixels[x, y] = tone(ramp, shade)
+            pixels[x, y] = palette.tone(ramp, shade)
     return outline(image)
 
 
@@ -593,19 +589,16 @@ def save(sheets):
         sprites.save_sprite(sprites.sheet(frames), SPRITES / f"{name}.png")
 
 
-def preview(sheets, rocks):
-    """Buildings and heap stages on the sky, then the camera view at the buildings, all at the game's 3x scale."""
+def preview(sheets):
+    """Buildings without and with their highlight and the heap stages, at the game's 3x scale."""
     scale = 3
     label_width = 150
     font = ImageFont.load_default(14)
-    background = sprites.PREVIEW_BACKGROUND
-    sky = palette.hex_to_rgb(palette.SKY) + (255,)
     foundation_tiles = blocks.build_foundation()
-    grass_tiles = blocks.build_grass()
 
     def on_foundation(*layers):
         """Layers over each other on a row of foundation with a block of sky around them."""
-        image = Image.new("RGBA", (layers[0].width + 2 * SIZE, layers[0].height + 2 * SIZE), sky)
+        image = Image.new("RGBA", (layers[0].width + 2 * SIZE, layers[0].height + 2 * SIZE), palette.hex_to_rgb(palette.SKY) + (255,))
         for x in range(image.width // SIZE):
             image.alpha_composite(foundation_tiles[x % blocks.VARIANTS], (x * SIZE, image.height - SIZE))
         for layer in layers:
@@ -625,7 +618,7 @@ def preview(sheets, rocks):
             label_width + max(sum(image.width + 16 for image in images) for _, images in rows),
             16 + sum(images[0].height + 16 for _, images in rows),
         ),
-        background
+        sprites.PREVIEW_BACKGROUND
     )
     draw = ImageDraw.Draw(catalog)
     top = 16
@@ -637,43 +630,11 @@ def preview(sheets, rocks):
             left += image.width + 16
         top += images[0].height + 16
 
-    # Camera view 40 x 22.5 blocks as in GDD chapter 6, the surface 11.25 blocks above the bottom edge.
-    # The foundation at blocks 3 to 36, the biggest heap at 5 to 12, the buildings 1 block after it and 2 blocks apart.
-    ground = 180
-    layers = ["Soil"] * 8 + ["Sandstone"] * 4
-    view = Image.new("RGBA", (40 * SIZE, ground + len(layers) * SIZE), sky)
-    random_source = random.Random(5)
-    for row, layer in enumerate(layers):
-        for x in range(40):
-            if 3 <= x < 37 and row < 3:
-                tiles = foundation_tiles
-            elif row == 0:
-                tiles = grass_tiles
-            else:
-                tiles = rocks[layer][0]
-            view.alpha_composite(tiles[random_source.randrange(blocks.VARIANTS)], (x * SIZE, ground + row * SIZE))
-    heap = sheets["SpoilHeap"][-1]
-    view.alpha_composite(heap, (5 * SIZE, ground - heap.height))
-    for name, x in (("Warehouse", 14), ("ContractBoard", 24), ("Shop", 29)):
-        building, ring = sheets[name]
-        view.alpha_composite(building, (x * SIZE, ground - building.height))
-        if name == "Warehouse":
-            view.alpha_composite(ring, (x * SIZE, ground - building.height))
-    # The miner stands in front of the warehouse, so its highlight is on, a miner cell starts a block left of his column
-    pose = miner.POSES["Idle"][0]
-    view.alpha_composite(miner.legs(pose), (18 * SIZE, ground - 3 * SIZE))
-    view.alpha_composite(miner.body(pose, 1), (18 * SIZE, ground - 3 * SIZE))
-    view = view.crop((0, 0, 40 * SIZE, 360))
-    view = view.resize((view.width * scale, view.height * scale), Image.NEAREST).convert("RGB")
-
-    result = Image.new("RGB", (max(catalog.width, view.width), catalog.height + view.height + 16), background)
-    result.paste(catalog, (0, 0))
-    result.paste(view, (0, catalog.height + 16))
     sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)
-    result.save(sprites.PREVIEWS / "buildings.png")
+    catalog.save(sprites.PREVIEWS / "buildings.png")
 
 
 if __name__ == "__main__":
     built = build()
     save(built)
-    preview(built, blocks.build())
+    preview(built)

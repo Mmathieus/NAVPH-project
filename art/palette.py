@@ -62,6 +62,11 @@ def shade(color, step, contrast=1.0):
 DARKEST, DARK, BASE, LIGHT, LIGHTEST = range(5)
 
 
+def tone(ramp, index):
+    """Color of a ramp at a tone index, an index past either end stays at that end."""
+    return ramp[max(DARKEST, min(LIGHTEST, index))]
+
+
 def ramp(color, contrast=1.0):
     """Five shades from DARKEST to LIGHTEST, BASE is the base color itself."""
     return [shade(color, step, contrast) for step in (-2, -1, 0, 1, 2)]

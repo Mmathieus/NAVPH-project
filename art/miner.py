@@ -5,7 +5,7 @@ Run from the repo root: python art/miner.py
 The miner is 1 x 2 blocks, built from rigid parts turned in their joints, and faces right, Unity flips the sprites for the left.
 Legs and body are separate sprites, so the legs can walk while the body digs.
 Every animation is a sheet of 48 x 48 frames in MeineMine/Assets/Sprites/Miner/, the feet stand at the bottom center.
-Body sheets that show the pickaxe come once for every pickaxe tier.
+The pickaxe is drawn with the body, so every body sheet comes once for each pickaxe tier.
 The preview goes to art/previews/miner.png, GIFs of the animations next to it.
 """
 import bisect
@@ -25,7 +25,7 @@ CELL = 48
 SPRITES = sprites.SPRITES / "Miner"
 
 # Colors outside the GDD palette are picked for the miner here.
-# The shirt check needs a stronger contrast.
+# The checked shirt needs a stronger contrast.
 OUTLINE = palette.hex_to_rgb("221812") + (255,)
 SHIRT = palette.ramp("CC362C", 1.5)
 HELMET = palette.ramp("F2BC24")
@@ -108,6 +108,7 @@ ARM = (
     "OSSO",
     ".OO.",
 )
+# The miner seen from behind, on a ladder
 BACK_HEAD = (
     "................",
     "................",
@@ -155,7 +156,7 @@ class Pickaxe(NamedTuple):
 
 
 # Neutral metals only, ore colors belong to ores, a better tier has cleaner and lighter steel.
-# The grip sits in the same place in every tier, rows 13 and 14 in the middle of the template.
+# The grip sits in the same place in every tier, rows 13 and 14 of the middle column.
 PICKAXES = {
     # Old iron, short head with blunt ends, raw wood
     1: Pickaxe(
@@ -247,6 +248,8 @@ CARRIED = -75
 FLUNG = 165
 # On a ladder the pickaxe lies on the back, its center in the cell and its angle, the head over the right shoulder
 ON_BACK = ((28, 31), -35)
+# The Walk state plays its clip at 11 samples per second and Speed 1.11
+WALK_FRAMES_PER_SECOND = 11 * 1.11
 
 
 def walk_pose(index):
@@ -283,7 +286,7 @@ CLIMB_STEPS = (1, 0, -1, 0)
 
 def colors_of(marks, shift=0):
     """Colors of the template letters, a negative shift darkens every tone."""
-    return {"O": OUTLINE, "E": OUTLINE} | {mark: ramp[max(DARKEST, tone + shift)] for mark, (ramp, tone) in marks.items()}
+    return {"O": OUTLINE, "E": OUTLINE} | {mark: palette.tone(ramp, tone + shift) for mark, (ramp, tone) in marks.items()}
 
 
 def pickaxe_colors(pickaxe):
@@ -292,6 +295,7 @@ def pickaxe_colors(pickaxe):
 
 
 def template_image(rows, colors):
+    """Image of a letter template, every letter gets its color from colors and a dot stays transparent."""
     image = Image.new("RGBA", (len(rows[0]), len(rows)))
     for y, row in enumerate(rows):
         assert len(row) == len(rows[0]), row
@@ -394,6 +398,7 @@ def body(pose, tier):
 
 
 def climbing_legs(step):
+    """Legs from behind on a ladder going up, the lifted leg 3 px higher."""
     cell = Image.new("RGBA", (CELL, CELL))
     # Between steps the body pulls itself up
     bob = -1 if step == 0 else 0
@@ -411,6 +416,7 @@ def on_back(cell, tier, bob):
 
 
 def climbing_body(step, tier):
+    """Body from behind on a ladder going up, one arm 2 px higher and the other 2 px lower."""
     cell = Image.new("RGBA", (CELL, CELL))
     bob = -1 if step == 0 else 0
     cell.alpha_composite(template_image(BACK_HEAD + BACK_TORSO, FRONT), (UPPER_BODY[0], UPPER_BODY[1] + bob))
@@ -514,11 +520,10 @@ def preview(sheets, rocks):
     sprites.PREVIEWS.mkdir(parents=True, exist_ok=True)
     image.save(sprites.PREVIEWS / "miner.png")
 
-    # A swing is a slow wind up, a quick swing and a held hit, in ms
+    # A swing is a slow windup, a quick swing and a held hit, in ms
     swing = [180, 80, 160]
     swing_ends = list(itertools.accumulate(swing))
-    # The Walk state plays the clip of 11 samples at Speed 1.11, in ms
-    walk_frame = 1000 / 11 / 1.11
+    walk_frame = 1000 / WALK_FRAMES_PER_SECOND  # ms
     animations = {
         "walk": ([frame(*pair) for pair in zip(walking, sheets["MinerBodyWalkPickaxe1"])], round(walk_frame)),
         **{

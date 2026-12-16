@@ -52,7 +52,8 @@ TRUNK = palette.ramp("6E4C34")
 # The branches of the first trees hang over the miner there.
 EDGE_OVERHANG = 48
 EDGE_FRAME = (8 * SIZE + EDGE_OVERHANG, 240)
-# Trees from the back: kind, pixels from the edge to the trunk, size, whether it stands in the darker back row
+# Trees from the back: kind, pixels from the edge to the trunk, size, whether it stands in the darker back row.
+# Size is the height of a spruce and the radius of a crown.
 EDGE_TREES = (
     ("spruce", 52, 226, True), ("spruce", 98, 230, True), ("spruce", 140, 222, True),
     ("spruce", 34, 208, True), ("broadleaf", 80, 36, True), ("spruce", 122, 200, True),
@@ -251,10 +252,6 @@ def framed(rows, colors, size, corner):
     return frame
 
 
-def shifted(colors, tone, shift):
-    return colors[min(LIGHTEST, max(DARKEST, tone + shift))]
-
-
 def outlined(layer):
     """The layer with a dark line around everything drawn on it, like the buildings."""
     pixels = layer.load()
@@ -277,10 +274,11 @@ def put_inside(pixels, x, y, color):
 
 
 def edge_trunk(pixels, center, top, shift):
+    """Trunk 4 px wide from the ground up to the height top, lit from the left."""
     for height in range(top):
         for across in range(-2, 2):
             tone = LIGHT if across == -2 else DARK if across == 1 else BASE
-            put_inside(pixels, center + across, EDGE_FRAME[1] - 1 - height, shifted(TRUNK, tone, shift))
+            put_inside(pixels, center + across, EDGE_FRAME[1] - 1 - height, palette.tone(TRUNK, tone + shift))
 
 
 def edge_spruce(random_source, center, height, shift):
@@ -305,9 +303,9 @@ def edge_spruce(random_source, center, height, shift):
                 tone -= 1
             elif local == tier - 1 and across < 0:
                 tone += 1
-            put_inside(pixels, center + across, EDGE_FRAME[1] - 1 - level, shifted(SPRUCE, tone, shift))
+            put_inside(pixels, center + across, EDGE_FRAME[1] - 1 - level, palette.tone(SPRUCE, tone + shift))
     for level in range(height, height + 3):
-        put_inside(pixels, center, EDGE_FRAME[1] - 1 - level, shifted(SPRUCE, LIGHT, shift))
+        put_inside(pixels, center, EDGE_FRAME[1] - 1 - level, palette.tone(SPRUCE, LIGHT + shift))
     return outlined(layer)
 
 
@@ -343,7 +341,7 @@ def puffs_crown(pixels, random_source, center_x, center_y, radius, count, shift,
             _, across, up, puff_y = deepest
             light = up * 0.9 - across * 0.4 - (puff_y - center_y) / radius * 0.5
             tone = LIGHTEST if light > 0.8 else LIGHT if light > 0.25 else BASE if light > -0.35 else DARK
-            put_inside(pixels, x, y, shifted(FOLIAGE, tone, shift))
+            put_inside(pixels, x, y, palette.tone(FOLIAGE, tone + shift))
 
 
 def edge_broadleaf(random_source, center, radius, shift):
@@ -410,7 +408,8 @@ def build():
     return {
         "Mountains": [mountains()],
         "Forest": [forest()],
-        # The right forest first, its edge lies EDGE_OVERHANG from the left of the frame, the left one mirrored
+        # The right forest first, its edge lies EDGE_OVERHANG from the left of the frame.
+        # The left one has its trees in mirrored places, still lit from the left.
         "EdgeForest": [edge_forest(1), edge_forest(-1)],
         "Clouds": [cloud(random_source, *size) for size in CLOUD_SIZES],
         "Bird": [
@@ -446,8 +445,9 @@ def save(sheets):
 VIEW = (640, 360)
 GROUND = VIEW[1] // 2 + SIZE
 WORLD_BLOCKS = 80
-# Clouds wrap around this many pixels: x, height of the bottom above the surface, cloud
+# Clouds wrap around after this many pixels
 CLOUD_SPAN = 1600
+# Each cloud as x, height of its bottom above the surface and its frame in the sheet
 CLOUDS = ((60, 150, 0), (430, 118, 2), (700, 172, 1), (980, 132, 3), (1250, 160, 0), (1460, 106, 2))
 # Flock of birds: offset of each bird and its phase in the wing beat
 FLOCK = ((0, 0, 0.0), (11, -5, 0.3), (21, 3, 0.55), (30, -2, 0.8))
@@ -486,7 +486,7 @@ def world_front(sheets):
             else:
                 tiles = rocks[layer][0]
             image.alpha_composite(tiles[random_source.randrange(blocks.VARIANTS)], (x * SIZE, GROUND + row * SIZE))
-    # The same places as the camera view in buildings.py
+    # The biggest heap at blocks 5 to 12, the buildings 1 block after it and 2 blocks apart
     heap = sheets["SpoilHeap"][-1]
     image.alpha_composite(heap, (5 * SIZE, GROUND - heap.height))
     for name, x in (("Warehouse", 14), ("ContractBoard", 24), ("Shop", 29)):
@@ -523,13 +523,14 @@ def walk(time):
     """Feet of the miner and his frame, he walks right from column 8 for 5 s at 5 blocks per second, then stands."""
     feet = 8 * SIZE + SIZE / 2 + 80 * min(time, 5.0)
     if time < 5.0:
-        pose = miner.POSES["Walk"][int(time * 11) % len(miner.POSES["Walk"])]
+        pose = miner.POSES["Walk"][int(time * miner.WALK_FRAMES_PER_SECOND) % len(miner.POSES["Walk"])]
     else:
         pose = miner.POSES["Idle"][int(time * 2) % len(miner.POSES["Idle"])]
     return feet, [(miner.legs(pose), feet - miner.CELL / 2), (miner.body(pose, 1), feet - miner.CELL / 2)]
 
 
 def camera_at(feet):
+    """Left edge of the camera centered on the feet, held inside the world strip."""
     return min(max(feet - VIEW[0] / 2, 0), WORLD_BLOCKS * SIZE - VIEW[0])
 
 

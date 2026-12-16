@@ -12,7 +12,7 @@ REPOSITORY = Path(__file__).resolve().parent.parent
 SPRITES = REPOSITORY / "MeineMine" / "Assets" / "Sprites"
 PREVIEWS = REPOSITORY / "art" / "previews"
 FONT_FILE = REPOSITORY / "MeineMine" / "Assets" / "Fonts" / "VT323.ttf"
-# Previews lie on a dark ground, names of rows are light gray and names over columns dimmer
+# Previews have a dark background, names of rows are light gray and names over columns dimmer
 PREVIEW_BACKGROUND = (24, 22, 26)
 PREVIEW_LABEL = (220, 214, 204)
 PREVIEW_CAPTION = (160, 152, 140)

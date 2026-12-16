@@ -30,6 +30,7 @@ def new_tones(tone=BASE):
 
 
 def sprinkle(tones, random_source, tone, share, margin=0):
+    """Sets a random share of the pixels to the tone, a margin of pixels along the sides stays."""
     for y in range(margin, SIZE - margin):
         for x in range(margin, SIZE - margin):
             if random_source.random() < share:
@@ -205,7 +206,7 @@ def build():
     return rocks
 
 
-# Chunks of a rubble tile broken off the rock, the largest ones, the rest stays rubble gray
+# The largest chunks of a rubble tile keep the look of their rock, the rest is rubble gray
 ROCK_CHUNKS = 3
 
 
@@ -243,7 +244,7 @@ def rubble(layout, rock_tones, rock_colors):
             # Lit from above like soil clods, the top edge of a chunk catches light and its bottom edge sits in shadow
             shift = (owner[(x, (y - 1) % SIZE)] is None) - (owner[(x, (y + 1) % SIZE)] is None)
             if index in rock_chunks:
-                pixels.append(rock_colors[min(LIGHTEST, max(DARKEST, rock_tones[y][x] + shift))])
+                pixels.append(palette.tone(rock_colors, rock_tones[y][x] + shift))
             else:
                 pixels.append(gray[chunks[index][2] + shift])
     image = Image.new("RGBA", (SIZE, SIZE))
@@ -344,7 +345,7 @@ ROCK_EDGE = {
 
 
 def edge_frame(mask, bands):
-    """Transparent overlay with bands of color along the sides in the mask, the stronger band wins in a corner."""
+    """Transparent overlay with bands along the sides in the mask, from the side inwards, the stronger band wins in a corner."""
     pixels = {}
     for side in SIDES:
         if not mask & side:
@@ -448,7 +449,7 @@ def dig_crack_cells(random_source):
             wander += random_source.choice((-0.4, 0, 0, 0, 0.4))
             x = round(center[0] + direction_x * distance - direction_y * wander)
             y = round(center[1] + direction_y * distance + direction_x * wander)
-            # 1 px off the edge -> the crack never runs into the neighbor like a crack of the ceiling
+            # Stops 1 px before the edge -> unlike a crack of the ceiling, it never runs into the neighbor
             if not (1 <= x <= SIZE - 2 and 1 <= y <= SIZE - 2):
                 break
             # One pixel at a time, a diagonal move fills the corner too -> the line never breaks or turns into a checker
