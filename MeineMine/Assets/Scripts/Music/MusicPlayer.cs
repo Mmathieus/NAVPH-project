@@ -41,7 +41,7 @@ namespace MeineMine
         /// <summary>Darkness of the blackout from 0 to 1, set by the game</summary>
         public float Darkness { get; set; }
 
-        // One frame as long as the loading of a scene would end a fade at once
+        // Capped -> the long frame of a scene load does not end a fade at once
         private static float FrameTime => Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
 
         // Play mode starts without a domain reload -> a static value would stay from the last run.

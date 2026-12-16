@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>One piece of rubble falling into the cell World holds it in already, for RubbleFallView and the injury in Ceiling</summary>
+    /// <summary>A falling piece of rubble, World already holds it where it lands, for RubbleFallView and the injury in Ceiling</summary>
     public class FallingPiece
     {
         // Blocks per second

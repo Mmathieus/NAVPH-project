@@ -12,7 +12,7 @@ namespace MeineMine
         [SerializeField] private float _scroll = 0.08f;
         [Tooltip("Blocks per second the wind carries the clouds to the right")]
         [SerializeField] private float _windSpeed = 0.3125f;
-        [Tooltip("Blocks a cloud travels before it comes back on the left, wider than the view and a cloud on each side")]
+        [Tooltip("Blocks a cloud travels before it comes back on the left, wider than the view plus a cloud on each side")]
         [SerializeField] private float _loop = 100f;
 
         // Place of each cloud on the loop at the start, in blocks
@@ -37,7 +37,7 @@ namespace MeineMine
             _camera.Moved -= OnMoved;
         }
 
-        // Moved comes every frame, even when the camera stands -> the wind carries the clouds all the time.
+        // Moved comes every frame, even when the camera stands still -> the wind carries the clouds all the time.
         // Unscaled time -> the wind blows on behind an open screen too, the background is not the game.
         private void OnMoved()
         {

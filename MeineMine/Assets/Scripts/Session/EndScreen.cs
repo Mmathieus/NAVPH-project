@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace MeineMine
 {
-    /// <summary>End screen over the background of the menu: whether the game was won, why it ended, the statistics and Do menu</summary>
+    /// <summary>End screen over the menu background: whether the game was won, why it ended, the statistics and the menu button</summary>
     public class EndScreen : MonoBehaviour
     {
         private const float SecondsPerMinute = 60f;
@@ -56,7 +56,7 @@ namespace MeineMine
             _accidentsRow.Show(_statistics.Accidents.ToString());
         }
 
-        /// <summary>Do menu and Esc, the menu is the only way on from the end</summary>
+        /// <summary>The menu button and Esc, the menu is the only way on from the end</summary>
         public void LeaveForMenu()
         {
             SceneManager.LoadScene(SceneNames.MainMenu);

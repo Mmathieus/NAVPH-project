@@ -31,7 +31,7 @@ namespace MeineMine
         {
             _source.pitch = Random.Range(1f - _pitchSpread, 1f + _pitchSpread);
             _source.panStereo = pan;
-            // Over the clips that still play, the end of the last one is not cut off
+            // On top of the clips still playing -> the end of the previous one is not cut off
             _source.PlayOneShot(clip, volume);
         }
     }

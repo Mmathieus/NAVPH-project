@@ -9,7 +9,6 @@ namespace MeineMine
         [SerializeField] private ContractBoard _board;
         [Tooltip("From the top")]
         [SerializeField] private ContractRow[] _rows;
-        [Tooltip("Completed contracts out of all, for example 8/11")]
         [SerializeField] private TMP_Text _completed;
 
         // The screen is off in the scene and turns on only when it opens -> it draws the board as it is at that moment

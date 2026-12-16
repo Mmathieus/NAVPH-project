@@ -144,7 +144,7 @@ namespace MeineMine
             ResumeGame();
         }
 
-        // The game stands from the accident on, the miner wakes up in front of the warehouse in the dark
+        // The game is stopped from the accident on, the miner wakes up in front of the warehouse in the dark
         private void OnAccidentHappened()
         {
             StopGame();

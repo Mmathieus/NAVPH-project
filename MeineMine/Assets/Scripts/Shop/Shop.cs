@@ -13,7 +13,7 @@ namespace MeineMine
         [Tooltip("Money per point of health, GDD 5.5")]
         [SerializeField] private int _treatmentPricePerPoint = 1;
 
-        /// <summary>Price of the points the treatment heals now, while the money covers none the price of all missing ones</summary>
+        /// <summary>Price of the points the treatment heals now, or of all missing ones while the money covers none</summary>
         public int TreatmentPrice => (CanTreat ? TreatmentPoints : MissingPoints) * _treatmentPricePerPoint;
         /// <summary>Health is not full and the money covers at least one point</summary>
         public bool CanTreat => TreatmentPoints > 0;

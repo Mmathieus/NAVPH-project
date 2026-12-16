@@ -15,7 +15,7 @@ namespace MeineMine
         private const float BobHeight = 1.5f / 16f;
         // Radians per second of the bobbing
         private const float BobSpeed = 2.2f;
-        // Wings level, the bird also glides on it
+        // Wings level, also the frame the bird glides on
         private const int GlideFrame = 1;
         // One flap: wings up, level, down, level
         private static readonly int[] FlapFrames = { 0, 1, 2, 1 };

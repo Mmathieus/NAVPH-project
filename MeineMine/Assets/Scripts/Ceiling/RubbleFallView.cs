@@ -22,7 +22,7 @@ namespace MeineMine
         private readonly Dictionary<Vector2Int, FallingPiece> _lifted = new Dictionary<Vector2Int, FallingPiece>();
         // Where the lowest piece of each pour lands
         private readonly HashSet<Vector2Int> _pourLandings = new HashSet<Vector2Int>();
-        // Cells of the pieces that landed in this frame, kept for every frame
+        // Cells of the pieces that landed in this frame, the list is reused every frame
         private readonly List<Vector2Int> _landed = new List<Vector2Int>();
         // Ladders and torches the rubble broke, shown until the first piece reaches their cell
         private readonly HashSet<Vector2Int> _brokenLadders = new HashSet<Vector2Int>();

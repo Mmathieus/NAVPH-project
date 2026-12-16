@@ -88,7 +88,7 @@ namespace MeineMine
         }
 
         // The button tells beforehand what the rescue does.
-        // The game stands while the pause is open -> set once as it opens, also on the way back from the settings.
+        // The game is stopped while the pause is open -> set once as it opens, also on the way back from the settings.
         private void ShowRescue()
         {
             // The count explains a button that spends a free rescue

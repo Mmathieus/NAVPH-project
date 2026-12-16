@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MeineMine
 {
-    /// <summary>Plays a collapse from where the ceiling fell, its range is the one of the rumble in ScreenShake</summary>
+    /// <summary>Plays a collapse from where the ceiling fell, with the same range as the rumble in ScreenShake</summary>
     public class CollapseSound : DistantSound
     {
         [SerializeField] private Ceiling _ceiling;

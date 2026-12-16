@@ -43,7 +43,7 @@ namespace MeineMine
         // A grain starts under a random pixel of the block, in its color, and fades out on the floor
         private void ShedGrain(Vector2Int cell)
         {
-            // Ceiling works the groups out at its own time in the frame -> a block dug or crushed earlier in it can still be in them
+            // Ceiling works the groups out at its own point in the frame -> a block dug or crushed before that can still be in them
             if (_world.IsEmpty(cell) || !_world.IsEmpty(cell + Vector2Int.down))
             {
                 return;
@@ -54,7 +54,7 @@ namespace MeineMine
                 fall++;
             }
             Sprite ore = _ores.GetSprite((Vector3Int)cell);
-            // Grains cover only a fifth of an ore sprite or less -> every other grain from them on average
+            // Ore grains cover only a fifth of an ore sprite or less -> every other dust grain from them on average
             Sprite sprite = ore != null && Random.value < 0.5f ? ore : _blocks.GetSprite((Vector3Int)cell);
             Vector2Int pixel = _pixels.RandomOpaque(sprite);
             Color color = _pixels.ColorOf(sprite, pixel);

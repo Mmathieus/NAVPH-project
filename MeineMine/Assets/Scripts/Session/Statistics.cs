@@ -39,7 +39,7 @@ namespace MeineMine
             _money = _wallet.Money;
         }
 
-        // On scaled time -> the time stands with the game.
+        // On scaled time -> the time stops with the game.
         // The miner announces no movement -> the depth is read after it has moved, as in DepthView.
         private void LateUpdate()
         {

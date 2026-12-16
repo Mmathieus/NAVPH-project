@@ -11,7 +11,7 @@ namespace MeineMine
         [SerializeField] private TMP_Text _label;
         [Tooltip("Letters at rest, BUTTON_INKS in art/ui.py")]
         [SerializeField] private Color _normalColor = new Color32(0xF3, 0xC0, 0x2D, 0xFF);
-        [Tooltip("Letters under the mouse, lit up like the face")]
+        [Tooltip("Letters under the mouse, lit up like the face of the button")]
         [SerializeField] private Color _hoverColor = new Color32(0xFB, 0xD5, 0x63, 0xFF);
         [Tooltip("Letters while the mouse button is down")]
         [SerializeField] private Color _pressedColor = new Color32(0xF3, 0xC0, 0x2D, 0xFF);
