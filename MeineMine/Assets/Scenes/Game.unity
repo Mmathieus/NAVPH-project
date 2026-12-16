@@ -19379,7 +19379,7 @@ MonoBehaviour:
   _basket: {fileID: 1767921625}
   _warehouse: {fileID: 792372628}
   _warehouseBuilding: {fileID: 792372629}
-  _startCount: 2
+  _startCount: 0
   _firstPrice: 20
   _priceGrowth: 2
   _tripTimePerBlock: 0.2
@@ -29069,7 +29069,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 007309ccb122aba418c2effe072131ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.Wallet
-  _startMoney: 1000
+  _startMoney: 0
 --- !u!114 &1767921631
 MonoBehaviour:
   m_ObjectHideFlags: 0
