@@ -26,11 +26,11 @@ KEY = ui.KEY
 # Bars stay white as in the game, red is for warnings only
 BAR = TEXT
 
-# The game moment of every sketch as in the GDD: 8 contracts completed, 3 carriers, depth 82
+# The game moment of the GDD sketches: 8 contracts completed, depth 82, but 3 carriers instead of 4 -> the shop shows the next price
 HEALTH = 80
 MAX_HEALTH = 100
 BASKET_PIECES = 26
-BASKET_CAPACITY = 40
+BASKET_CAPACITY = 30
 MONEY = 260
 DEPTH = 82
 # Contracts on the board: items as name, pieces in the warehouse and pieces needed, then the reward
