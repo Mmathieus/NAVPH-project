@@ -4,7 +4,7 @@
 
 \begin{tcbraster}[cols=2]
   \begin{tcolorbox}[blank]
-    Hráč ovláda jedného baníka, ktorý začína hru na povrchu. Baník chodí do strán a~myšou kope bloky v~dosahu okolo seba, nie však cez stenu. Na schod vyjde chôdzou, na vyššiu stenu iba po rebríku. Schody si hráč vykope tak, že susedné stupne sa líšia najviac o~blok a~chodba nad nimi je vysoká aspoň 3~bloky. Nižšia nestačí, lebo baník sa pri výstupe zdvihne o~blok. Neskáče, nebojuje a~bloky späť neukladá.
+    Hráč ovláda jedného baníka, ktorý začína hru na povrchu. Baník chodí do strán a~myšou kope bloky vo svojom dosahu, nie však cez stenu. Na schod vyjde chôdzou, na vyššiu stenu iba po rebríku. Schody si hráč vykope tak, že susedné stupne sa líšia najviac o~blok a~chodba nad nimi je vysoká aspoň 3~bloky. Nižšia nestačí, lebo baník sa pri výstupe zdvihne o~blok. Neskáče, nebojuje a~bloky späť neukladá.
 
     \vspace{1mm}
     Kamera plynulo sleduje baníka s~pevným priblížením. Za okraj sveta kúsok dovidí, aby baníka pri okraji nezakryl HUD. Svet tam iba pokračuje a~kopať sa v~ňom nedá. V~bani vidno iba to, kam dosvieti svetlo.
@@ -28,7 +28,7 @@
   %
   \begin{tcolorbox}[blank,valign=center,halign=center]
     \input{figures/camera_view}
-    \figurecaption{Záber kamery v~mierke. Baník môže kopať zvýraznené bloky: sú v~čiarkovanom kruhu dosahu a~nie sú za stenou. Blok nad a~pod výstužou sa kopať nedá. Hlina je slabá, preto v~nej výstuž stojí každý tretí stĺpec. Kurzor je na orámovanom bloku.}
+    \figurecaption{Záber kamery v~mierke. Čiarkovaný kruh je dosah baníka. Baník môže kopať zvýraznené bloky: sú v~dosahu a~nie sú za stenou. Blok nad a~pod výstužou sa kopať nedá. Hlina je slabá, preto v~nej výstuž stojí každý tretí stĺpec. Kurzor je na orámovanom bloku.}
   \end{tcolorbox}
 \end{tcbraster}
 
@@ -59,7 +59,7 @@ Keď sa akcia nedá vykonať, napríklad kopanie mimo dosahu alebo lekárnička 
 
 \begin{tcbraster}[cols=2]
   \begin{card}{Kopanie}
-    \field{Pravidlo}\quad Kým hráč drží ľavé tlačidlo, baník kope. Čím je blok tvrdší, tým dlhšie ho kope: čas kopania je tvrdosť bloku (kapitola~6) krát čas na bod tvrdosti. Lepší krompáč čas na bod tvrdosti skráti. Počas kopania môže baník chodiť. Prerušené kopanie začne odznova, rozkopaný blok si postup nepamätá. Vykopaný blok ide do koša, pri plnom koši sa kopať nedá.\par
+    \field{Pravidlo}\quad Kým hráč drží ľavé tlačidlo, baník kope. Čím je blok tvrdší, tým dlhšie ho kope: čas kopania je tvrdosť bloku (kapitola~6) krát čas na bod tvrdosti. Lepší krompáč čas na bod tvrdosti skráti. Počas kopania môže baník chodiť. Prerušené kopanie začne odznova, rozkopaný blok si postup nepamätá. Vykopaný blok ide do koša. Pri plnom koši sa kopať nedá.\par
     \field{Spätná väzba}\quad Blok postupne praská, pri každom údere odletia úlomky a~zaznie zvuk podľa druhu bloku. Vykopaný blok sa rozpadne na hrsť úlomkov a~v~HUD pribudne kus v~koši.\par
     \tcblower
     {\small
@@ -73,7 +73,7 @@ Keď sa akcia nedá vykonať, napríklad kopanie mimo dosahu alebo lekárnička 
   \end{card}
   %
   \begin{card}{Kôš}
-    \field{Pravidlo}\quad Všetko vykopané ide do koša, hlušina aj suroviny. Plný kôš vymení za prázdny voľný dopravca, ktorý ide rovnako rýchlo ako baník (kapitola~5). Keď žiadny nie je voľný, baník počká alebo vynesie kôš sám a~pri sklade ho vyloží klávesou~E. Vyloženie je okamžité, čas stojí iba cesta. Suroviny idú do skladu, hlušina na haldu.\par
+    \field{Pravidlo}\quad Všetko vykopané ide do koša, hlušina aj suroviny. Plný kôš vymení za prázdny voľný dopravca, ktorý ide rovnako rýchlo ako baník (kapitola~5). Keď žiadny nie je voľný, baník počká alebo vynesie kôš sám a~pri sklade ho vyloží klávesou~E. Vyloženie je okamžité, baníka zdrží iba cesta ku skladu a~späť. Suroviny idú do skladu, hlušina na haldu.\par
     \field{Zásoby}\quad Výstuže, fakle, rebríky a~lekárnička sú v~inventári, nie v~koši. Kupujú sa v~obchode a~každá zásoba má limit.\par
     \field{Spätná väzba}\quad Kôš ani dopravcov v~bani nevidno. Kôš je v~HUD pruh s~počtom kusov, plný je červený. Pri výmene alebo vyložení zaznie zvuk a~pruh sa vyprázdni.\par
     \tcblower
