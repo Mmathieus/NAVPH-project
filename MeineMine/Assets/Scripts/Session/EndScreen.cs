@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace MeineMine
@@ -59,7 +58,7 @@ namespace MeineMine
         /// <summary>The menu button and Esc, the menu is the only way on from the end</summary>
         public void LeaveForMenu()
         {
-            SceneManager.LoadScene(SceneNames.MainMenu);
+            StartCoroutine(Leaving.LoadScene(SceneNames.MainMenu));
         }
 
         // NoDiamonds is the only cause left for default

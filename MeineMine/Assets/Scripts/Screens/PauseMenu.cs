@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace MeineMine
@@ -70,7 +69,7 @@ namespace MeineMine
         // Screens gives back time and the controls as the scene goes
         private void OnLeaveConfirmed()
         {
-            SceneManager.LoadScene(SceneNames.MainMenu);
+            StartCoroutine(Leaving.LoadScene(SceneNames.MainMenu));
         }
 
         // Giving up ends the game -> asked first like leaving for the menu.
