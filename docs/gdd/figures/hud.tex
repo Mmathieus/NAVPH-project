@@ -1,33 +1,35 @@
-% HUD over the game view after contract 8, the boxes are not to scale
-% The eye stays on the miner, so the basket and carriers sit nearest to it, at the top in the middle
+% HUD over the game view after contract 8, the boxes are not to scale.
+% The eye stays on the miner, so the basket and carriers sit nearest to it, at the top in the middle.
 \begin{tikzpicture}[x=1mm,y=1mm]
   \draw[screenframe] (0,0) rectangle (85,47.8);
   % Only the lamp lights the view
   \fill[white] (42.5,22) circle (10);
   \fill[miner] (42.1,20.4) rectangle +(0.8,1.6);
   \node[wirevalue] at (42.5,16.5) {baník a~svetlo};
-  % Health at 80 and the basket at 26 of 40 fill their bars
+  % Health at 80 and the basket at 26 of 30 fill their bars
   \draw[wirebox] (2,39.5) rectangle (19,45.8);
   \node[wirename,anchor=north west] at (2.3,45.6) {Zdravie};
   \node[wirevalue,anchor=north east] at (18.7,45.6) {80};
   \fill[wirebar] (3,40.6) rectangle (18,42);
   \fill[wirebarfill] (3,40.6) rectangle (15,42);
-  \draw[wirebox] (23,39.5) rectangle (42,45.8);
-  \node[wirename,anchor=north west] at (23.3,45.6) {Kôš};
-  \node[wirevalue,anchor=north east] at (41.7,45.6) {26/40};
-  \fill[wirebar] (24,40.6) rectangle (41,42);
-  \fill[wirebarfill] (24,40.6) rectangle (35,42);
-  % A tile for every carrier: one waits, one walks up to the warehouse, one comes back
-  \draw[wirebox] (43,39.5) rectangle (62,45.8);
-  \node[wirename,anchor=north west] at (43.3,45.6) {Dopravcovia};
-  \foreach \left in {43.3,49.6,55.9} {
+  \draw[wirebox] (20.6,39.5) rectangle (38.1,45.8);
+  \node[wirename,anchor=north west] at (20.9,45.6) {Kôš};
+  \node[wirevalue,anchor=north east] at (37.8,45.6) {26/30};
+  \fill[wirebar] (21.6,40.6) rectangle (37.1,42);
+  \fill[wirebarfill] (21.6,40.6) rectangle (35,42);
+  % A tile for every carrier up to the limit: one waits, two walk up to the warehouse, one comes back
+  \draw[wirebox] (39.1,39.5) rectangle (64.4,45.8);
+  \node[wirename,anchor=north west] at (39.4,45.6) {Dopravcovia};
+  \foreach \left in {39.4,45.7,52,58.3} {
     \fill[wirebutton] (\left,40) rectangle +(5.8,2.6);
   }
-  \node[wirevalue,text=ink] at (46.2,41.3) {voľný};
-  \draw[ink,line width=0.4pt,-{Stealth[length=0.7mm]}] (50.8,40.5) -- (50.8,42.1);
-  \node[wirevalue,text=ink,anchor=west] at (51.2,41.3) {12~s};
-  \draw[ink,line width=0.4pt,-{Stealth[length=0.7mm]}] (57.1,42.1) -- (57.1,40.5);
-  \node[wirevalue,text=ink,anchor=west] at (57.5,41.3) {5~s};
+  \node[wirevalue,text=ink] at (42.3,41.3) {voľný};
+  \draw[ink,line width=0.4pt,-{Stealth[length=0.7mm]}] (46.9,40.5) -- (46.9,42.1);
+  \node[wirevalue,text=ink,anchor=west] at (47.3,41.3) {12~s};
+  \draw[ink,line width=0.4pt,-{Stealth[length=0.7mm]}] (53.2,42.1) -- (53.2,40.5);
+  \node[wirevalue,text=ink,anchor=west] at (53.6,41.3) {5~s};
+  \draw[ink,line width=0.4pt,-{Stealth[length=0.7mm]}] (59.5,40.5) -- (59.5,42.1);
+  \node[wirevalue,text=ink,anchor=west] at (59.9,41.3) {21~s};
   \draw[wirebox] (66,42.9) rectangle (83,45.8);
   \node[wirename,anchor=west] at (66.3,44.35) {Peniaze};
   \node[wirevalue,anchor=east] at (82.7,44.35) {260};

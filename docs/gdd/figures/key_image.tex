@@ -1,5 +1,5 @@
-% Key image built from the game sprites by art/key_image.py, framed like the camera views in the mine schemes
-% The frame is an overlay, so its line never widens the figure past the column
+% Key image built from the game sprites by art/key_image.py, framed like the camera views in the mine schemes.
+% The frame is an overlay, so its line never widens the figure past the column.
 \begin{tikzpicture}
   \node[inner sep=0pt] (keyimage) {\includegraphics[width=\linewidth]{figures/key_image}};
   \draw[viewframe,overlay] (keyimage.south west) rectangle (keyimage.north east);

@@ -1,4 +1,4 @@
-% Core loop in the mine nested in the meta loop on the surface, the game ends from the order board
+% Core loop in the mine nested in the meta loop on the surface, the game ends at the contract board or at the rescue
 \begin{tikzpicture}[x=1mm,y=1mm]
   \draw[flowframe] (0,-3) rectangle (130,64);
   \node[framelabel] at (2,62.5) {\textbf{Meta loop} na povrchu};
@@ -11,6 +11,7 @@
   \node[flownode,text width=25mm] (board) at (114,50) {\flowname{Tabuľa zákaziek}odovzdaná zákazka zaplatí};
   \node[flownode] (shop) at (19,50) {\flowname{Obchod}vylepšenia, dopravcovia, zásoby, ošetrenie};
   \node[flownode,fill=cardbg] (end) at (160,50) {\flowname{Koniec hry}záverečná obrazovka so štatistikami};
+  \node[flownode] (rescue) at (160,24) {\flowname{Záchrana}baník sa preberie pred skladom, zaplatí a~stratí obsah koša};
   % Digging is the hub of the core loop, each side loop leaves above it and returns below it
   \draw[flowarrow] (dig.150) to[bend right=45] node[flowlabel,above] {varovanie} (defense.30);
   \draw[flowarrow] (defense.330) to[bend right=45] (dig.210);
@@ -20,8 +21,14 @@
   \draw[flowarrow] (store) -- node[flowlabel,right] {suroviny} (board);
   \draw[flowarrow] (board) -- node[flowlabel,above] {peniaze} (shop);
   \draw[flowarrow] (shop) -- node[flowlabel,right] {s~výbavou hlbšie} (shop |- 0,34);
-  % An accident leaves the core loop anywhere, the miner wakes up in front of the warehouse
-  \draw[flowarrow,dashed] (52,4) -- (52,0) -- (114,0) -- node[flowlabel,right] {nehoda} (store);
-  % The label covers the frame where the arrow leaves the meta loop
-  \draw[flowarrow] (board) -- node[flowlabel,above,align=center,fill=white] {všetky\\zákazky} (end);
+  % An accident leaves the core loop anywhere.
+  % The rescue is outside both loops, so it does not look like a delivery to the warehouse.
+  \draw[flowarrow,dashed] (52,4) -- (52,0) -- (160,0) -- (rescue);
+  \draw[flowarrow] (rescue.west |- 0,28) -- (130,28);
+  \draw[flowarrow] (rescue) -- node[flowlabel,right] {prehra} (end);
+  \draw[flowarrow] (board) -- (end);
+  % Labels of the three arrows on the right are centered below each other
+  \node[flowlabel,above,align=center] at (138,50) {všetky\\zákazky};
+  \node[flowlabel,above] at (138,28) {na povrch};
+  \node[flowlabel,above] at (138,0) {nehoda};
 \end{tikzpicture}

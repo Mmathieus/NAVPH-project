@@ -19,7 +19,7 @@
 \pdftrailerid{}
 \pdfsuppressptexinfo=-1
 
-% Colours
+% Colors
 \definecolor{ink}{HTML}{1F2933}
 \definecolor{muted}{HTML}{6B7280}
 \definecolor{accent}{HTML}{8B4513}
@@ -38,7 +38,7 @@
 \definecolor{paletteGold}{HTML}{F7C531}
 \definecolor{paletteDiamond}{HTML}{4FE3F2}
 \definecolor{paletteRubble}{HTML}{7C7068}
-\definecolor{paletteFoundation}{HTML}{8A96A3}
+\definecolor{paletteFoundation}{HTML}{8E8B85}
 \definecolor{paletteTorch}{HTML}{FF9E3D}
 \definecolor{paletteLamp}{HTML}{FFD27A}
 \definecolor{paletteElectricLamp}{HTML}{EAF2FF}
@@ -62,8 +62,7 @@
 \renewcommand{\headrulewidth}{0pt}
 \fancyfoot[C]{\footnotesize\color{muted}\thepage}
 
-% Headings
-% The rule sits in \titleline so the heading never stays alone at the bottom of a page
+% Headings, the rule sits in \titleline so the heading never stays alone at the bottom of a page
 \titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{0.6em}{}
   [\titleline{\color{accent}\titlerule[0.8pt]}]
 \titlespacing*{\section}{0pt}{4mm}{2mm}
@@ -161,7 +160,7 @@
   wirename/.style={font=\fontsize{5}{6}\selectfont\bfseries,text=ink,inner sep=0.4mm},
   wirevalue/.style={font=\fontsize{5}{6}\selectfont,text=muted,inner sep=0.4mm}}
 
-% Palette swatches, a group name above and the colour name with its hex code under each swatch
+% Palette swatches, a group name above and the color name with its hex code under each swatch
 \tikzset{
   swatch/.style={draw=ink!25,line width=0.3pt,rounded corners=0.5mm},
   swatchgroup/.style={font=\scriptsize\bfseries,text=ink,inner sep=0.4mm,anchor=base west},
