@@ -467,7 +467,7 @@ namespace MeineMine
             return _world.IsInside(cell) && !_world.IsEmpty(cell) && _world.GetBlock(cell).IsRubble;
         }
 
-        // Rubble falls through empty cells down to a block, a support or the miner, it breaks only the ladders in the cells it fills
+        // Rubble falls through empty cells down to a block, a support or the miner, it breaks a ladder or a torch only in a cell it fills
         private Vector2Int LandingOf(Vector2Int cell)
         {
             while (CanFallInto(cell + Vector2Int.down) && !_movement.Occupies(cell + Vector2Int.down))
