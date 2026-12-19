@@ -84,6 +84,8 @@ namespace MeineMine
         public bool IsFalling => _motion == Motion.Falling;
         /// <summary>A ladder holds the miner: between rows, or on a rung at the feet with no block under them</summary>
         public bool IsClimbing => _motion == Motion.Climbing || (_motion == Motion.Walking && _world.HasLadder(Cell) && !HasFloor());
+        /// <summary>Stands between walls too high to step up with room above the head -> a ladder leads out</summary>
+        public bool IsInShaft => Depth > 0 && IsOnBlock() && _world.IsEmpty(Cell + 2 * Vector2Int.up) && EndsAtWall(-1) && EndsAtWall(1);
         /// <summary>Blocks the miner moved in the last Update, being placed at the start of the game is no move</summary>
         public Vector2 LastMove => _lastMove;
         public float FallAcceleration => _fallAcceleration;
@@ -220,6 +222,19 @@ namespace MeineMine
             return !_world.IsEmpty(new Vector2Int(column, _row))
                 && Fits(column, _row + 1)
                 && _world.IsEmpty(new Vector2Int(column - _walkDirection, _row + 2));
+        }
+
+        // Whether the way sideways ends at a wall 2 blocks high or higher, a wall of 1 block is a step
+        private bool EndsAtWall(int direction)
+        {
+            int column = Cell.x + direction;
+            // The world edge is a wall -> the search always ends.
+            // A hole in the floor does not stop it, it leads only deeper.
+            while (Fits(column, _row))
+            {
+                column += direction;
+            }
+            return !_world.IsEmpty(new Vector2Int(column, _row + 1));
         }
 
         // x of the body flush against the column it walks into

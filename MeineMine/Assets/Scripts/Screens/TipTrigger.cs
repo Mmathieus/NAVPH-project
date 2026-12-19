@@ -11,6 +11,6 @@ namespace MeineMine
         Crack,
         Damage,
         CarrierBought,
-        LadderBought,
+        Ladder,
     }
 }

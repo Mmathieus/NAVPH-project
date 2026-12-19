@@ -16,7 +16,7 @@ namespace MeineMine
         [SerializeField] private LightingView _lighting;
         [SerializeField] private Ceiling _ceiling;
         [SerializeField] private Health _health;
-        [SerializeField] private Inventory _inventory;
+        [SerializeField] private MinerPlacing _placing;
         [SerializeField] private SupplyType _ladder;
         [SerializeField] private CrackSound _crackSound;
         [Tooltip("Shown at the start of the game, each sentence on its own line")]
@@ -43,9 +43,9 @@ namespace MeineMine
         [Tooltip("Shown when the first carrier is bought, each sentence on its own line")]
         [TextArea]
         [SerializeField] private string _carrierBoughtTip;
-        [Tooltip("Shown when the first ladders are bought, each sentence on its own line")]
+        [Tooltip("Shown in the first shaft or at the first placed ladder, each sentence on its own line")]
         [TextArea]
-        [SerializeField] private string _ladderBoughtTip;
+        [SerializeField] private string _ladderTip;
 
         // Each trigger shows its tip once, a trigger happening again adds nothing
         private readonly HashSet<TipTrigger> _triggered = new HashSet<TipTrigger>();
@@ -59,7 +59,7 @@ namespace MeineMine
             _carriers.CarriersChanged += OnCarriersChanged;
             _warehouse.BasketUnloaded += OnBasketUnloaded;
             _health.HealthChanged += OnHealthChanged;
-            _inventory.InventoryChanged += OnInventoryChanged;
+            _placing.SupplyPlaced += OnSupplyPlaced;
         }
 
         private void Start()
@@ -69,10 +69,14 @@ namespace MeineMine
 
         private void Update()
         {
-            // Daylight and cracks in range come with no event -> checked every frame, Trigger shows each tip once
+            // Daylight, a shaft and cracks in range come with no event -> checked every frame, Trigger shows each tip once
             if (!_lighting.HasDaylight(_movement.Cell))
             {
                 Trigger(TipTrigger.BelowDaylight, _belowDaylightTip);
+            }
+            if (_movement.IsInShaft)
+            {
+                Trigger(TipTrigger.Ladder, _ladderTip);
             }
             if (IsCrackInRange())
             {
@@ -93,7 +97,7 @@ namespace MeineMine
             _carriers.CarriersChanged -= OnCarriersChanged;
             _warehouse.BasketUnloaded -= OnBasketUnloaded;
             _health.HealthChanged -= OnHealthChanged;
-            _inventory.InventoryChanged -= OnInventoryChanged;
+            _placing.SupplyPlaced -= OnSupplyPlaced;
         }
 
         private void Trigger(TipTrigger trigger, string tip)
@@ -149,12 +153,12 @@ namespace MeineMine
             }
         }
 
-        // The game starts with no ladder (GDD 5.4) -> the first ones are bought
-        private void OnInventoryChanged()
+        // A ladder placed before the first shaft -> the player knows its key but not yet how to climb
+        private void OnSupplyPlaced(Vector2Int cell, SupplyType supply)
         {
-            if (_inventory.Has(_ladder))
+            if (supply == _ladder)
             {
-                Trigger(TipTrigger.LadderBought, _ladderBoughtTip);
+                Trigger(TipTrigger.Ladder, _ladderTip);
             }
         }
 

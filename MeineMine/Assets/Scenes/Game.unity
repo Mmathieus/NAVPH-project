@@ -17001,7 +17001,7 @@ MonoBehaviour:
   _lighting: {fileID: 1104621193}
   _ceiling: {fileID: 1799254674}
   _health: {fileID: 1767921629}
-  _inventory: {fileID: 1767921628}
+  _placing: {fileID: 1767921627}
   _ladder: {fileID: 11400000, guid: 51acc6f8fe8410d42a473cf54f417486, type: 2}
   _crackSound: {fileID: 906298782}
   _gameStartTip: "Spl\u0148 v\u0161etky z\xE1kazky.\nChod\xED\u0161 kl\xE1vesami A a D, kope\u0161 \u013Eav\xFDm tla\u010Didlom.\nOvl\xE1danie je v pauze (Esc)."
@@ -17012,7 +17012,7 @@ MonoBehaviour:
   _crackTip: "Praskaj\xFAci strop spadne.\nNabud\xFAce ho sk\xF4r podopri v\xFDstu\u017Eou (prav\xE9 tla\u010Didlo)."
   _damageTip: "Zdravie sa samo nedopln\xED.\nO\u0161etrenie je v obchode, lek\xE1rni\u010Dku pou\u017Eije\u0161 kl\xE1vesou Q."
   _carrierBoughtTip: "Dopravca vymen\xED pln\xFD k\xF4\u0161 s\xE1m.\nKl\xE1vesou C ho po\u0161le\u0161 hne\u010F."
-  _ladderBoughtTip: "Rebr\xEDk postav\xED\u0161 kl\xE1vesou R.\nLezie\u0161 po \u0148om kl\xE1vesami W a S."
+  _ladderTip: "Rebr\xEDk postav\xED\u0161 kl\xE1vesou R.\nLezie\u0161 po \u0148om kl\xE1vesami W a S."
 --- !u!114 &1080717338
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29069,7 +29069,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 007309ccb122aba418c2effe072131ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeineMine.Wallet
-  _startMoney: 0
+  _startMoney: 15
 --- !u!114 &1767921631
 MonoBehaviour:
   m_ObjectHideFlags: 0
